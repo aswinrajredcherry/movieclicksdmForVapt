@@ -1,0 +1,295 @@
+<?php
+include("template.php");
+head("Movieclick - Daily Collection Reoprt");
+main_nav();
+$date=$_GET["txtDate"]?$_GET["txtDate"]:date("Y-m-d");
+$today=date("Y-m-d");
+?>
+<script src="<?php echo ROOT?>js/bootstrap-datepaginator.js"></script>
+<link rel="stylesheet" href="<?php echo ROOT?>plugins/datatables/dataTables.bootstrap.css">
+<script src="<?php echo ROOT?>plugins/datatables/jquery.dataTables.min.js"></script>
+<script src="<?php echo ROOT?>plugins/datatables/dataTables.bootstrap.min.js"></script>
+<script>
+$(document).ready(function(){
+$('#tblDcm').DataTable({
+"paging": true,
+"lengthChange": false,
+"searching": true,
+"ordering": true,
+"info": true,
+"autoWidth": false,
+"pageLength": 100,
+"aaSorting": []
+});    
+var rptdt="<?php echo date("d-m-Y",strtotime($date));?>";
+/*DATEPAGINATOR*/
+var options = {
+highlightToday: true,
+selectedDate: '<?php echo $date;?>',
+selectedDateFormat:  'YYYY-MM-DD',
+"autoclose": true,
+endDate:'<?php echo $today;?>',
+onSelectedDateChanged: function(event, date) {
+var curdate=moment(date).format("YYYY-MM-DD");
+$("#txtDate").val(curdate);
+//$("#frmDate").submit();
+location.href='<?php echo ADMINROOT?>daily-collection/'+encodeURIComponent(curdate);
+
+}
+}
+$('#dtpage').datepaginator(options);
+/*DATEPAGINATOR ENDS*/
+
+$(document).on("click","#btnPrint",function(){
+    var cnt=$("#tblWrpr").clone();
+    
+    var head="<!DOCTYPE html><html><head><style>.noprint{display:none;}.table{border-collapse:collapse;margin-top:10px; page-break-after:auto}thead { display:table-header-group }th{font-size:10px;}td{font-size:10px;}.table > tbody > tr > td, .table > tbody > tr > th, .table > thead > tr > td, .table > thead > tr > th { padding: 4px;border: solid 1px #d7d7d7;}</style></head><body><div style='text-align: center;'><div style='font-size:15px'>DAILY Collection Reoprt</div></div><div style='' style='font-size:15px;font-weight:bold;'>DATE : "+rptdt+"</div>";
+var foot="</body></html>";
+var ifrm = document.createElement('iframe');
+ifrm.width = '0';ifrm.height = '0';
+ifrm.src = 'about:blank';
+document.body.appendChild(ifrm);
+//var ifrm = document.getElementById('prtFrame');
+ifrm = (ifrm.contentWindow) ? ifrm.contentWindow : (ifrm.contentDocument.document) ? ifrm.contentDocument.document : ifrm.contentDocument;
+ifrm.document.open();
+ifrm.document.write(head+cnt.html()+foot);
+ifrm.document.close();
+ifrm.focus();
+console.log(head+cnt.html()+foot);
+//console.log(cnt.html());
+ifrm.print(); 
+});
+
+$(document).on("click",".modlOpener",function(){
+dmid=$(this).data("id");    
+percent=$(this).data("percent");    
+bata=$(this).data("bata");
+thid=$(this).data("thid");
+mvid=$(this).data("mvid");
+$("#dmid").val(dmid);  
+$("#txtPrcent").val(percent);  
+$("#txtBata").val(bata);  
+$("#mvid").val(mvid);  
+$("#thid").val(thid);  
+$("#btnDcr").html("Save").removeAttr("disabled");
+$("#dcrMsg").html("");
+$("#dcrMdlTitle").html(dmid?"Update DCR":"Create DCR");
+$("#mdlDcr").modal("show");
+});
+$(document).on("submit","#frmDcr",function(evt){
+evt.preventDefault();
+frmdata=$(this).serialize();
+$("#btnDcr").html("Please wait..").attr("disabled","disabled");
+$.ajax({
+    url: '<?php echo ROOT?>ajax/theatre-ajax.php',
+    type: 'POST',
+    data: frmdata,
+})
+.done(function(response) {
+    jsn=$.parseJSON(response);
+    if(jsn.status=="done"){
+        location.reload();
+        $("<div class='alert alert-success'>").html("DCR Saved successfully").appendTo("#dcrMsg");
+    }
+});
+
+});
+$(document).on("click",".goToDcr",function(e){
+e.preventDefault();
+dmid=$(this).data("id");
+mvid=$(this).data("mvid");
+thid=$(this).data("thid");
+$("#godcrId").val(dmid);
+$("#godcrmvid").val(mvid);
+$("#godcrThid").val(thid);
+$("#frmGoDCR").submit();
+});
+});  
+</script>
+<!-- Content Wrapper. Contains page content -->
+<div class="content-wrapper">
+<!-- Content Header (Page header) -->
+<form id="frmDate" method="post" action="">
+<input type="hidden" name="txtDate" id="txtDate" value="<?php echo $date;?>" >
+</form>
+<section class="content-header">
+<h1>Daily Collection Reoprt  On <?php echo date("d-m-Y",strtotime($date));?></h1>
+<ol class="breadcrumb">
+<li><a href="<?php echo ROOT?>"><i class="fa fa-dashboard"></i> Home</a></li>
+<li><a href="#">Daily Revenue</a></li>
+
+</ol>
+</section>
+<!-- Main content -->
+<section class="content">
+<?php
+$disbtn=false; 
+$dcobj=new MysqliDb(HOST,USER,PWD,DB);
+$distqry=$_SESSION['DIST']?" AND td.dist_id =$_SESSION[DIST]":"";
+$collrptarr="SELECT mv.mv_title, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,MAX(sh.sh_date)AS sh_date,th.th_sname,th.th_user,th.th_district,MAX(td_id) AS td_id,dm.dm_percent,dm.dm_bata,dm.dm_id,th.th_id,mv.mv_id,th.th_zone FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id  JOIN mv_theatre th ON th.th_id=td.th_id LEFT JOIN  mv_dcrmaster dm on dm.th_id=th.th_id AND mv.mv_id=dm.mv_id AND dm.dm_date LIKE '$date%' WHERE  sh.sh_ftime LIKE '$date%' $distqry GROUP BY sh.th_id,th.th_zone,th.th_sname,th.th_district,dm.dm_percent,dm.dm_bata,dm.dm_id,th.th_id,mv.mv_id ORDER BY td_id DESC";
+$dcollrpt=$dcobj->rawQuery($collrptarr);
+//echo $collrptarr;
+?>
+<div class="row">
+<div class="col-xs-12">
+<div class="box">
+<div class="box-body">
+<div class=" col-md-4" >
+<div id="dtpage"></div>
+<br>    
+</div>
+<?php if($dcobj->count){?>
+<div id="tblWrpr" class="table-responsive col-md-12"> 
+<table id="tblDcm" class="table table-bordered table-hover">
+<thead>
+<tr>
+<th width="8%" >Si NO</th>
+<th width="10%" >Zone</th>
+<th width="10%" >District</th>
+<th width="10%" >Username</th>
+<th width="15%" >Theatre</th>
+<th width="15%" >Movie</th>
+<th width="10%" >Audience</th>
+<th width="10%" >Net</th>
+<th width="10%" >GST</th>
+<th width="10%" >Gross</th>
+<th width="20%" class='noprint'>Action</th>
+</tr>
+
+</thead>
+<tbody>
+<?php
+
+$editperm=check_access("dcr_edit");
+$delperm=check_access("dcr_delete");
+$counter=0;$ongttl=0;
+$grttl=0; $oftkt=0;$ttlnet=0;$ttlgst=0;
+$onttl=0;$ontkt=0;
+foreach($dcollrpt as $colrpt):
+$counter++;
+$oftkt+=$colrpt["cnt"];
+$ttlnet+=$colrpt["net"];
+$ttlgst+=$colrpt["gst"];
+$grttl+=$colrpt["ttl"];
+?>
+<tr>
+<td><?php echo $counter?></td>
+<td><?php echo $colrpt["th_zone"];?></td>
+<td><?php echo $colrpt["th_district"];?></td>
+<td><?php echo $colrpt["th_user"];?></td>
+<td><?php echo $colrpt["th_sname"];?></td>
+<td><?php echo $colrpt["mv_title"];?></td>
+<td><?php echo $colrpt["cnt"];?></td>
+<td><?php echo number_format($colrpt["net"],2);?></td>
+<td><?php echo number_format($colrpt["gst"],2);?></td>
+<td><?php echo number_format($colrpt["ttl"],2);?></td> 
+<td class='noprint'><?php echo $editperm?"<button class='btn btn-sm btn-info modlOpener' data-id='$colrpt[dm_id]' data-thid='$colrpt[th_id]' data-mvid='$colrpt[mv_id]' data-percent='$colrpt[dm_percent]' data-bata='$colrpt[dm_bata]' >".($colrpt["dm_id"]?"Update":"Create")." DCR</button> ":"";
+
+echo $colrpt["dm_id"]?"<a class='btn btn-sm btn-success goToDcr' data-thid='$colrpt[th_id]' data-mvid='$colrpt[mv_id]' data-id='".$colrpt["dm_id"]."' >View Details</a> ":"";
+echo $delperm && $colrpt["dm_id"]?"<a class='btn bg-maroon btn-sm btn-danger' data-type='dcr' data-title='DCR' data-toggle='modal' data-target='#delConDlg' data-delid='".$colrpt["dm_id"]."' >Delete</a>":"";
+ ?></td>
+</tr>
+<?php endforeach;?>
+
+</tbody>
+
+</table>
+</div>
+<?php }  else { 
+$disbtn=true; 
+?>
+<div class="clearfix"></div>
+<div class="callout callout-danger row">
+<h4><i class="icon fa fa-warning"></i> Alert!</h4>
+Oops No Report on <?php echo date("d-m-Y",strtotime($date))?>.
+</div><br>
+<?php } 
+echo $disbtn?"":"<button type='button' id='btnPrint' class='btn btn-success pull-right'><i class='fa fa-print'></i>&nbsp;Print</button>";
+?>
+
+
+</div>
+<!-- /.box-body -->
+
+</div>
+<!-- /.box -->
+</div>
+<!-- /.col -->
+</div>
+<!-- /.row -->
+</section>
+<!-- /.content -->
+</div>
+<!-- /.content-wrapper -->
+<div id="mdlDcr" class="modal fade">
+
+    <div class="modal-dialog">
+
+        <div class="modal-content">
+            <form name="frmDcr" id="frmDcr">
+                    <input type="hidden" value="dcrPercent" name="action">
+                    <input type="hidden" value="" name="dmid" id="dmid">
+                    <input type="hidden" value="" name="mvid" id="mvid">
+                    <input type="hidden" value="" name="thid" id="thid">
+                    <input type="hidden" value="<?php echo $date?>" name="dmdate" id="dmdate">
+
+            <div class="modal-header">
+
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                <h4 class="modal-title" id="dcrMdlTitle">Confirm Payments</h4>
+            </div>
+
+            <div class="modal-body">
+                
+                    <div class="box-body">
+                        <?php if($_SESSION['UTYPE']==8){?>
+<div class="form-group row">
+<label for="distid" class="col-sm-4 control-label">Distributor</label>
+<div class="col-sm-8">
+<select class="form-control" name="distid" id="distid">
+<option value="">Select</option>
+<?php 
+$dstar=$dcobj->get("mv_distributor",null,"dist_id,dist_name");
+foreach ($dstar as $key => $dst) {
+    echo "<option value='$dst[dist_id]'>$dst[dist_name]</option>";
+}
+?>  
+</select>
+</div>
+</div>
+<?php }else {echo "<input type='hidden' name='distid' value='".$_SESSION["DIST"]."'>"; }?> 
+                    <div class="form-group row">
+                    <label for="distid" class="col-sm-4 control-label">Percent</label>
+                    <div class="col-sm-8">
+                    <input class="form-control numeric" data-msg="Enter the percent" id="txtPrcent" name="txtPrcent" >
+                    </div>
+                    </div>
+                    <div class="form-group row">
+                    <label for="distid" class="col-sm-4 control-label">Rep. Bata</label>
+                    <div class="col-sm-8">
+                    <input class="form-control numeric" data-msg="Enter the Rep. Bata" id="txtBata" name="txtBata" >
+                    </div>
+                    </div>
+                    </div>
+                    <div id="dcrMsg"></div>
+                
+            </div>
+
+            <div class="modal-footer">
+<button type="submit" id="btnDcr" class="btn btn-danger">Save</button>
+<button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
+                
+
+            </div>
+</form>
+        </div>
+
+    </div>
+
+</div>
+<form name="frmGoDCR" id="frmGoDCR" target="_blank" method="post" action="<?php echo ADMINROOT?>dcr-detail" style="display:none;">
+    <input type="hidden" name="godcrId" id="godcrId">
+    <input type="hidden" name="godcrThid" id="godcrThid">
+    <input type="hidden" name="godcrmvid" id="godcrmvid">
+</form>
+<?php footer();

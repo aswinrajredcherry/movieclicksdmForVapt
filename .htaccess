@@ -1,0 +1,22 @@
+Options +FollowSymLinks -MultiViews
+RewriteEngine On
+RewriteBase /movieclicksdm/
+
+ErrorDocument 404 /notfound.php
+
+RewriteRule ^no-permission$ office/login.php?act=permit
+RewriteRule ^office/user-permissions/(.*)$ office/permissions.php?uid=$1
+RewriteRule ^office/update-theatre/(.*)$ office/create-theatre.php?thid=$1
+
+RewriteCond %{REQUEST_URI} !^daily-revenue [NC]
+RewriteRule ^office/daily-revenue/(.*)$ office/daily-revenues.php?txtDate=$1
+RewriteRule ^office/daily-revenue$ office/daily-revenues.php
+
+RewriteCond %{REQUEST_URI} !^daily-collection [NC]
+RewriteRule ^office/daily-collection/(.*)$ office/daily-collecton-landing.php?txtDate=$1
+RewriteRule ^office/daily-collection$ office/daily-collecton-landing.php
+
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME}\.php -f
+RewriteRule ^(.*)$ $1.php

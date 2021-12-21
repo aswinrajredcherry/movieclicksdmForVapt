@@ -1,0 +1,190 @@
+<?php
+include("../includes/config.php");
+include("../includes/MysqliDb.php");
+include("../includes/functions.php");
+
+
+if (!isset($_SERVER['HTTP_X_REQUESTED_WITH'])){
+		die("cheating");
+	}
+$action=$_REQUEST['action'];
+switch($action):
+
+case "deldistributor":
+$delobj=new MysqliDb(HOST,USER,PWD,DB);
+$delid=$_POST["delid"];
+
+$sqlarray=Array("dist_status"=>9);
+if($delid)
+{
+$delobj->where("dist_id",$delid); 
+$delobj->update("mv_distributor",$sqlarray);  
+}
+
+
+echo json_encode(Array("status"=>"done"));
+break;
+case "delmovie":
+$delobj=new MysqliDb(HOST,USER,PWD,DB);
+$delid=$_POST["delid"];
+
+$sqlarray=Array("mv_status"=>9);
+if($delid)
+{
+$delobj->where("mv_id",$delid); 
+$delobj->update("mv_movie",$sqlarray);  
+}
+case "deltheatre":
+$delobj=new MysqliDb(HOST,USER,PWD,DB);
+$delid=$_POST["delid"];
+
+$sqlarray=Array("th_status"=>9);
+if($delid)
+{
+$delobj->where("th_id",$delid); 
+$delobj->update("mv_theatre",$sqlarray);  
+}
+echo json_encode(Array("status"=>"done"));
+break;
+case "delshdetail":
+$delobj=new MysqliDb(HOST,USER,PWD,DB);
+$delid=$_POST["delid"];
+$delsql="INSERT INTO mv_ticket_delete (td_id,sh_id,cl_id,sc_id,th_id,dist_id,mv_id,td_admin,td_gst,td_taxrate,td_total,td_cess,td_sc,td_kfca,td_entax,td_cnt,td_time,td_ctime,login_id) SELECT td_id,sh_id,cl_id,sc_id,th_id,dist_id,mv_id,td_admin,td_gst,td_taxrate,td_total,td_cess,td_sc,td_kfca,td_entax,td_cnt,td_time,'".date("Y-m-d H:i:s")."',$_SESSION[LOGID] FROM mv_ticket WHERE sh_id IN ($delid)";
+//echo $delsql;
+	$delobj->rawQuery($delsql);
+	$showsql="INSERT INTO  mv_show_delete (sh_id,th_id,sc_id,mv_id,sh_date,sh_ftime,sh_status) SELECT sh_id,th_id,sc_id,mv_id,sh_date,sh_ftime,sh_status FROM mv_show WHERE sh_id=$delid";
+	$delobj->rawQuery($showsql);
+
+	$delobj->where("sh_id",$delid);
+	//$delobj->delete("mv_ticket");
+	$delobj->where("sh_id",$delid);
+	$delobj->delete("mv_show");
+if($delobj->getLastError())
+{
+$out["status"]="error";	
+}
+else
+{
+$out["status"]="done";
+}	
+echo json_encode($out);
+
+break;
+case "deldcr":
+$delobj=new MysqliDb(HOST,USER,PWD,DB);
+$delid=$_POST["delid"];
+if($delid)
+{
+$chobj=new MysqliDb(HOST,USER,PWD,DB);
+$chobj->delete("mv_dcrmaster");
+if($chobj->getLastError())
+{
+$out["status"]="error";	
+}
+else
+{
+$out["status"]="done";
+}	
+}
+echo json_encode($out);
+break;
+
+case "delcharge":
+$delchid=$_POST["delid"];
+
+if($delchid)
+{
+$chobj=new MysqliDb(HOST,USER,PWD,DB);
+$chobj->where("tpm_id",$delchid);
+$chobj->delete("mv_ticpricemaster");
+$chobj->where("tpm_id",$delchid);
+$chobj->delete("mv_ticketprice");
+if($chobj->getLastError())
+{
+$out["status"]="error";	
+}
+else
+{
+$out["status"]="done";
+}	
+}
+
+echo json_encode($out);
+break;
+/*DELETE EMPLOYEE*/	
+case 'delemployees':
+//print_r($_POST);exit;
+$delId=$_POST['delid'];
+$delobj=new MysqliDb(HOST,USER,PWD,DB);
+$delobj->where("u_id",$delId);
+$delobj->update("mv_user",Array("u_status"=>9));
+if(!$delobj->getLastError()){
+	echo json_encode(Array("status"=>"done"));
+}
+else{
+	echo json_encode(Array("status"=>"error"));
+}
+	break;
+/*DELETE EMPLOYEE ENDS*/
+
+/*DELETE User Type */
+case 'delusertype':
+$delId=$_POST['delid'];
+$delobj=new MysqliDb(HOST,USER,PWD,DB);
+$delobj->where('ut_id',$delId);
+$delobj->delete("mv_utype");
+if(!$delobj->getLastError()){
+	echo json_encode(Array("status"=>"done"));
+}
+else{
+	echo json_encode(Array("status"=>"error"));
+}
+break;
+/*DELETE User Type ENDS*/
+/*DELETE  SHOWS STARTS*/
+case "delshows":
+$delid=$_POST["delid"];
+
+$delobj=new MysqliDb(HOST,USER,PWD,DB);
+/******************CODE SHOULD COME TO CHECK IS THERE ANY BOOKING DONE FOR THIS SHOW *********************/
+$delobj->where("sh_id",explode(",",$delid),"IN"); 
+$booked = $delobj->getValue ("mv_ticket_detail", "tm_id");
+
+if(!$booked)
+{
+	
+if($delid)
+{
+$delobj->where("sh_id",explode(",",$delid),"IN"); 
+$delobj->delete("mv_show"); 
+//echo $delobj->getLastQuery(); 
+$out["status"]="done";	
+}
+
+}
+else
+{
+$out["error"]="Error!! Tickets booked for this show. Cancel the tickets first";	
+
+}
+echo json_encode($out);
+break;
+/*DELETE SHOWS ENDS*/
+case"delpes":
+$peid=$_POST["delid"];
+$peobj=new MysqliDb(HOST,USER,PWD,DB);
+$peobj->where("pm_id",$peid);
+$peobj->delete("mv_pes_master");
+$peobj->where("pm_id",$peid);
+$peobj->delete("mv_pes_detail");
+if($peobj->getLastError())
+{
+$out["status"]="error";	
+}
+else
+{
+$out["status"]="done";
+}
+echo json_encode($out);
+break;
+endswitch;

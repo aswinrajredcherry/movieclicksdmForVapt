@@ -1,0 +1,234 @@
+<?php
+include("../includes/config.php");
+include("../includes/MysqliDb.php");
+include("../includes/functions.php");
+if (!isset($_SERVER['HTTP_X_REQUESTED_WITH'])){
+		//die("cheating");
+	}
+$action=$_REQUEST['action'];
+switch($action):
+
+
+case "manageTheatre":
+$thobj=new MysqliDb(HOST,USER,PWD,DB);
+$thid=$_POST["thid"];
+$thname=$_POST["txtThName"];
+$mobile=$_POST["txtThMob"];
+$email=$_POST["txtThEmail"];
+$zone=$_POST["selZone"];
+$district=$_POST["selDistrict"];
+$town=$_POST["selTown"];
+$addrs=$_POST["txtThAddr"];
+$panno=$_POST["txtThPan"];
+$gstno=$_POST["txtThgst"];
+$delscreen=$_POST["delscreen"];
+$delclas=$_POST["delcls"];
+	$screenids=$_POST["scrnId"];
+	$screenames=$_POST["txtScName"];
+	$reslutions=$_POST["selResln"];
+	$experiences=$_POST["txtScExp"];
+	$dgtls=$_POST["selDgtl"];
+	$acs=$_POST["chkThac"];
+		$clsids=$_POST["clsId"];
+		$clsnames=$_POST["txtClsname"];
+		$clcnts=$_POST["txtClsCnt"];
+
+
+$thobj->startTransaction();
+$sqlarray=Array("th_sname"=>$thname,"th_mobile"=>$mobile,"th_email"=>$email,"th_zone"=>$zone,"th_district"=>$district,"th_town"=>$town,"th_address"=>$addrs,"th_pan"=>$panno,"th_gst"=>$gstno);
+if($thid)
+{
+$thobj->where("th_id",$thid); 
+$thobj->update("mv_theatre",$sqlarray);  
+}
+else
+{
+$thobj->insert("mv_theatre",$sqlarray);
+$thid= $thobj->getInsertId();
+}
+	if($delscreen){
+	$thobj->where("sc_id",$delscreen,"IN");	
+	$thobj->update("mv_screen",Array("sc_status"=>9));
+	$thobj->where("sc_id",$delscreen,"IN");	
+	$thobj->update("mv_class",Array("cl_status"=>9));
+	}
+	if($delclas){
+	$thobj->where("cl_id",$delclas,"IN");	
+	$thobj->update("mv_class",Array("cl_status"=>9));
+	}
+foreach($screenids as $i=>$id){
+$scid=$id?$id:"null";	
+$csac=$acs[$i]?$acs[$i]:0;
+$scsql[]="($scid,$thid,'$screenames[$i]','$reslutions[$i]','$experiences[$i]','$dgtls[$i]','$csac')";
+ 
+}
+
+$scqry="INSERT INTO mv_screen (sc_id,th_id,sc_name,sc_resolution,sc_exp,sc_digital,sc_ac) VALUES ".implode(",",$scsql)." ON DUPLICATE KEY UPDATE sc_name=VALUES(sc_name),sc_resolution=VALUES(sc_resolution),sc_exp=VALUES(sc_exp),sc_digital=VALUES(sc_digital),sc_ac=VALUES(sc_ac)";
+$thobj->rawQuery($scqry);
+//print_r($thobj->getLastQuery());exit;
+
+$thobj->where("th_id",$thid);
+$thobj->where("sc_status",0);
+$curscr=$thobj->getValue("mv_screen","sc_id",null);
+
+foreach($curscr as $k=>$scid){
+foreach($clsids[$k] as $j=>$cid){
+$clid=$cid?$cid:"null";
+$clname=$clsnames[$k][$j];
+$clcnt=$clcnts[$k][$j]?$clcnts[$k][$j]:0;
+ 	$clsql[]="($clid,$scid,'$clname','$clcnt')";
+ }
+}
+//print_r($clsids);exit;
+$clqry="INSERT INTO mv_class (cl_id,sc_id,cl_name,cl_count) VALUES ".implode(",",$clsql)."ON DUPLICATE KEY UPDATE cl_name=VALUES(cl_name),cl_count=VALUES(cl_count)";
+$thobj->rawQuery($clqry);
+$thobj->commit();
+//echo $clqry;
+echo json_encode(Array("status"=>"done"));
+
+break;
+case"inputData":
+$thobj=new MysqliDb(HOST,USER,PWD,DB);
+
+$txtdt=$_POST["txtdt"];
+$shtm=$_POST["txtStime"];
+
+$movie=$_POST["selMovie"];
+$admins=$_POST["clsadmin"];
+$screen=$_POST["selScreen"];
+//$gstinpt=$_POST["gstinpt"];
+$clsid=$_POST["clsid"];
+$cntar=$_POST["clscnt"];
+
+$thid=$_SESSION["THUSER"];
+$thobj->where("th_id",$thid);
+$thobj->where("mv_id",$movie);
+$distid=$thobj->getValue("mv_mvtheatre","dist_id");
+if(!$thid){
+echo json_encode(Array("status"=>"logout","msg"=>"Session expired Please login again"));
+exit;
+}
+$cess=3;
+$sc=2;
+$chkdt=date("Y-m-d",strtotime($txtdt));
+if($chkdt>="2022-12-01"){
+$applyentax=true;	
+}
+
+
+$showsql=Array("th_id"=>$thid,"sc_id"=>$screen,"mv_id"=>$movie,"sh_date"=>date("Y-m-d",strtotime($txtdt)),"sh_ftime"=>date("Y-m-d H:i:s",strtotime($txtdt." ".$shtm)));
+$shid=$thobj->insert("mv_show",$showsql);
+foreach($clsid as $index=>$cid){
+	$rate=$admins[$index]?$admins[$index]:0;
+	$cnt=$cntar[$index]?$cntar[$index]:0;
+	if($rate<=112 && $rate>0){
+$rtclc=$rate/1.12;
+}else{
+$rtclc=$rate/1.18;
+}
+
+$gst=round($rate-$rtclc,3);
+$net=round($rtclc-5,3);
+if($applyentax){
+if($rtclc<=100 && $rtclc>0){
+$ennet=($net/1.05);
+}else{
+$ennet=($net/1.085);
+}
+$entax=$net-$ennet;
+$net=round($ennet,3);
+}
+	$qry[]="($shid,$cid,$movie,$thid,$distid,$screen,$rate,$gst,$gst,$net,$cess,$sc,$cnt)";
+}
+$sql="INSERT INTO  mv_ticket (sh_id,cl_id,mv_id,th_id,dist_id,sc_id,td_total,td_taxrate,td_gst,td_admin,td_cess,td_sc,td_cnt) VALUES ".implode(",",$qry);
+//echo $sql;
+$thobj->rawQuery($sql);
+echo json_encode(Array("status"=>"done"));
+break;
+case "validateShotime":
+$thobj=new MysqliDb(HOST,USER,PWD,DB);
+$thid=$_SESSION["THUSER"];
+if(!$thid){
+echo json_encode(Array("status"=>"logout","msg"=>"Session expired Please login again"));
+exit;
+}
+$txtdt=date("Y-m-d H:i:s",strtotime($_POST["txtdt"]." ".$_POST["txtTime"]));
+$screen=$_POST["selScreen"];
+$thobj->where("sc_id",$screen);
+$thobj->where("sh_ftime",$txtdt);
+$exist=$thobj->getValue("mv_show","COUNT(sh_id)");
+echo json_encode(Array("status"=>"done","exist"=>$exist));
+break;
+case "getShowdetail":
+$shid=$_POST["shid"];
+$thobj=new MysqliDb(HOST,USER,PWD,DB);
+$thobj->where("td.sh_id",$shid);
+$thobj->join("mv_class cl","cl.cl_id=td.cl_id");
+$data=$thobj->get("mv_ticket td",null,"td.td_total,td.td_gst,td.td_admin,td.td_cess,td.td_sc,td.td_cnt,cl.cl_name,cl.cl_id");
+$out["data"]=$data;
+$out["status"]="done";
+echo json_encode($out);
+break;
+case"dcrPercent":
+$dmid=$_POST["dmid"];
+$percent=$_POST["txtPrcent"]?$_POST["txtPrcent"]:0;
+$bata=$_POST["txtBata"]?$_POST["txtBata"]:0;
+$mvid=$_POST["mvid"];
+$thid=$_POST["thid"];
+$dmdate=$_POST["dmdate"];
+$distid=$_POST["distid"];
+$thobj=new MysqliDb(HOST,USER,PWD,DB);
+$data = Array ("th_id" => $thid,"mv_id" => $mvid,"dm_bata"=>$bata,"dm_percent"=>$percent,"dm_date"=>$dmdate,"dist_id"=>$distid,"updated_at" => $thobj->now());
+$updateColumns = Array ("updated_at","dm_date","mv_id","th_id","dm_bata","dm_percent");
+$thobj->onDuplicate($updateColumns,"dm_id");
+$dmid = $thobj->insert ('mv_dcrmaster', $data);
+echo json_encode(Array("status"=>"done","dmid"=>$dmid));
+//    
+break;
+case "updateDetails":
+$thobj=new MysqliDb(HOST,USER,PWD,DB);
+$shid=$_POST["shDetailId"];
+$soldar=$_POST["inptSold"];
+$grossar=$_POST["inptGross"];
+$netar=$_POST["inptNet"];
+$gstar=$_POST["inptGst"];
+$classar=$_POST["inptCls"];
+foreach($classar as $key=>$cls){
+$gross=$grossar[$key]?$grossar[$key]:0;
+$gst=$gstar[$key]?$gstar[$key]:0;
+$admin=$netar[$key]?$netar[$key]:0;
+$cnt=$soldar[$key]?$soldar[$key]:0;
+$qry[]="($shid,$cls,$gross,$gst,$gst,$admin,$cnt)";
+}
+if($qry){
+$sql="INSERT INTO mv_ticket (sh_id,cl_id,td_total,td_taxrate,td_gst,td_admin,td_cnt)VALUES ".implode(",",$qry)." ON DUPLICATE KEY UPDATE sh_id=VALUES(sh_id),cl_id=VALUES(cl_id),td_total=VALUES(td_total),td_admin=VALUES(td_admin),td_taxrate=VALUES(td_taxrate),td_gst=VALUES(td_gst),td_cnt=VALUES(td_cnt)";
+$thobj->rawQuery($sql);
+//echo $sql;
+}
+echo json_encode(Array("status"=>"done"));
+break;
+case"changePwd":
+$thPwdid=$_POST["thPwdid"];
+$pwd=md5($_POST["txtEmpPwd"]);
+$empobj=new MysqliDb(HOST,USER,PWD,DB);
+$empobj->where("th_id",$thPwdid);
+$empobj->update("mv_theatre",Array("th_pwd"=>$pwd));
+//echo $empobj->getLastQuery();
+echo json_encode(Array("status"=>"done"));
+break;
+case "getPending":
+$date=$_POST['dat'];
+$dcobj=new MysqliDb(HOST,USER,PWD,DB);
+$theateres=Array();
+$distqry=$_SESSION['DIST']?" AND td.dist_id =$_SESSION[DIST]":"";
+$collrptarr="SELECT mv.mv_title,COUNT(td.td_id) AS cnt,th.th_sname,th.th_district,th.th_town,th.th_zone FROM mv_mvtheatre mth JOIN mv_theatre th ON th.th_id=mth.th_id $distqry LEFT JOIN mv_movie mv ON mv.mv_id=mth.mv_id  LEFT JOIN mv_show sh ON th.th_id=sh.th_id AND sh.sh_ftime LIKE '$date%' LEFT JOIN mv_ticket td ON td.sh_id=sh.sh_id  $distqry  GROUP BY th.th_id  HAVING cnt<4  ORDER BY cnt,th_sname ASC";
+//echo $collrptarr;
+$pending=$dcobj->rawQuery($collrptarr);
+foreach($pending as $index=>$th){
+$theateres[]=Array($index+1,$th["th_zone"],$th["th_district"],$th["th_sname"],$th["mv_title"],$th["cnt"]);
+}
+$out["data"]=array_values($theateres);
+echo json_encode($out);
+break;
+endswitch;
+?>

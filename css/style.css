@@ -1,0 +1,79 @@
+.nopad{padding:0px;}
+
+.footer {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 0px;
+  text-align: center;
+}
+
+.wel{padding-top: 20%;
+font-size: 26px;
+color: #313131;
+text-transform: unset;}
+
+.marlog{margin: auto;
+padding-top: 10%;}
+
+
+.hed{position: absolute;
+  right: 0;
+  top: 0;
+  left: 0;
+  padding: 0px;
+
+  text-align: center;margin-top: 10px;}
+
+  .tex{font-size: 23px;
+font-weight: 600;
+color: #282828;padding-top: 10px;}
+
+.okbtn{font-size: 30px;
+
+font-weight: 800;
+
+background-color: #ed1b24;
+
+margin-top: 15px;padding: 10px 16px 4px 16px!important;}
+
+.padbt5{padding-bottom: 5px;
+padding-top: 5px;}
+
+.padlr5{padding-left: 5px !important;
+padding-right: 5px!important;}
+.padl5{padding-left: 5px !important;
+}
+.pt10{padding-top: 10px!important;}
+.padr5{
+padding-right: 5px!important;}
+.colred{color: #ff2121 !important;}
+.fontw{font-weight: 700!important;}
+.inputsty{border: 1px solid #858585;box-shadow: none!important;
+
+color: #4a4a4a;margin: 10px 0px;font-size: 12px;
+padding-left: 10px;}
+.mt-10{margin-top: 10px;}
+.mb-20{margin-bottom: 20px;}
+.btn-big{}
+.float-btn{
+  position:fixed;
+  width:35px;
+  height:35px;
+  bottom:40px;
+  right:10px;
+  background-color:#C30001;
+  color:#FFF;
+  border-radius:50px;
+  text-align:center;
+  box-shadow: 2px 2px 3px #999;
+  z-index: 12;
+}
+.float-btn:hover{background-color: #000;color: #ccc;}
+.float-btn i{
+  margin-top:10px;
+  font-size: 16px;
+}
+.float-btn.logout{top: 5px;}
+.left-0{padding-left: 0px;}
