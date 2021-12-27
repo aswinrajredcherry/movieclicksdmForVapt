@@ -18,8 +18,9 @@ $yestday=date("Y-m-d",strtotime("- 1 Day"));
   <?php
 $disbtn=false; 
 $dcobj=new MysqliDb(HOST,USER,PWD,DB);
-$distqry=$_SESSION['THUSER']?" AND td.th_id =$_SESSION[THUSER]":"";
-$collrptarr="SELECT mv.mv_title, SUM(td_cnt) AS cnt,SUM(td_cnt*td_total) AS ttl,sc.sc_name,DATE_FORMAT(sh.sh_ftime,'%b %d,%Y %h:%i %p') as shtime,MAX(td_id) AS td_id,sh.sh_id FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id JOIN mv_screen sc ON sc.sc_id=sh.sc_id  WHERE  sh.sh_date IN('$todaty','$yestday') $distqry GROUP BY sh.sh_id ORDER BY td_id DESC";
+$distqry=$_SESSION['THUSER']?" WHERE td.th_id =$_SESSION[THUSER]":"";
+$collrptarr="SELECT mv.mv_title, SUM(td_cnt) AS cnt,SUM(td_cnt*td_total) AS ttl,sc.sc_name,DATE_FORMAT(sh.sh_ftime,'%b %d,%Y %h:%i %p') as shtime,MAX(td_id) AS td_id,sh.sh_id FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id JOIN mv_screen sc ON sc.sc_id=sh.sc_id   $distqry GROUP BY sh.sh_id ORDER BY td_id DESC LIMIT 12";
+//WHERE  sh.sh_date IN('$todaty','$yestday')
 $dcollrpt=$dcobj->rawQuery($collrptarr);
 if($dcobj->count>0){
 //echo $collrptarr;
@@ -46,7 +47,7 @@ if($dcobj->count>0){
 <?php }?>
   </tbody>
 </table>
-<?php } else echo '<div style="margin-top:40%;" class="alert alert-danger">No Previus records to show</div>';?>
+<?php } else echo '<div style="margin-top:40%;" class="alert alert-danger">No previous records to show</div>';?>
 <a class="float-btn" href="<?php echo ROOT?>dashboard"><i class="fa fa-chevron-left"></i></a>
 
 
