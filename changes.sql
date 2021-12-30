@@ -2,3 +2,13 @@ UPDATE `mv_menudetail` SET `md_slug` = 'movie_theatre',`md_titile` = 'Movie Thea
 ALTER TABLE `mv_mvtheatre` ADD UNIQUE(`mv_id`, `th_id`, `dist_id`); 
 
 UPDATE `mv_menudetail` SET `mm_id` = '6',md_slug='pending_theatres',md_titile='Pending Theatres',md_url='pending-theatres',md_menu=1 WHERE `mv_menudetail`.`md_id` = 11; 
+
+
+ALTER TABLE `mv_dcrmaster` ADD `dm_file` VARCHAR(150) NULL DEFAULT NULL AFTER `updated_at`; 
+CREATE TABLE IF NOT EXISTS `mv_files` (
+  `mf_id` int(11) NOT NULL AUTO_INCREMENT,
+  `mv_id` int(11) DEFAULT NULL,
+  `mv_img` varchar(100) DEFAULT NULL,
+  `mv_status` int(11) NOT NULL DEFAULT '0',
+  PRIMARY KEY (`mf_id`)
+) ENGINE=MyISAM DEFAULT CHARSET=latin1;
