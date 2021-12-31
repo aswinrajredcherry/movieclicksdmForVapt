@@ -74,7 +74,23 @@ function head($title="Movieclicks | Movieclicks Distribution Cloud",$sidebar=tru
   $(document).ready(function(){
     $("#calendar").datepicker();
     
- 
+ $(".selCookMov").change(function(){
+  myval=$(this).val();
+  $.ajax({
+    url: '<?php echo ROOT?>ajax/theatre-ajax.php',
+    type: 'POST',data: {"action": 'setMovCook',"mvid":myval},
+  })
+  .done(function() {
+    window.location.href="<?php echo $_SERVER["REQUEST_URI"]?>"
+  })
+  .fail(function() {
+    console.log("error");
+  })
+  .always(function() {
+    console.log("complete");
+  });
+  
+ });
  });
 </script>
 </head>
@@ -167,6 +183,24 @@ $subMenu[$menu["mm_id"]][]=Array("url"=>$menu["md_url"],"title"=>$menu["md_titil
         <?php }?>
         
       </ul>
+      <div class="mt20">
+        <?php $movobj=new MysqliDb(HOST,USER,PWD,DB); 
+              $movobj->where("mv.mv_status",0);
+              $movobj->orderBy("mv.mv_id");
+              if($_SESSION["DIST"]){
+              $movobj->where("dst.dist_id",$_SESSION["DIST"]);  
+              }
+              $movobj->join("mv_distributor dst","dst.dist_id=mv.dist_id");
+              $mvarray=$movobj->get("mv_movie mv",null,"mv.mv_id,mv.mv_title");?>
+        <select class="form-control selCookMov" >
+          <option value="">Select Movie</option>
+          <?php foreach($mvarray as $mov){
+            $selected=$_COOKIE['movieid']==$mov["mv_id"]?'selected="selected"':"";
+            echo "<option value='$mov[mv_id]' $selected>$mov[mv_title]</option>";
+             }?>
+        </select>
+      </div>
+      <?php echo $_COOKIE['movieid']?"<img class='img-responsive' src='".ROOT."images/mov".$_COOKIE['movieid'].".jpg'>":""?>
     </section>
     <!-- /.sidebar -->
 
