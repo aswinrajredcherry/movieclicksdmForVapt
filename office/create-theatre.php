@@ -62,6 +62,7 @@ tr.find(".btnDelt").removeAttr("disabled");
 newtr=tr.insertAfter(nexttr);
 cltr=nexttr.clone();
 cltr.find("input,select").val("");
+cltr.find(".btnDeCls").data("delid","");
 cltr.insertAfter(newtr);
 });
 /*ADD ITEMS ENDS*/
