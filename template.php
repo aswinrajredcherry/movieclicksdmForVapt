@@ -22,7 +22,7 @@ function head(){
 
 
 <link rel="stylesheet" href="<?php echo ROOT?>css/bootstrap.min1.css">
-<link rel="stylesheet" href="<?php echo ROOT?>css/style.css?ver=1.0.2.2">
+<link rel="stylesheet" href="<?php echo ROOT?>css/style.css?ver=1.0.3">
 <link rel="stylesheet" href="<?php echo ROOT?>css/font-awesome.min.css">
 <link href='http://fonts.googleapis.com/css?family=Buenard:700' rel='stylesheet' type='text/css'>
 <style type="text/css" media="screen">
@@ -35,17 +35,18 @@ html,body{
     position: relative;
   padding-bottom:90px; /* footer's height */
 }
-
+.mt20{margin-top: 20px;}
 
 </style>
 
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-D6PR1X71HM"></script>
+<!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-120286748-4"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
 
-  gtag('config', 'G-D6PR1X71HM');
+  gtag('config', 'UA-120286748-4');
 </script>
 
 </head>

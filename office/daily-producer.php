@@ -74,31 +74,31 @@ otable=$('#tblCollection').DataTable({
                 .column( maxcnt+9 ,{search:'applied', order:'applied'})
                 .data()
                 .reduce( function (a, b) {
-                    return (intVal(a) + intVal(b)).toFixed(2);
+                    return (intVal(a) + intVal(b)).toFixed(3);
                 }, 0 );
             ttnet = api
                 .column( maxcnt+10 ,{search:'applied', order:'applied'})
                 .data()
                 .reduce( function (a, b) {
-                    return (intVal(a) + intVal(b)).toFixed(2);
+                    return (intVal(a) + intVal(b)).toFixed(3);
                 }, 0 );
             ttshr = api
                 .column( maxcnt+12 )
                 .data()
                 .reduce( function (a, b) {
-                    return (intVal(a) + intVal(b)).toFixed(2);
+                    return (intVal(a) + intVal(b)).toFixed(3);
                 }, 0 ); 
             prvnet = api
                 .column( maxcnt+13 )
                 .data()
                 .reduce( function (a, b) {
-                    return (intVal(a) + intVal(b)).toFixed(2);
+                    return (intVal(a) + intVal(b)).toFixed(3);
                 }, 0 ); 
             prvshr = api
                 .column( maxcnt+14 )
                 .data()
                 .reduce( function (a, b) {
-                    return (intVal(a) + intVal(b)).toFixed(2);
+                    return (intVal(a) + intVal(b)).toFixed(3);
                 }, 0 );            
 
             
@@ -206,9 +206,9 @@ net=adm*sld;
 totgst=sld*gst;
 grs=sglert*sld;
 if(isedit){
-row+="<div class='col-xs-12 pt10'> <div class='col-xs-12 pt10 padlr5 '><div> <span class='colred'> <i class='fa fa-circle' aria-hidden='true'></i> </span>  <span class=''> "+(clsnm)+" </span> </div><div class='form-group row'> <label for='inptSold' class='col-sm-2 col-md-2'>Sold</label> <div class='col-sm-4 col-md-4'> <input class='inptCls' type='hidden' name='inptCls[]' value='"+elm.cl_id+"'> <input class='form-control numeric' id='inptSold' name='inptSold[]'  placeholder='Tickets Sold' value='"+sld+"'>  </div> <label for='inptGross' class='col-sm-2 col-md-2'>Ticket Charge</label> <div class='col-sm-4 col-md-4'> <input class='form-control'  name='inptGross[]' placeholder='Ticket Charge' value='"+sglert.toFixed(2)+"'></div> </div><div class='form-group row'> <label for='inptNet' class='col-sm-2 col-md-2'>Net. Charge</label> <div class='col-sm-4 col-md-4'> <input class='form-control numeric'  name='inptNet[]'  placeholder='Net. Charge' value='"+adm.toFixed(2)+"'>  </div> <label for='inptGst' class='col-sm-2 col-md-2'>GST</label> <div class='col-sm-4 col-md-4'> <input class='form-control numeric' id='inptGst' name='inptGst[]' placeholder='GST' value='"+gst.toFixed(2)+"'></div> </div></div></div>";
+row+="<div class='col-xs-12 pt10'> <div class='col-xs-12 pt10 padlr5 '><div> <span class='colred'> <i class='fa fa-circle' aria-hidden='true'></i> </span>  <span class=''> "+(clsnm)+" </span> </div><div class='form-group row'> <label for='inptSold' class='col-sm-2 col-md-2'>Sold</label> <div class='col-sm-4 col-md-4'> <input class='inptCls' type='hidden' name='inptCls[]' value='"+elm.cl_id+"'> <input class='form-control numeric' id='inptSold' name='inptSold[]'  placeholder='Tickets Sold' value='"+sld+"'>  </div> <label for='inptGross' class='col-sm-2 col-md-2'>Ticket Charge</label> <div class='col-sm-4 col-md-4'> <input class='form-control'  name='inptGross[]' placeholder='Ticket Charge' value='"+sglert.toFixed(3)+"'></div> </div><div class='form-group row'> <label for='inptNet' class='col-sm-2 col-md-2'>Net. Charge</label> <div class='col-sm-4 col-md-4'> <input class='form-control numeric'  name='inptNet[]'  placeholder='Net. Charge' value='"+adm.toFixed(3)+"'>  </div> <label for='inptGst' class='col-sm-2 col-md-2'>GST</label> <div class='col-sm-4 col-md-4'> <input class='form-control numeric' id='inptGst' name='inptGst[]' placeholder='GST' value='"+gst.toFixed(3)+"'></div> </div></div></div>";
 }else{
-row+="<div class='col-xs-12 pt10'> <div class='col-xs-12 pt10 padlr5 '><div> <span class='colred'> <i class='fa fa-circle' aria-hidden='true'></i> </span>  <span class=''> "+(clsnm)+" (Ticket Rate - "+sglert+" Rs) </span> </div><div class='padbt5 col-xs-6 padlr5'><span class='fontw'> Sold  :  </span> <span class=''> "+sld+" </span></div><div class='col-xs-6 padlr5 '><div><span class='fontw'> Gross  :  </span> <span class='colred'> "+grs.toFixed(2)+" </span></div></div><div  class='col-xs-12 nopad '><div class='col-xs-6 padlr5 '><div><span class='fontw'> Net   :  </span> <span class=''> "+net.toFixed(2)+" </span></div></div>  <div class='col-xs-6 padlr5 '><div><span class='fontw'> G.S.T  :  </span> <span class=''> "+totgst.toFixed(2)+" </span></div></div></div></div></div><hr>";
+row+="<div class='col-xs-12 pt10'> <div class='col-xs-12 pt10 padlr5 '><div> <span class='colred'> <i class='fa fa-circle' aria-hidden='true'></i> </span>  <span class=''> "+(clsnm)+" (Ticket Rate - "+sglert+" Rs) </span> </div><div class='padbt5 col-xs-6 padlr5'><span class='fontw'> Sold  :  </span> <span class=''> "+sld+" </span></div><div class='col-xs-6 padlr5 '><div><span class='fontw'> Gross  :  </span> <span class='colred'> "+grs.toFixed(3)+" </span></div></div><div  class='col-xs-12 nopad '><div class='col-xs-6 padlr5 '><div><span class='fontw'> Net   :  </span> <span class=''> "+net.toFixed(3)+" </span></div></div>  <div class='col-xs-6 padlr5 '><div><span class='fontw'> G.S.T  :  </span> <span class=''> "+totgst.toFixed(3)+" </span></div></div></div></div></div><hr>";
 }
 
 });
@@ -448,7 +448,7 @@ $grttl+=$colrpt["ttl"];
 <td><?php echo number_format($grossar[$index],3);?></td>
 <td><?php echo number_format($netar[$index],3);?></td>
 <td><?php echo $curdcr[$td["th"]][$td["mvid"]]?number_format($curdcr[$td["th"]][$td["mvid"]]["percent"],2):"Nill";?></td>
-<td><?php echo $netar[$index] && $curdcr[$td["th"]][$td["mvid"]]?number_format($netar[$index]*($curdcr[$td["th"]][$td["mvid"]]["percent"]/100),3):"Nill";?></td>
+<td><?php echo $netar[$index]>=0 && $curdcr[$td["th"]][$td["mvid"]]?number_format($netar[$index]*($curdcr[$td["th"]][$td["mvid"]]["percent"]/100),3):"Nill";?></td>
 <td><?php echo $emptyprn[$index]?"Nill":number_format($ptotnet[$index],3);?></td>
 <td><?php echo $emptyprn[$index]?"Nill":number_format($ptotshare[$index],3);?></td>
 </tr>

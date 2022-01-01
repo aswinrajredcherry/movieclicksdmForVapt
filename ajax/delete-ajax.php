@@ -187,4 +187,22 @@ $out["status"]="done";
 }
 echo json_encode($out);
 break;
+case"delattachment":
+$mfid=$_POST["delid"];
+$tachobj=new MysqliDb(HOST,USER,PWD,DB);
+$tachobj->where("mf_id",$mfid);
+$file=$tachobj->getvalue("mv_files","mf_file");
+$tachobj->where("mf_id",$mfid);
+$tachobj->delete("mv_files");
+if($tachobj->getLastError())
+{
+$out["status"]="error"; 
+}
+else
+{
+$out["status"]="done";
+unlink("../uploads/$file");
+}
+echo json_encode($out);
+break;
 endswitch;

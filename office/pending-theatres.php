@@ -38,7 +38,7 @@ otable=$('#tblCollection').DataTable({
 "ordering": true,
 "info": true,
 "autoWidth": false,
-"pageLength": 100,
+"pageLength": 150,
 "ajax":{
 url :"<?php echo ROOT?>ajax/theatre-ajax.php", // json datasource
 type: "POST",  // method  , by default get
@@ -229,6 +229,28 @@ $("#exprtTag").get(0).click();
 </ol>
 </section>
 <!-- Main content -->
+<?php if(!$_COOKIE['movieid']){?>
+    <div  style="width: 400px; margin:auto;">
+        <strong>Please Select Movie first</strong>
+<div class="mt20">
+        <?php $movobj=new MysqliDb(HOST,USER,PWD,DB); 
+              $movobj->where("mv.mv_status",0);
+              $movobj->orderBy("mv.mv_id");
+              if($_SESSION["DIST"]){
+              $movobj->where("dst.dist_id",$_SESSION["DIST"]);  
+              }
+              $movobj->join("mv_distributor dst","dst.dist_id=mv.dist_id");
+              $mvarray=$movobj->get("mv_movie mv",null,"mv.mv_id,mv.mv_title");?>
+        <select class="form-control selCookMov" >
+          <option value="">Select Movie</option>
+          <?php foreach($mvarray as $mov){
+            $selected=$_COOKIE['movieid']==$mov["mv_id"]?'selected="selected"':"";
+            echo "<option value='$mov[mv_id]' $selected>$mov[mv_title]</option>";
+             }?>
+        </select>
+      </div>
+  </div>
+<?php }else{?> 
 <section class="content">
 
 <div class="row">
@@ -258,10 +280,7 @@ $("#exprtTag").get(0).click();
 </div>
 
 <div class="clearfix"></div>
-<div class="callout callout-danger row">
-<h4><i class="icon fa fa-warning"></i> Alert!</h4>
-Oops No Report on <?php echo date("d-m-Y",strtotime($date))?>.
-</div><br>
+<br>
 
 
 
@@ -275,6 +294,7 @@ Oops No Report on <?php echo date("d-m-Y",strtotime($date))?>.
 </div>
 <!-- /.row -->
 </section>
+<?php }?>
 <!-- /.content -->
 </div>
 <!-- /.content-wrapper -->

@@ -5,6 +5,9 @@ main_nav();
 $date=$_GET["txtDate"]?$_GET["txtDate"]:date("Y-m-d");
 $today=date("Y-m-d");
 ?>
+<style type="text/css">
+.dropleft{right: 100%!important;left: auto!important;top: -10px!important;}
+</style>
 <script src="<?php echo ROOT?>js/bootstrap-datepaginator.js"></script>
 <link rel="stylesheet" href="<?php echo ROOT?>plugins/datatables/dataTables.bootstrap.css">
 <script src="<?php echo ROOT?>plugins/datatables/jquery.dataTables.min.js"></script>
@@ -39,7 +42,13 @@ location.href='<?php echo ADMINROOT?>daily-collection/'+encodeURIComponent(curda
 }
 $('#dtpage').datepaginator(options);
 /*DATEPAGINATOR ENDS*/
-
+$(document).on("click",".modalImage",function(atg){
+    atg.preventDefault();
+    myimg=$(this).data("image");
+    $("#imgWrpr").html("");
+    $("<img src='"+myimg+"'>").appendTo("#imgWrpr");
+    $("#mdlDcrImg").modal("show");
+});
 $(document).on("click","#btnPrint",function(){
     var cnt=$("#tblWrpr").clone();
     
@@ -121,12 +130,34 @@ $("#frmGoDCR").submit();
 </ol>
 </section>
 <!-- Main content -->
+<?php if(!$_COOKIE['movieid']){?>
+    <div  style="width: 400px; margin:auto;">
+        <strong>Please Select Movie first</strong>
+<div class="mt20">
+        <?php $movobj=new MysqliDb(HOST,USER,PWD,DB); 
+              $movobj->where("mv.mv_status",0);
+              $movobj->orderBy("mv.mv_id");
+              if($_SESSION["DIST"]){
+              $movobj->where("dst.dist_id",$_SESSION["DIST"]);  
+              }
+              $movobj->join("mv_distributor dst","dst.dist_id=mv.dist_id");
+              $mvarray=$movobj->get("mv_movie mv",null,"mv.mv_id,mv.mv_title");?>
+        <select class="form-control selCookMov" >
+          <option value="">Select Movie</option>
+          <?php foreach($mvarray as $mov){
+            $selected=$_COOKIE['movieid']==$mov["mv_id"]?'selected="selected"':"";
+            echo "<option value='$mov[mv_id]' $selected>$mov[mv_title]</option>";
+             }?>
+        </select>
+      </div>
+  </div>
+<?php }else{?> 
 <section class="content">
 <?php
 $disbtn=false; 
 $dcobj=new MysqliDb(HOST,USER,PWD,DB);
 $distqry=$_SESSION['DIST']?" AND td.dist_id =$_SESSION[DIST]":"";
-$collrptarr="SELECT mv.mv_title, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,MAX(sh.sh_date)AS sh_date,th.th_sname,th.th_user,th.th_district,MAX(td_id) AS td_id,dm.dm_percent,dm.dm_bata,dm.dm_id,th.th_id,mv.mv_id,th.th_zone FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id  JOIN mv_theatre th ON th.th_id=td.th_id LEFT JOIN  mv_dcrmaster dm on dm.th_id=th.th_id AND mv.mv_id=dm.mv_id AND dm.dm_date LIKE '$date%' WHERE  sh.sh_ftime LIKE '$date%' $distqry GROUP BY sh.th_id,th.th_zone,th.th_sname,th.th_district,dm.dm_percent,dm.dm_bata,dm.dm_id,th.th_id,mv.mv_id ORDER BY td_id DESC";
+$collrptarr="SELECT mv.mv_title, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,MAX(sh.sh_date)AS sh_date,th.th_sname,th.th_user,th.th_district,MAX(td_id) AS td_id,dm.dm_percent,dm.dm_file,dm.dm_bata,dm.dm_id,th.th_id,mv.mv_id,th.th_zone FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id  JOIN mv_theatre th ON th.th_id=td.th_id LEFT JOIN  mv_dcrmaster dm on dm.th_id=th.th_id AND mv.mv_id=dm.mv_id AND dm.dm_date LIKE '$date%' WHERE  sh.sh_ftime LIKE '$date%' $distqry AND mv.mv_id='$_COOKIE[movieid]' GROUP BY sh.th_id,th.th_zone,th.th_sname,th.th_district,dm.dm_percent,dm.dm_bata,dm.dm_id,th.th_id,mv.mv_id ORDER BY td_id DESC";
 $dcollrpt=$dcobj->rawQuery($collrptarr);
 //echo $collrptarr;
 ?>
@@ -183,11 +214,19 @@ $grttl+=$colrpt["ttl"];
 <td><?php echo number_format($colrpt["net"],2);?></td>
 <td><?php echo number_format($colrpt["gst"],2);?></td>
 <td><?php echo number_format($colrpt["ttl"],2);?></td> 
-<td class='noprint'><?php echo $editperm?"<button class='btn btn-sm btn-info modlOpener' data-id='$colrpt[dm_id]' data-thid='$colrpt[th_id]' data-mvid='$colrpt[mv_id]' data-percent='$colrpt[dm_percent]' data-bata='$colrpt[dm_bata]' >".($colrpt["dm_id"]?"Update":"Create")." DCR</button> ":"";
+<td class='noprint'>
+    <div class="btn-group"><a class="dropdown-toggle" href="#"  type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="font-size:1.5em;padding:10px;"><i class="fa fa-ellipsis-v" aria-hidden="true"></i></a>
+  <ul role="menu" class="dropdown-menu dropleft">
+      <?php echo $editperm?"<li><a class='text-success modlOpener' data-id='$colrpt[dm_id]' data-thid='$colrpt[th_id]' data-mvid='$colrpt[mv_id]' data-percent='$colrpt[dm_percent]' data-bata='$colrpt[dm_bata]' >".($colrpt["dm_id"]?"Update":"Create")." DCR</a></li> ":"";
 
-echo $colrpt["dm_id"]?"<a class='btn btn-sm btn-success goToDcr' data-thid='$colrpt[th_id]' data-mvid='$colrpt[mv_id]' data-id='".$colrpt["dm_id"]."' >View Details</a> ":"";
-echo $delperm && $colrpt["dm_id"]?"<a class='btn bg-maroon btn-sm btn-danger' data-type='dcr' data-title='DCR' data-toggle='modal' data-target='#delConDlg' data-delid='".$colrpt["dm_id"]."' >Delete</a>":"";
- ?></td>
+echo $colrpt["dm_id"]?"<li><a class='text-aqua goToDcr' data-thid='$colrpt[th_id]' data-mvid='$colrpt[mv_id]' data-id='".$colrpt["dm_id"]."' >View Details</a></li> ":"";
+echo strstr($colrpt["dm_file"],"g")&& $colrpt["dm_file"]?"<li><a href='#' class='text-teal modalImage' data-image='".ROOT."uploads/".$colrpt["dm_file"]."' >View DCR Image</a></li> ":"";
+echo $colrpt["dm_file"]?"<li><a href='".ROOT."downloader?file=$colrpt[dm_file]&name=".urlencode($colrpt["th_sname"]." ".$date."-DCR")."' class='text-orange' target='_blank' >Download DCR Attachment</a></li> ":"";
+echo $delperm && $colrpt["dm_id"]?"<li><a class='text-maroon' data-type='dcr' data-title='DCR' data-toggle='modal' data-target='#delConDlg' data-delid='".$colrpt["dm_id"]."' >Delete</a></li>":"";
+ ?>
+</ul></div>
+<?php echo $colrpt["dm_percent"]?"<strong>$colrpt[dm_percent] %</strong>":"";?>
+</td>
 </tr>
 <?php endforeach;?>
 
@@ -219,6 +258,7 @@ echo $disbtn?"":"<button type='button' id='btnPrint' class='btn btn-success pull
 <!-- /.row -->
 </section>
 <!-- /.content -->
+<?php }?>
 </div>
 <!-- /.content-wrapper -->
 <div id="mdlDcr" class="modal fade">
@@ -287,6 +327,28 @@ foreach ($dstar as $key => $dst) {
     </div>
 
 </div>
+<!-- IMAGE MODAL -->
+<div id="mdlDcrImg" class="modal fade">
+
+<div class="modal-dialog" style="width:auto;">
+
+<div class="modal-content">
+<div class="modal-header">
+
+<button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+<h4 class="modal-title" >Uploaded DCR</h4>
+</div>
+
+<div class="modal-body">
+
+<div class="box-body" id="imgWrpr">
+
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- IMAGE MODAL ENDS -->
 <form name="frmGoDCR" id="frmGoDCR" target="_blank" method="post" action="<?php echo ADMINROOT?>dcr-detail" style="display:none;">
     <input type="hidden" name="godcrId" id="godcrId">
     <input type="hidden" name="godcrThid" id="godcrThid">

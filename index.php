@@ -36,13 +36,14 @@ html,body{
 
 </style>
 
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-D6PR1X71HM"></script>
+<!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-120286748-4"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
 
-  gtag('config', 'G-D6PR1X71HM');
+  gtag('config', 'UA-120286748-4');
 </script>
 
 </head>

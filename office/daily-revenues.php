@@ -59,25 +59,25 @@ otable=$('#tblCollection').DataTable({
                 }, 0 );*/
            //, { page: 'current'} 
             pageCnt = api
-                .column( 7)
+                .column( 7,{search:'applied', order:'applied'})
                 .data()
                 .reduce( function (a, b) {
                     return intVal(a) + intVal(b);
                 }, 0 );
             pagenet = api
-                .column( 8 )
+                .column( 8 ,{search:'applied', order:'applied'})
                 .data()
                 .reduce( function (a, b) {
                     return (intVal(a) + intVal(b)).toFixed(2);
                 }, 0 );
             pagegst = api
-                .column( 9 )
+                .column( 9 ,{search:'applied', order:'applied'})
                 .data()
                 .reduce( function (a, b) {
                     return (intVal(a) + intVal(b)).toFixed(2);
                 }, 0 );
             pagegross = api
-                .column( 10 )
+                .column( 10 ,{search:'applied', order:'applied'})
                 .data()
                 .reduce( function (a, b) {
                     return (intVal(a) + intVal(b)).toFixed(2);
@@ -270,12 +270,34 @@ $("#exprtTag").get(0).click();
 </ol>
 </section>
 <!-- Main content -->
+<?php if(!$_COOKIE['movieid']){?>
+    <div  style="width: 400px; margin:auto;">
+        <strong>Please Select Movie first</strong>
+<div class="mt20">
+        <?php $movobj=new MysqliDb(HOST,USER,PWD,DB); 
+              $movobj->where("mv.mv_status",0);
+              $movobj->orderBy("mv.mv_id");
+              if($_SESSION["DIST"]){
+              $movobj->where("dst.dist_id",$_SESSION["DIST"]);  
+              }
+              $movobj->join("mv_distributor dst","dst.dist_id=mv.dist_id");
+              $mvarray=$movobj->get("mv_movie mv",null,"mv.mv_id,mv.mv_title");?>
+        <select class="form-control selCookMov" >
+          <option value="">Select Movie</option>
+          <?php foreach($mvarray as $mov){
+            $selected=$_COOKIE['movieid']==$mov["mv_id"]?'selected="selected"':"";
+            echo "<option value='$mov[mv_id]' $selected>$mov[mv_title]</option>";
+             }?>
+        </select>
+      </div>
+  </div>
+<?php }else{?> 
 <section class="content">
 <?php
 $disbtn=false; 
 $dcobj=new MysqliDb(HOST,USER,PWD,DB);
 $distqry=$_SESSION['DIST']?" AND td.dist_id =$_SESSION[DIST]":"";
-$collrptarr="SELECT mv.mv_title,sh.sh_ftime, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,sc.sc_name,sh.sh_date,th.th_sname,th.th_district,th.th_town,th.th_zone,MAX(td_id) AS td_id,sh.sh_id,DATE_FORMAT(sh.sh_ftime,'%b %d,%Y %h:%i %p') as shtime FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id JOIN mv_screen sc ON sc.sc_id=sh.sc_id JOIN mv_theatre th ON th.th_id=sc.th_id WHERE  sh.sh_ftime LIKE '$date%' $distqry GROUP BY sh.sh_id ORDER BY td_id DESC";
+$collrptarr="SELECT mv.mv_title,sh.sh_ftime, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,sc.sc_name,sh.sh_date,th.th_sname,th.th_district,th.th_town,th.th_zone,MAX(td_id) AS td_id,sh.sh_id,DATE_FORMAT(sh.sh_ftime,'%b %d,%Y %h:%i %p') as shtime FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id JOIN mv_screen sc ON sc.sc_id=sh.sc_id JOIN mv_theatre th ON th.th_id=sc.th_id WHERE  sh.sh_ftime LIKE '$date%' AND mv.mv_id='$_COOKIE[movieid]' $distqry GROUP BY sh.sh_id ORDER BY td_id DESC";
 $dcollrpt=$dcobj->rawQuery($collrptarr);
 
 $editperm=check_access("edit_show_detail");
@@ -385,6 +407,7 @@ echo $disbtn?"":"<button type='button' id='btnExcel' class='btn btn-success pull
 </div>
 <!-- /.row -->
 </section>
+<?php } ?>
 <!-- /.content -->
 </div>
 <!-- /.content-wrapper -->

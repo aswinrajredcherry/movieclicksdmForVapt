@@ -99,7 +99,7 @@ $screen=$_POST["selScreen"];
 //$gstinpt=$_POST["gstinpt"];
 $clsid=$_POST["clsid"];
 $cntar=$_POST["clscnt"];
-
+$entax=0;
 $thid=$_SESSION["THUSER"];
 $thobj->where("th_id",$thid);
 $thobj->where("mv_id",$movie);
@@ -111,7 +111,7 @@ exit;
 $cess=3;
 $sc=2;
 $chkdt=date("Y-m-d",strtotime($txtdt));
-if($chkdt>="2022-12-01"){
+if($chkdt>="2022-01-01"){
 $applyentax=true;	
 }
 
@@ -138,9 +138,9 @@ $ennet=($net/1.085);
 $entax=$net-$ennet;
 $net=round($ennet,3);
 }
-	$qry[]="($shid,$cid,$movie,$thid,$distid,$screen,$rate,$gst,$gst,$net,$cess,$sc,$cnt)";
+	$qry[]="($shid,$cid,$movie,$thid,$distid,$screen,$rate,$gst,$gst,$net,$cess,$sc,$cnt,$entax)";
 }
-$sql="INSERT INTO  mv_ticket (sh_id,cl_id,mv_id,th_id,dist_id,sc_id,td_total,td_taxrate,td_gst,td_admin,td_cess,td_sc,td_cnt) VALUES ".implode(",",$qry);
+$sql="INSERT INTO  mv_ticket (sh_id,cl_id,mv_id,th_id,dist_id,sc_id,td_total,td_taxrate,td_gst,td_admin,td_cess,td_sc,td_cnt,td_entax) VALUES ".implode(",",$qry);
 //echo $sql;
 $thobj->rawQuery($sql);
 echo json_encode(Array("status"=>"done"));
@@ -217,17 +217,25 @@ $empobj->update("mv_theatre",Array("th_pwd"=>$pwd));
 echo json_encode(Array("status"=>"done"));
 break;
 case "getPending":
+//ini_set("display_errors",1);
 $date=$_POST['dat'];
 $dcobj=new MysqliDb(HOST,USER,PWD,DB);
 $theateres=Array();
-$distqry=$_SESSION['DIST']?" AND td.dist_id =$_SESSION[DIST]":"";
-$collrptarr="SELECT mv.mv_title,COUNT(td.td_id) AS cnt,th.th_sname,th.th_district,th.th_town,th.th_zone FROM mv_mvtheatre mth JOIN mv_theatre th ON th.th_id=mth.th_id $distqry LEFT JOIN mv_movie mv ON mv.mv_id=mth.mv_id  LEFT JOIN mv_show sh ON th.th_id=sh.th_id AND sh.sh_ftime LIKE '$date%' LEFT JOIN mv_ticket td ON td.sh_id=sh.sh_id  $distqry  GROUP BY th.th_id  HAVING cnt<4  ORDER BY cnt,th_sname ASC";
-//echo $collrptarr;
+$distqry=$_SESSION['DIST']?" AND td.dist_id = '$_SESSION[DIST]'":"";
+$mvqry=$_COOKIE["movieid"]?" WHERE mv.mv_id='$_COOKIE[movieid]'":"";
+$collrptarr="SELECT mv.mv_title,COUNT(DISTINCT sh.sh_id) AS cnt,th.th_sname,th.th_district,th.th_town,th.th_zone FROM mv_mvtheatre mth JOIN mv_theatre th ON th.th_id=mth.th_id  LEFT JOIN mv_movie mv ON mv.mv_id=mth.mv_id  LEFT JOIN mv_show sh ON th.th_id=sh.th_id AND sh.sh_ftime LIKE '$date%' LEFT JOIN mv_ticket td ON td.sh_id=sh.sh_id  $distqry $mvqry GROUP BY th.th_id,mv.mv_title,th.th_sname,th.th_district,th.th_town,th.th_zone  HAVING cnt<4  ORDER BY cnt,th_sname ASC";
+//echo $collrptarr;exit;
 $pending=$dcobj->rawQuery($collrptarr);
 foreach($pending as $index=>$th){
 $theateres[]=Array($index+1,$th["th_zone"],$th["th_district"],$th["th_sname"],$th["mv_title"],$th["cnt"]);
 }
 $out["data"]=array_values($theateres);
+echo json_encode($out);
+break;
+case "setMovCook":
+$movid=$_POST["mvid"];
+setcookie("movieid", $movid, time() + (86400 * 30), "/"); // 86400 = 1 day
+$out["status"]="done";
 echo json_encode($out);
 break;
 endswitch;

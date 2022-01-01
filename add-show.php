@@ -204,7 +204,7 @@ $("#shtime").html(shtm);
 $("#dispWrp").html("");
 row="";
 applyentax=false;
-if(shdt>="2022-12-01"){
+if(shdt>="2022-01-01"){
 applyentax=true;
 }
 entax=0;

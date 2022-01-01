@@ -1,3 +1,5 @@
+INSERT INTO `mv_menudetail` (`md_id`, `md_icon`, `mm_id`, `md_slug`, `md_titile`, `md_url`, `md_menu`) VALUES (NULL, 'fa fa-file-text', '6', 'producer_report', 'Daily Producer Tally', 'daily-producer', '1') 
+
 UPDATE `mv_menudetail` SET `md_slug` = 'movie_theatre',`md_titile` = 'Movie Theatre',`md_url` = 'movie-theatre' WHERE `mv_menudetail`.`md_id` = 10; 
 ALTER TABLE `mv_mvtheatre` ADD UNIQUE(`mv_id`, `th_id`, `dist_id`); 
 
@@ -12,3 +14,4 @@ CREATE TABLE IF NOT EXISTS `mv_files` (
   `mv_status` int(11) NOT NULL DEFAULT '0',
   PRIMARY KEY (`mf_id`)
 ) ENGINE=MyISAM DEFAULT CHARSET=latin1;
+--https://codepen.io/tuanitpro/pen/wJZJbp

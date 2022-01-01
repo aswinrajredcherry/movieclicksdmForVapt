@@ -45,7 +45,7 @@ $(this).closest(".form-group").addClass('has-error');
   if(valid)
   {
 
-    $.ajax({"url":"ajax/common-ajax.php",type:'post',data:$("#frmMov").serialize(),success:function(returnData){
+    $.ajax({"url":"<?php echo ROOT?>ajax/common-ajax.php",type:'post',data:$("#frmMov").serialize(),success:function(returnData){
              try{
                 //alert(returnData);
              resparray=$.parseJSON(returnData)    
