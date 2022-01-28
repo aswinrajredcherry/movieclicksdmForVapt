@@ -37,11 +37,33 @@ $storperm=check_access("store_widget");
       <div class="row">
         
         <!-- ./col -->
-        <div class="col-lg-4 col-xs-4">
+        <div class="col-lg-3 col-xs-3">
+          <!-- small box -->
+          <div class="small-box bg-maroon">
+            <div class="inner">
+              <h3><?php 
+$dashbj=new MysqliDb(HOST,USER,PWD,DB);
+$dashbj->where("sh.sh_date",date("Y-m-d"));
+if($_SESSION['DIST']){
+$dashbj->where("md.dist_id",$_SESSION['DIST']);
+}
+$dashbj->join("mv_mvdistributor md","sh.mv_id=md.mv_id");
+$shcnt=$dashbj->getValue("mv_show sh","COUNT(sh.sh_id)");
+echo $shcnt?$shcnt:"--";
+            ?></h3>
+              <p>Shows (Today)</p>
+            </div>
+            <div class="icon">
+              <i class="ion ion-envelop"></i>
+            </div>
+            
+          </div>
+        </div>
+        <div class="col-lg-3 col-xs-3">
           <!-- small box -->
           <div class="small-box bg-green">
             <div class="inner">
-              <h3 id="wid2"><?php $dashbj=new MysqliDb(HOST,USER,PWD,DB);
+              <h3 id="wid2"><?php 
 $dashbj->where("sh.sh_date",date("Y-m-d"),"LIKE");
 if($_SESSION['DIST']){
 $dashbj->where("td.dist_id",$_SESSION['DIST']);
@@ -59,7 +81,7 @@ echo $audience?$audience:"--"; ?></h3>
         </div>
         <!-- ./col -->
        
-        <div class="col-lg-4 col-xs-4">
+        <div class="col-lg-3 col-xs-3">
           <!-- small box -->
           <div class="small-box bg-aqua">
             <div class="inner">
@@ -69,8 +91,8 @@ if($_SESSION['DIST']){
 $dashbj->where("td.dist_id",$_SESSION['DIST']);
 }
 $dashbj->join("mv_show sh","sh.sh_id=td.sh_id");
-$gross=$dashbj->getValue("mv_ticket td","SUM(td.td_cnt*td.td_total)");
-echo $gross?$gross:"--";
+$res=$dashbj->getOne("mv_ticket td","SUM(td.td_cnt*td.td_total) AS gross,SUM(td.td_cnt*td.td_admin) AS net");
+echo $res["gross"]?number_format($res["gross"],2):"--";
             ?></h3>
               <p>Gross (Today)</p>
             </div>
@@ -80,20 +102,14 @@ echo $gross?$gross:"--";
             
           </div>
         </div>
-        <div class="col-lg-4 col-xs-4">
+        <div class="col-lg-3 col-xs-3">
           <!-- small box -->
           <div class="small-box bg-maroon">
             <div class="inner">
               <h3><?php 
-$dashbj->where("sh.sh_date",date("Y-m-d"));
-if($_SESSION['DIST']){
-$dashbj->where("md.dist_id",$_SESSION['DIST']);
-}
-$dashbj->join("mv_mvdistributor md","sh.mv_id=md.mv_id");
-$shcnt=$dashbj->getValue("mv_show sh","COUNT(sh.sh_id)");
-echo $shcnt?$shcnt:"--";
+            echo $res["net"]?number_format($res["net"],2):"--";;
             ?></h3>
-              <p>Shows (Today)</p>
+              <p>Net (Today)</p>
             </div>
             <div class="icon">
               <i class="ion ion-envelop"></i>

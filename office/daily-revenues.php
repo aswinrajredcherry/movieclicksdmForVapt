@@ -22,6 +22,7 @@ padding-right: 5px!important;}
 
 color: #4a4a4a;margin: 10px 0px;font-size: 12px;
 padding-left: 10px;}
+.nopad{padding: 0px;}
 .dropleft{right: 100%!important;left: auto!important;top: -10px!important;}
 </style>
 <script src="<?php echo ROOT?>js/bootstrap-datepaginator.js"></script>
@@ -76,8 +77,14 @@ otable=$('#tblCollection').DataTable({
                 .reduce( function (a, b) {
                     return (intVal(a) + intVal(b)).toFixed(2);
                 }, 0 );
-            pagegross = api
+            pageent = api
                 .column( 10 ,{search:'applied', order:'applied'})
+                .data()
+                .reduce( function (a, b) {
+                    return (intVal(a) + intVal(b)).toFixed(2);
+                }, 0 ); 
+            pagegross = api
+                .column( 11 ,{search:'applied', order:'applied'})
                 .data()
                 .reduce( function (a, b) {
                     return (intVal(a) + intVal(b)).toFixed(2);
@@ -90,7 +97,8 @@ otable=$('#tblCollection').DataTable({
             $( api.column( 7 ).footer()).html(pageCnt);
             $( api.column( 8 ).footer()).html(pagenet);
             $( api.column( 9 ).footer()).html(pagegst);
-            $( api.column( 10 ).footer()).html(pagegross);
+            $( api.column( 10 ).footer()).html(pageent);
+            $( api.column( 11 ).footer()).html(pagegross);
         }
 });    
 var rptdt="<?php echo date("d-m-Y",strtotime($date));?>";
@@ -177,6 +185,8 @@ adm=elm.td_admin;
 adm=adm?parseFloat(adm):0;
 gst=elm.td_gst;
 gst=gst?parseFloat(gst):0;
+entax=elm.td_entax;
+entax=entax?parseFloat(entax):0;
 sld=elm.td_cnt;
 sld=sld?parseFloat(sld):0;
 tmccess=5;
@@ -184,10 +194,12 @@ sglert=elm.td_total;
 net=adm*sld;
 totgst=sld*gst;
 grs=sglert*sld;
+toentax=entax*sld;
 if(isedit){
 row+="<div class='col-xs-12 pt10'> <div class='col-xs-12 pt10 padlr5 '><div> <span class='colred'> <i class='fa fa-circle' aria-hidden='true'></i> </span>  <span class=''> "+(clsnm)+" </span> </div><div class='form-group row'> <label for='inptSold' class='col-sm-2 col-md-2'>Sold</label> <div class='col-sm-4 col-md-4'> <input class='inptCls' type='hidden' name='inptCls[]' value='"+elm.cl_id+"'> <input class='form-control numeric' id='inptSold' name='inptSold[]'  placeholder='Tickets Sold' value='"+sld+"'>  </div> <label for='inptGross' class='col-sm-2 col-md-2'>Ticket Charge</label> <div class='col-sm-4 col-md-4'> <input class='form-control'  name='inptGross[]' placeholder='Ticket Charge' value='"+sglert.toFixed(2)+"'></div> </div><div class='form-group row'> <label for='inptNet' class='col-sm-2 col-md-2'>Net. Charge</label> <div class='col-sm-4 col-md-4'> <input class='form-control numeric'  name='inptNet[]'  placeholder='Net. Charge' value='"+adm.toFixed(2)+"'>  </div> <label for='inptGst' class='col-sm-2 col-md-2'>GST</label> <div class='col-sm-4 col-md-4'> <input class='form-control numeric' id='inptGst' name='inptGst[]' placeholder='GST' value='"+gst.toFixed(2)+"'></div> </div></div></div>";
 }else{
-row+="<div class='col-xs-12 pt10'> <div class='col-xs-12 pt10 padlr5 '><div> <span class='colred'> <i class='fa fa-circle' aria-hidden='true'></i> </span>  <span class=''> "+(clsnm)+" (Ticket Rate - "+sglert+" Rs) </span> </div><div class='padbt5 col-xs-6 padlr5'><span class='fontw'> Sold  :  </span> <span class=''> "+sld+" </span></div><div class='col-xs-6 padlr5 '><div><span class='fontw'> Gross  :  </span> <span class='colred'> "+grs.toFixed(2)+" </span></div></div><div  class='col-xs-12 nopad '><div class='col-xs-6 padlr5 '><div><span class='fontw'> Net   :  </span> <span class=''> "+net.toFixed(2)+" </span></div></div>  <div class='col-xs-6 padlr5 '><div><span class='fontw'> G.S.T  :  </span> <span class=''> "+totgst.toFixed(2)+" </span></div></div></div></div></div><hr>";
+//row+="<div class='col-xs-12 pt10'> <div class='col-xs-12 pt10 padlr5 '><div> <span class='colred'> <i class='fa fa-circle' aria-hidden='true'></i> </span>  <span class=''> "+(clsnm)+" (Ticket Rate - "+sglert+" Rs) </span> </div><div class='padbt5 col-xs-6 padlr5'><span class='fontw'> Sold  :  </span> <span class=''> "+sld+" </span></div><div class='col-xs-6 padlr5 '><div><span class='fontw'> Gross  :  </span> <span class='colred'> "+grs.toFixed(2)+" </span></div></div><div  class='col-xs-12 nopad '><div class='col-xs-6 padlr5 '><div><span class='fontw'> Net   :  </span> <span class=''> "+net.toFixed(2)+" </span></div></div>  <div class='col-xs-6 padlr5 '><div><span class='fontw'> G.S.T  :  </span> <span class=''> "+totgst.toFixed(2)+" </span></div></div></div></div></div><hr>";
+row+="<div class='col-xs-12 pt10'> <div class='col-xs-12 pt10 padlr5 '><div> <span class='colred'> <i class='fa fa-circle' aria-hidden='true'></i> </span>  <span class=''> "+(clsnm)+" (Ticket Rate - "+sglert+" Rs) </span> </div><div class='padbt5 col-xs-6 padlr5'><span class='fontw'> Sold  :  </span> <span class=''> "+sld+" </span></div><div class='col-xs-6 padlr5 '><div><span class='fontw'> Gross  :  </span> <span class='colred'> "+grs.toFixed(2)+" </span></div></div><div  class='col-xs-12 nopad '><div class='col-xs-4 padlr5 '><div><span class='fontw'> Net   :  </span> <span class=''> "+net.toFixed(2)+" </span></div></div>  <div class='col-xs-4 padlr5 '><div><span class='fontw'> G.S.T  :  </span> <span class=''> "+totgst.toFixed(2)+" </span></div></div> <div class='col-xs-4 padlr5 '><div><span class='fontw'> Ent. Tax  :  </span> <span class=''> "+toentax.toFixed(2)+" </span></div></div></div></div></div><hr>";
 }
 
 });
@@ -230,7 +242,6 @@ $(document).on("click","#btnExcel",function(){
 exsinum=0;ttlamnt=0;sbttl=0;taxttl=0;grttl=0;pdttl=0;
 totsgst=0;totcgst=0;totcess=0;
 dtrw=otable.rows();
-console.log(dtrw);
 grttl=sbttl+taxttl;
 
 tmpColDelim = String.fromCharCode(11), 
@@ -238,7 +249,7 @@ tmpRowDelim = String.fromCharCode(0),
 colDelim = '","',
 rowDelim = '"\r\n"';
 exrow="";
-exrow='"Si.No","Zone","District","Theatre","Screen","Showtime","Movie","Audience","Net","GST","Gross"\r\n';
+exrow='"Si.No","Zone","District","Theatre","Screen","Showtime","Movie","Audience","Net","GST","Ent. Tax","Gross"\r\n';
 dtrw.every( function ( rowIdx, tableLoop, rowLoop ) {
 var data = this.data();
 /*expdttl=parseFloat(data.sd_qty)*parseFloat(data.kpm_uprice);
@@ -246,7 +257,7 @@ extaxable=expdttl-(data.sgst+data.cgst+data.cess);*/
 exsinum++;
 thname=data[3].replace(/(&amp;|<([^>]+)>)/ig, " ");
 
-exrow+='"'+exsinum+'","'+data[1]+'","'+data[2]+'","'+thname+'","'+data[4]+'","'+data[5]+'","'+data[6]+'","'+data[7]+'","'+data[8]+'","'+data[9]+'","'+data[10]+'"\r\n';
+exrow+='"'+exsinum+'","'+data[1]+'","'+data[2]+'","'+thname+'","'+data[4]+'","'+data[5]+'","'+data[6]+'","'+data[7]+'","'+data[8]+'","'+data[9]+'","'+data[10]+'","'+data[11]+'"\r\n';
 });
 csvData = 'data:application/vnd.ms-excel;charset=utf-8,' + encodeURIComponent(exrow);
 var a=$("#exprtTag").attr({"href":csvData,"download":('daily-show-details-on-<?php echo date("d-m-Y",strtotime($date));?>').replace(/ /g, '-') + '.csv'});
@@ -297,7 +308,7 @@ $("#exprtTag").get(0).click();
 $disbtn=false; 
 $dcobj=new MysqliDb(HOST,USER,PWD,DB);
 $distqry=$_SESSION['DIST']?" AND td.dist_id =$_SESSION[DIST]":"";
-$collrptarr="SELECT mv.mv_title,sh.sh_ftime, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,sc.sc_name,sh.sh_date,th.th_sname,th.th_district,th.th_town,th.th_zone,MAX(td_id) AS td_id,sh.sh_id,DATE_FORMAT(sh.sh_ftime,'%b %d,%Y %h:%i %p') as shtime FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id JOIN mv_screen sc ON sc.sc_id=sh.sc_id JOIN mv_theatre th ON th.th_id=sc.th_id WHERE  sh.sh_ftime LIKE '$date%' AND mv.mv_id='$_COOKIE[movieid]' $distqry GROUP BY sh.sh_id ORDER BY td_id DESC";
+$collrptarr="SELECT mv.mv_title,sh.sh_ftime, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,SUM(td_entax*td_cnt) AS entax,sc.sc_name,sh.sh_date,th.th_sname,th.th_district,th.th_town,th.th_zone,MAX(td_id) AS td_id,sh.sh_id,DATE_FORMAT(sh.sh_ftime,'%b %d,%Y %h:%i %p') as shtime FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id JOIN mv_screen sc ON sc.sc_id=sh.sc_id JOIN mv_theatre th ON th.th_id=sc.th_id WHERE  sh.sh_ftime LIKE '$date%' AND mv.mv_id='$_COOKIE[movieid]' $distqry GROUP BY sh.sh_id ORDER BY td_id DESC";
 $dcollrpt=$dcobj->rawQuery($collrptarr);
 
 $editperm=check_access("edit_show_detail");
@@ -327,6 +338,7 @@ $delperm=check_access("delete_show_detail");
 <th width="10%" >Audience</th>
 <th width="10%" >Net</th>
 <th width="10%" >GST</th>
+<th width="10%" >Ent. Tax</th>
 <th width="10%" >Gross</th>
 <th width="5%" class="no-print" >Action</th>
 </tr>
@@ -355,6 +367,7 @@ $grttl+=$colrpt["ttl"];
 <td><?php echo $colrpt["cnt"];?></td>
 <td><?php echo number_format($colrpt["net"],2);?></td>
 <td><?php echo number_format($colrpt["gst"],2);?></td>
+<td><?php echo number_format($colrpt["entax"],2);?></td>
 <td><?php echo number_format($colrpt["ttl"],2);?></td>
 <td class="no-print">
  <div class="btn-group">
@@ -373,10 +386,11 @@ $grttl+=$colrpt["ttl"];
 <tfoot>
 <tr style="font-weight: bold;font-size: 15px;">
     <td colspan="7" style="text-align: right;">Total</td>
-    <td><?php echo number_format($oftkt);?></td>
-    <td><?php echo number_format($ttlnet,2)?></td>
-    <td><?php echo number_format($ttlgst,2);?></td>
-    <td><?php echo number_format($grttl,2);?></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
     <td></td>
 </tr>
 </tfoot>

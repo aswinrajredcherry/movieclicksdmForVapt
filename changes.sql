@@ -1,3 +1,8 @@
+--10-01-2022
+ALTER TABLE `mv_class` ADD `cl_rate` VARCHAR(300) NULL DEFAULT NULL AFTER `cl_count`; 
+--10-01-2022
+
+
 INSERT INTO `mv_menudetail` (`md_id`, `md_icon`, `mm_id`, `md_slug`, `md_titile`, `md_url`, `md_menu`) VALUES (NULL, 'fa fa-file-text', '6', 'producer_report', 'Daily Producer Tally', 'daily-producer', '1') 
 
 UPDATE `mv_menudetail` SET `md_slug` = 'movie_theatre',`md_titile` = 'Movie Theatre',`md_url` = 'movie-theatre' WHERE `mv_menudetail`.`md_id` = 10; 

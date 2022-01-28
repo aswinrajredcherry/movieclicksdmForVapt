@@ -7,7 +7,7 @@ padding: 20px;border-top: 0;color: #313131;border: solid 1px #d8f3f3;border-radi
 .Premium .btn{width:31px!important;height:31px!important;}
 .seat-wrapper{padding: 0px;}.seat-wrapper .btn,.seat-wrapper .fade{padding:2px;width:35px;height:35px;font-size: 11px;margin:3px 6px;}.seat-wrapper .bt-label{padding: 0px !important;font-size: 21px;font-weight: bold; background: none !important;box-shadow: unset!important;cursor: default;}.seat-wrapper .fade{cursor: default;}
 .tdEdit[contenteditable="true"]{ color:#000fff;box-sizing: border-box;border: 0.1em solid #84959b;}
-#tckMenu{position: fixed;z-index: 80;top:120px;right:120px;width:250px;padding:0px;}
+#rateCalc{position: fixed;z-index: 80;right:120px;width:350px;padding:0px;}
 #shWrapper{padding-bottom:10px;}
 .btn-damaged,.btn-damaged:hover{background: #6c6666;color:#fff;cursor: not-allowed!important;}
 #tickAmount{margin:10px 0;font-size: 30px;font-weight: bold;text-align: center;}

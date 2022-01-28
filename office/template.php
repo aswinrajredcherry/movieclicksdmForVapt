@@ -24,6 +24,7 @@ function head($title="Movieclicks | Movieclicks Distribution Cloud",$sidebar=tru
 <head>
   <meta charset="utf-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?php echo $title;?></title>
   <link rel="stylesheet" href="<?php echo ROOT?>css/bootstrap.min.css">
   <!-- Font Awesome -->
@@ -31,7 +32,7 @@ function head($title="Movieclicks | Movieclicks Distribution Cloud",$sidebar=tru
   <!-- Ionicons -->
   <link rel="stylesheet" href="<?php echo ROOT?>css/ionicons.min.css">
   <!-- Theme style -->
-  <link rel="stylesheet" href="<?php echo ROOT?>css/movie-min.css">
+  <link rel="stylesheet" href="<?php echo ROOT?>css/movie-min.css?ver=1.1">
   <link rel="stylesheet" href="<?php echo ROOT?>css/_all-skins.min.css">
   <link rel="stylesheet" href="<?php echo ROOT?>plugins/datepicker/datepicker3.css">
   <link rel="icon" href="<?php echo ROOT?>images/favicon.ico" >

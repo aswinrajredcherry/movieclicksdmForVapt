@@ -32,6 +32,7 @@ $delclas=$_POST["delcls"];
 		$clsids=$_POST["clsId"];
 		$clsnames=$_POST["txtClsname"];
 		$clcnts=$_POST["txtClsCnt"];
+		$clrates=$_POST["txtClsRt"];
 
 
 $thobj->startTransaction();
@@ -76,11 +77,12 @@ foreach($clsids[$k] as $j=>$cid){
 $clid=$cid?$cid:"null";
 $clname=$clsnames[$k][$j];
 $clcnt=$clcnts[$k][$j]?$clcnts[$k][$j]:0;
- 	$clsql[]="($clid,$scid,'$clname','$clcnt')";
+$clrt=$clrates[$k][$j]?$clrates[$k][$j]:"";
+ 	$clsql[]="($clid,$scid,'$clname','$clcnt','$clrt')";
  }
 }
 //print_r($clsids);exit;
-$clqry="INSERT INTO mv_class (cl_id,sc_id,cl_name,cl_count) VALUES ".implode(",",$clsql)."ON DUPLICATE KEY UPDATE cl_name=VALUES(cl_name),cl_count=VALUES(cl_count)";
+$clqry="INSERT INTO mv_class (cl_id,sc_id,cl_name,cl_count,cl_rate) VALUES ".implode(",",$clsql)."ON DUPLICATE KEY UPDATE cl_name=VALUES(cl_name),cl_count=VALUES(cl_count),cl_rate=VALUES(cl_rate)";
 $thobj->rawQuery($clqry);
 $thobj->commit();
 //echo $clqry;
@@ -119,8 +121,16 @@ $applyentax=true;
 $showsql=Array("th_id"=>$thid,"sc_id"=>$screen,"mv_id"=>$movie,"sh_date"=>date("Y-m-d",strtotime($txtdt)),"sh_ftime"=>date("Y-m-d H:i:s",strtotime($txtdt." ".$shtm)));
 $shid=$thobj->insert("mv_show",$showsql);
 foreach($clsid as $index=>$cid){
-	$rate=$admins[$index]?$admins[$index]:0;
+	try{
 	$cnt=$cntar[$index]?$cntar[$index]:0;
+		$jsnrt=json_decode($admins[$index],true);
+		if(is_array($jsnrt)){
+		$net=$jsnrt["adm"];
+		$gst=$jsnrt["gst"];
+		$entax=$jsnrt["ent"];
+		$rate=round(($net+$gst+$entax+$sc+$cess),2);
+		}else{
+	$rate=$admins[$index]?$admins[$index]:0;
 	if($rate<=112 && $rate>0){
 $rtclc=$rate/1.12;
 }else{
@@ -130,7 +140,7 @@ $rtclc=$rate/1.18;
 $gst=round($rate-$rtclc,3);
 $net=round($rtclc-5,3);
 if($applyentax){
-if($rtclc<=100 && $rtclc>0){
+if($net<=106 && $rtclc>0){
 $ennet=($net/1.05);
 }else{
 $ennet=($net/1.085);
@@ -138,8 +148,15 @@ $ennet=($net/1.085);
 $entax=$net-$ennet;
 $net=round($ennet,3);
 }
+		}
+
+	}catch(Exception $ex){
+echo $ex;
+	}
+	
 	$qry[]="($shid,$cid,$movie,$thid,$distid,$screen,$rate,$gst,$gst,$net,$cess,$sc,$cnt,$entax)";
 }
+
 $sql="INSERT INTO  mv_ticket (sh_id,cl_id,mv_id,th_id,dist_id,sc_id,td_total,td_taxrate,td_gst,td_admin,td_cess,td_sc,td_cnt,td_entax) VALUES ".implode(",",$qry);
 //echo $sql;
 $thobj->rawQuery($sql);
@@ -164,7 +181,7 @@ $shid=$_POST["shid"];
 $thobj=new MysqliDb(HOST,USER,PWD,DB);
 $thobj->where("td.sh_id",$shid);
 $thobj->join("mv_class cl","cl.cl_id=td.cl_id");
-$data=$thobj->get("mv_ticket td",null,"td.td_total,td.td_gst,td.td_admin,td.td_cess,td.td_sc,td.td_cnt,cl.cl_name,cl.cl_id");
+$data=$thobj->get("mv_ticket td",null,"td.td_total,td.td_gst,td.td_entax,td.td_admin,td.td_cess,td.td_sc,td.td_cnt,cl.cl_name,cl.cl_id");
 $out["data"]=$data;
 $out["status"]="done";
 echo json_encode($out);

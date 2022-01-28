@@ -36,10 +36,13 @@ $movobj->where("mv_id",$mvid);
 $movobj->where("dist_id",$distid);
 $movobj->where("th_id",$thid);
 $prvdates=$movobj->getValue("mv_dcrmaster","dm_date",null);
+//echo $movobj->getLastQuery();
+//echo $prvdates;
 if($prvdates){
 $movobj->where("sh.sh_date",$prvdates,"IN");
 $movobj->where("dm.dm_date",$prvdates,"IN");
 $movobj->where("sh.th_id",$thid);
+$movobj->where("dm.th_id",$thid);
 $movobj->where("td.dist_id",$distid);
 $movobj->where("dm.dist_id",$distid);
 $movobj->where("td.mv_id",$mvid);
@@ -47,7 +50,9 @@ $movobj->orderBy("sh.sh_ftime","ASC");
 $movobj->groupBy("sh.sh_id,td.td_total,dm.dm_date,dm.dm_percent,dm.dm_bata");
 $movobj->join("mv_show sh","sh.sh_id = td.sh_id");
 $movobj->join("mv_dcrmaster dm","dm.dist_id = td.dist_id AND td.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date");
-$prvresult=$movobj->get("mv_ticket td",null,"SUM(td.td_cnt) AS cnt,td.td_total,SUM(td.td_total*td.td_cnt) AS gross,SUM(td.td_admin*td.td_cnt) AS net,SUM(td.td_gst*td.td_cnt) AS gst,SUM(td.td_sc*td.td_cnt) AS sc,SUM(td.td_cess*td.td_cnt) AS cess,SUM(td.td_entax*td.td_cnt) AS entax,DATE_FORMAT(sh.sh_ftime,'%b %d,%Y %h:%i %p') AS shtime,sh.sh_id,dm.dm_date,dm.dm_percent,dm.dm_bata");}
+$prvresult=$movobj->get("mv_ticket td",null,"SUM(td.td_cnt) AS cnt,td.td_total,SUM(td.td_total*td.td_cnt) AS gross,SUM(td.td_admin*td.td_cnt) AS net,SUM(td.td_gst*td.td_cnt) AS gst,SUM(td.td_sc*td.td_cnt) AS sc,SUM(td.td_cess*td.td_cnt) AS cess,SUM(td.td_entax*td.td_cnt) AS entax,DATE_FORMAT(sh.sh_ftime,'%b %d,%Y %h:%i %p') AS shtime,sh.sh_id,dm.dm_date,dm.dm_percent,dm.dm_bata");
+//echo $movobj->getLastQuery();
+}
 $prvexist=$movobj->count;
 $prevobj=new MysqliDb(HOST,USER,PWD,DB); 
 

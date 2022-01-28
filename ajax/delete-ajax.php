@@ -20,6 +20,15 @@ if($delid)
 $delobj->where("dist_id",$delid); 
 $delobj->update("mv_distributor",$sqlarray);  
 }
+case "delmovvmap":
+$delobj=new MysqliDb(HOST,USER,PWD,DB);
+$delid=$_POST["delid"];
+
+if($delid)
+{
+$delobj->where("md_id",$delid); 
+$delobj->delete("mv_mvdistributor");  
+}
 
 
 echo json_encode(Array("status"=>"done"));

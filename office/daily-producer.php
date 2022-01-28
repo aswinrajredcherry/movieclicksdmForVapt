@@ -83,19 +83,19 @@ otable=$('#tblCollection').DataTable({
                     return (intVal(a) + intVal(b)).toFixed(3);
                 }, 0 );
             ttshr = api
-                .column( maxcnt+12 )
+                .column( maxcnt+12 ,{search:'applied', order:'applied'})
                 .data()
                 .reduce( function (a, b) {
                     return (intVal(a) + intVal(b)).toFixed(3);
                 }, 0 ); 
             prvnet = api
-                .column( maxcnt+13 )
+                .column( maxcnt+13 ,{search:'applied', order:'applied'})
                 .data()
                 .reduce( function (a, b) {
                     return (intVal(a) + intVal(b)).toFixed(3);
                 }, 0 ); 
             prvshr = api
-                .column( maxcnt+14 )
+                .column( maxcnt+14 ,{search:'applied', order:'applied'})
                 .data()
                 .reduce( function (a, b) {
                     return (intVal(a) + intVal(b)).toFixed(3);
@@ -339,6 +339,7 @@ $distqry=$_SESSION['DIST']?" AND td.dist_id =$_SESSION[DIST]":"";
 $collrptarr="SELECT mv.mv_id,mv.mv_title,sh.sh_ftime, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,sc.sc_id,sc.sc_name,sh.sh_date,th.th_id,th.th_sname,th.th_district,th.th_town,th.th_zone,MAX(td_id) AS td_id,sh.sh_id,DATE_FORMAT(sh.sh_ftime,'%b %d,%Y %h:%i %p') as shtime FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id JOIN mv_screen sc ON sc.sc_id=sh.sc_id JOIN mv_theatre th ON th.th_id=sc.th_id WHERE  sh.sh_date LIKE '$date' AND mv.mv_id='$_COOKIE[movieid]' $distqry GROUP BY sh.sh_id ORDER BY sh.sh_ftime ASC";
 $dcollrpt=$dcobj->rawQuery($collrptarr);
 foreach($dcollrpt as $tdcl){
+$scar[$tdcl["sc_id"]]=1;    
 $curdayar[$tdcl["sc_id"]]=Array("th"=>$tdcl["th_id"],"thname"=>$tdcl["th_sname"],"town"=>$tdcl["th_town"],"dist"=>$tdcl["th_district"],"zone"=>$tdcl["th_zone"],"screen"=>$tdcl["sc_name"],"movie"=>$tdcl["mv_title"],"mvid"=>$tdcl["mv_id"]);
 $grossar[$tdcl["sc_id"]]+=$tdcl["ttl"];
 $netar[$tdcl["sc_id"]]+=$tdcl["net"];
@@ -355,7 +356,7 @@ foreach($dmar as $dm){
 $curdcr[$dm["th_id"]][$dm["mv_id"]]=Array("percent"=>$dm["dm_percent"],"bata"=>$dm["dm_bata"]);
 }
 
-$collrptarr="SELECT td.mv_id, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,td.sc_id,td.th_id,sh.sh_date FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id  WHERE  sh.sh_date < '$date' AND td.mv_id='$_COOKIE[movieid]' $distqry GROUP BY td.th_id,td.sc_id,sh.sh_date";
+$collrptarr="SELECT td.mv_id, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,td.sc_id,td.th_id,sh.sh_date FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id  WHERE  sh.sh_date <= '$date' AND td.mv_id='$_COOKIE[movieid]' $distqry GROUP BY td.th_id,td.sc_id,sh.sh_date";
 $prvcolrpt=$dcobj->rawQuery($collrptarr);
 foreach($prvcolrpt as $prvcl){
 $prvgrossar[$prvcl["sc_id"]][$prvcl["sh_date"]]+=$prvcl["ttl"];
@@ -366,10 +367,11 @@ if($_SESSION["DIST"]){
 $dcobj->where("dm.dist_id",$_SESSION["DIST"]);  
 }
 $dcobj->where("dm.mv_id",$_COOKIE['movieid']);
-$dcobj->where("dm.dm_date",$date,"<");
+$dcobj->where("dm.dm_date",$date,"<=");
 $dcobj->join("mv_dcrmaster dm","dm.th_id=sc.th_id");
 $prvdmar=$dcobj->get("mv_screen sc",null,"sc.sc_id,dm.dm_percent,dm.dm_date,dm.th_id,dm.mv_id,dm.dm_bata");
 foreach($prvdmar as $pvdm){
+$scar[$tdcl["sc_id"]]=1;    
 $prdcr[$pvdm["sc_id"]][$pvdm["dm_date"]]=Array("percent"=>$pvdm["dm_percent"],"bata"=>$pvdm["dm_bata"]);
 }
 foreach($prvnetar as $psc=>$pnetar){

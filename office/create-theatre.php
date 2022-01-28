@@ -15,10 +15,71 @@ $single=$thobj->getOne("mv_theatre",null,"th_email,th_mobile,th_gst,th_pan,th_sn
 <link rel="stylesheet" href="<?php echo ROOT?>plugins/datatables/dataTables.bootstrap.css">
 <script src="<?php echo ROOT?>plugins/datatables/jquery.dataTables.min.js"></script>
 <script src="<?php echo ROOT?>plugins/datatables/dataTables.bootstrap.min.js"></script>
-
+<style type="text/css">
+  .rate-group{display: flex;margin-top: 5px;}
+  .rate-group input:first-child{border-radius: 5px 0px 0px 5px;}
+  .rate-group input{width: 70px;}
+  .rate-group .btn{border-radius: 0px 5px 5px 0px;}
+</style>
 
 <script>
 $(document).ready(function () {
+$("#rateCalc").draggable(); 
+//btnCalcRate inpsiNo inpAdmin inpGst inpEnt rateTxt
+$(document).on("input",".inpsiNo,.inpAdmin,.inpGst,.inpEnt ",function(){
+    val=this.value.replace("+","").replace(/ /g,'');
+   newval=val.replace(/\D/g,'');
+        if(isNaN(val)||newval=="" || val<0)
+        {
+            this.value=newval;
+        }
+try{
+  adm=parseFloat($(".inpAdmin").val()?$(".inpAdmin").val():0);
+  gst=parseFloat($(".inpGst").val()?$(".inpGst").val():0);
+  ent=parseFloat($(".inpEnt").val()?$(".inpEnt").val():0);
+  totval=(adm+gst+ent+5);
+  $("#curTot").html("Total : "+totval);
+}
+catch(exp){}
+    });
+$(document).on("click","#btnCalcRate",function(){
+try{
+  si=parseFloat($(".inpsiNo").val()?$(".inpsiNo").val():0);
+  adm=parseFloat($(".inpAdmin").val()?$(".inpAdmin").val():0);
+  gst=parseFloat($(".inpGst").val()?$(".inpGst").val():0);
+  ent=parseFloat($(".inpEnt").val()?$(".inpEnt").val():0);
+  totval=(adm+gst+ent+5);
+  ob={};
+  ob[0]=[];
+  ob[1]=[];
+  
+  curval=$("#rateTxt").val();
+  if(curval){
+    jsn=$.parseJSON(curval);
+    $.each(jsn,function(index,out){
+      $.each(out,function(itr,elm){
+        
+    ob[index][itr]=elm;
+      });
+    
+    })
+  //ob[1].push(jsn)
+  }
+  arr={adm,gst,ent};
+  if(ob[si]){
+    key=ob[si].length;
+  }
+  else
+  {
+    key=0;
+  }  
+    console.log(key);
+  //ob[si]={}
+  //ob[si].push(arr)
+  ob[si][key]=arr;
+  $("#rateTxt").val(JSON.stringify(ob));
+}catch(exp){console.log(exp);}
+});     
 $('#tblProducts').DataTable({
 "paging": true,
 "lengthChange": false,
@@ -127,6 +188,8 @@ $(".scrnId").each(function(key,elm){
   $(this).find(".clsId").attr("name","clsId["+key+"][]");
   $(this).find(".txtClsname").attr("name","txtClsname["+key+"][]");
   $(this).find(".txtClsCnt").attr("name","txtClsCnt["+key+"][]");
+  $(this).find(".txtClsRt").attr("name","txtClsRt["+key+"][]");
+
   });
 });
 //return false;
@@ -181,7 +244,40 @@ $("#thMsg").html("<div class='text-danger'>Please check all required inputs</div
 
 <!-- Main content -->
 <section class="content">
+<div id="rateCalc">
 
+<div class="box box-danger box-solid">
+<div class="box-header with-border" style="cursor:move;">
+<h3 class="box-title">Rate Calculator</h3>
+
+<div class="box-tools pull-right">
+
+<button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i>
+</button>
+</div>
+</div>
+<!-- /.box-header -->
+<div class="box-body">
+<div id="shWrapper">
+  <h3 id="curTot">Total : </h3>
+<div class="rate-group">
+  <input type="text" class="form-control inpsiNo" placeholder="Series" >
+  <input type="text" class="form-control inpAdmin" placeholder="Admin" >
+  <input type="text" class="form-control inpGst" placeholder="GST" >
+  <input type="text" class="form-control inpEnt" placeholder="Ent.">
+<button class="btn btn-danger" id="btnCalcRate" >+</button></div>
+
+</div>
+<div>
+  <textarea class="form-control" id="rateTxt"></textarea>
+</div>
+
+</div>
+
+<!-- /.box-body -->
+</div>
+<!-- /.box -->
+</div>
 <div class="row">
 <div class="col-xs-12">
 <div class="box">
@@ -261,6 +357,7 @@ echo "<option data-id='$town[dst_id]' $selected value='$town[tn_name]'>$town[tn_
 ?></select></div>
 
 </div>
+
 <div class="form-group">
 <label for="txtThAddr" class="col-sm-2 col-md-1">Address<span class="text-danger">*</span></label>
 
@@ -313,11 +410,11 @@ if($thid){
   $thobj->where("sc.th_id",$thid);
   $thobj->where("sc.sc_status",9,"!=");
   $thobj->join("mv_class cl","cl.sc_id=sc.sc_id AND cl.cl_status!=9","LEFT");
-  $scres=$thobj->get("mv_screen sc",null,"sc.sc_id,cl.cl_id,sc.sc_name,sc.sc_digital,sc.sc_ac,sc.sc_exp,sc.sc_resolution,cl.cl_count,cl.cl_name");
+  $scres=$thobj->get("mv_screen sc",null,"sc.sc_id,cl.cl_id,sc.sc_name,sc.sc_digital,sc.sc_ac,sc.sc_exp,sc.sc_resolution,cl.cl_count,cl.cl_name,cl.cl_rate");
 if($thobj->count){
   foreach($scres as $sc){
     $screens[$sc["sc_id"]]=Array("sc_id"=>$sc["sc_id"],"sc_name"=>$sc["sc_name"],"sc_digital"=>$sc["sc_digital"],"sc_ac"=>$sc["sc_ac"],"sc_exp"=>$sc["sc_exp"],"sc_resolution"=>$sc["sc_resolution"]);
-    $classes[$sc["sc_id"]][]=Array("cl_id"=>$sc["cl_id"],"cl_name"=>$sc["cl_name"],"cl_count"=>$sc["cl_count"]);
+    $classes[$sc["sc_id"]][]=Array("cl_id"=>$sc["cl_id"],"cl_name"=>$sc["cl_name"],"cl_count"=>$sc["cl_count"],"rate"=>$sc["cl_rate"]);
   }}else{
     $screens[]=Array("0"); 
  $classes[0][0]=Array(0);
@@ -375,9 +472,9 @@ echo "<option  value='$dgt[dg_name]'>$dgt[dg_name]</option>";
 </tr>
 
 <tr>
-  <td colspan="3">
+  <td colspan="5">
     <table class="table table-stripped table-bordered tblinpt">
-      <tr><th>Class</th><th>Capacity</th></tr>
+      <tr><th>Class</th><th>Capacity</th><th>Rates</th><th>Action</th></tr>
 
  <?php 
   $cldsble="disabled='disabled'";
@@ -388,6 +485,9 @@ echo "<option  value='$dgt[dg_name]'>$dgt[dg_name]</option>";
   <input type="text" name="txtClsname[][]" value="<?php echo $class['cl_name']?>" class="form-control txtClsname">
   </td>
   <td><input type="text" name="txtClsCnt[][]" class="form-control numeric txtClsCnt" value="<?php echo $class['cl_count']?>"></td>
+<td>
+  <textarea name="txtClsRt[][]" class="form-control txtClsRt" ><?php echo $class['rate']?></textarea>
+</td>
   <td><button type="button" class='btn btn-sm btn-danger btnDeCls'  data-delid="<?php echo $class['cl_id'] ?>"  <?php echo $cldsble ?>><i class="fa fa-trash-o"></i></button> 
 <button type="button" class='btn btn-sm btn-primary btnAddCls' ><i class="fa fa-plus"></i></button></td>
 </tr>
@@ -395,7 +495,7 @@ echo "<option  value='$dgt[dg_name]'>$dgt[dg_name]</option>";
 </table>
 
   </td>
-  <td colspan="3"></td>
+  <td></td>
 </tr>  
 <?php $key++; }?>
 </tbody>

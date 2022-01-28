@@ -97,14 +97,14 @@ echo check_access("assaign_movie",'<button class="btn btn-primary" data-toggle="
               $movobj=new MysqliDb(HOST,USER,PWD,DB); 
               
               if($_SESSION['UTYPE']!=8){
-              $movobj->where("md.md_id",$_SESSION["DIST"]);
+              $movobj->where("md.dist_id",$_SESSION["DIST"]);
               }
               $movobj->where("mv.mv_status",0);
               $movobj->where("md.md_status",0);
               $movobj->orderBy("mv.mv_id");
-              $movobj->join("mv_distributor dst","dst.dist_id=mv.dist_id");
-              $movobj->join("mv_mvdistributor md","dst.dist_id=md.dist_id");
-              $mvarray=$movobj->get("mv_movie mv",null,"mv.mv_id,mv.mv_title,mv.mv_dir,mv.mv_dur,mv.mv_date,mv.dist_id,mv.mv_certificate,mv.mv_desc,mv.mv_3d,dst.dist_name");
+              $movobj->join("mv_mvdistributor md","md.mv_id=mv.mv_id");
+              $movobj->join("mv_distributor dst","dst.dist_id=md.dist_id");
+              $mvarray=$movobj->get("mv_movie mv",null,"md.md_id,mv.mv_id,mv.mv_title,mv.mv_dir,mv.mv_dur,mv.mv_date,mv.dist_id,mv.mv_certificate,mv.mv_desc,mv.mv_3d,dst.dist_name");
               if($movobj->count){
               ?>
               <table id="tblMov" class="table table-bordered table-hover">
@@ -129,7 +129,7 @@ echo check_access("assaign_movie",'<button class="btn btn-primary" data-toggle="
                     <?php if($thperm){?>
                     <a class="btn bg-primary btn-sm" data-type="movie" data-title="movie" data-toggle="modal" href="<?php echo ADMINROOT."movie-theatre?mvid=".$movie["mv_id"]."&dist=".$movie["dist_id"]?>" ><i class="fa fa-list" data-toggle="tooltip" title="List of Theatres" data-placement = "top"></i></a><?php }
                     if($delperm){?>
-                    <a class="btn bg-maroon btn-sm" data-type="movie" data-title="movie" data-toggle="modal" data-target="#delConDlg" data-delid="<?php echo $movie["mv_id"]?>" ><i class="fa fa-trash-o" data-toggle="tooltip" title="Remove" data-placement = "top"></i></a><?php }?></td>
+                    <a class="btn bg-maroon btn-sm" data-type="movvmap" data-title="Mapping" data-toggle="modal" data-target="#delConDlg" data-delid="<?php echo $movie["md_id"]?>" ><i class="fa fa-trash-o" data-toggle="tooltip" title="Remove" data-placement = "top"></i></a><?php }?></td>
                 </tr>
                 <?php }?>
                 

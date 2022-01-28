@@ -149,6 +149,7 @@ if($dcobj->count>0){
     mvnm=$(this).data("movie");
     shtm=$(this).data("shtm");
     tmar=shtm.split(" ");
+    toentax=0;
     $("#scname").html(scname);
     $("#shdat").html(tmar[0]+" "+tmar[1]);
     $("#shtime").html(tmar[2]+" "+tmar[3]);
@@ -170,6 +171,8 @@ adm=elm.td_admin;
 adm=adm?parseFloat(adm):0;
 gst=elm.td_gst;
 gst=gst?parseFloat(gst):0;
+entax=elm.td_entax;
+entax=entax?parseFloat(entax):0;
 sld=elm.td_cnt;
 sld=sld?parseFloat(sld):0;
 tmccess=5;
@@ -177,7 +180,8 @@ sglert=elm.td_total;
 net=adm*sld;
 totgst=sld*gst;
 grs=sglert*sld;
-row+="<div class='col-xs-12 pt10'> <div class='col-xs-12 pt10 padlr5 '><div> <span class='colred'> <i class='fa fa-circle' aria-hidden='true'></i> </span>  <span class=''> "+(clsnm)+" (Ticket Rate - "+sglert+" Rs) </span> </div><div class='padbt5 col-xs-6 padlr5'><span class='fontw'> Sold  :  </span> <span class=''> "+sld+" </span></div><div class='col-xs-6 padlr5 '><div><span class='fontw'> Gross  :  </span> <span class='colred'> "+grs.toFixed(2)+" </span></div></div><div  class='col-xs-12 nopad '><div class='col-xs-6 padlr5 '><div><span class='fontw'> Net   :  </span> <span class=''> "+net.toFixed(2)+" </span></div></div>  <div class='col-xs-6 padlr5 '><div><span class='fontw'> G.S.T  :  </span> <span class=''> "+totgst.toFixed(2)+" </span></div></div></div></div></div><hr>"
+toentax=entax*sld;
+row+="<div class='col-xs-12 pt10'> <div class='col-xs-12 pt10 padlr5 '><div> <span class='colred'> <i class='fa fa-circle' aria-hidden='true'></i> </span>  <span class=''> "+(clsnm)+" (Ticket Rate - "+sglert+" Rs) </span> </div><div class='padbt5 col-xs-6 padlr5'><span class='fontw'> Sold  :  </span> <span class=''> "+sld+" </span></div><div class='col-xs-6 padlr5 '><div><span class='fontw'> Gross  :  </span> <span class='colred'> "+grs.toFixed(2)+" </span></div></div><div  class='col-xs-12 nopad '><div class='col-xs-4 padlr5 '><div><span class='fontw'> Net   :  </span> <span class=''> "+net.toFixed(2)+" </span></div></div>  <div class='col-xs-4 padlr5 '><div><span class='fontw'> G.S.T  :  </span> <span class=''> "+totgst.toFixed(2)+" </span></div></div> <div class='col-xs-4 padlr5 '><div><span class='fontw'> Ent. Tax  :  </span> <span class=''> "+toentax.toFixed(2)+" </span></div></div></div></div></div><hr>"
 
 });
 $("#dispWrp").html(row);  
