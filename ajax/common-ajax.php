@@ -112,6 +112,34 @@ $out["status"]="done";
 }
 echo json_encode($out);	
 break;
+case "userTheatre":
+$out["status"]="error";
+$thobj=new MysqliDb(HOST,USER,PWD,DB);
+$dist=$_POST["dist"];
+$uid=$_POST["user"];
+$theatres=json_decode($_POST["thlist"],true);
+$thobj->where("u_id",$uid);
+if($theatres){
+$thobj->where("th_id",$theatres,"NOT IN");}
+$thobj->delete("mv_usertheatre");
+//echo $thobj->getLastQuery();
+if($theatres){
+foreach ($theatres as $key => $th) {
+$qry[]=	"($uid,$th,NOW())";
+}
+$sql="INSERT INTO mv_usertheatre (u_id,th_id,ut_time) VALUES ".implode(",",$qry)."ON DUPLICATE KEY UPDATE ut_time=VALUES(ut_time)";
+$thobj->rawQuery($sql);
+	}
+if($thobj->getLastError())
+{
+$out["status"]="error";	
+}
+else
+{
+$out["status"]="done";
+}
+echo json_encode($out);	
+break;
 case"manageShow":
 //ini_set("display_errors", 1);
 $out["status"]="error";
@@ -442,10 +470,10 @@ echo json_encode($json_data);
 case 'topTen' :
 $chartobj=new MysqliDb(HOST,USER,PWD,DB);
 if($_SESSION["DIST"]){
- $chartobj->where("dist_id",$_SESSION["DIST"]);
- $latmvid=$chartobj->getValue("mv_mvdistributor","MAX(mv_id)");
 $chartobj->where("tm.dist_id",$_SESSION["DIST"]);
-$chartobj->where("tm.mv_id",$latmvid);
+}
+if($_COOKIE["movieid"]){
+$chartobj->where("tm.mv_id",$_COOKIE["movieid"]);
 }
 $chartobj->orderBy("cnt","DESC");
 $chartobj->groupBy("mv");
@@ -460,6 +488,9 @@ break;
 case 'screensale' :
 $chartobj=new MysqliDb(HOST,USER,PWD,DB);
 $chartobj->where("(sh_date > ? AND sh_date < ?)",Array(date('Y-m-d',strtotime('-7 days')),date('Y-m-d')));
+if($_COOKIE["movieid"]){
+$chartobj->where("tm.mv_id",$_COOKIE["movieid"]);
+}
 $chartobj->groupBy("sh_date");
 $chartobj->join("mv_show sh","sh.sh_id=tm.sh_id");
 $res=$chartobj->JsonBuilder()->get("mv_ticket tm",null,"DATE_FORMAT(sh.sh_date,'%d  %M,%Y') AS sh_date,SUM(IF(sh.sc_id=1,td_cnt,0)) AS scrn1,SUM(IF(sh.sc_id=2,td_cnt,0)) AS scrn2");
@@ -475,16 +506,48 @@ $past=date("Y-m-d", strtotime('-30 Days'));
 $chartobj=new MysqliDb(HOST,USER,PWD,DB);
 //$chartobj->where("td_time",$past." 00:00:00",">=");
 if($_SESSION["DIST"]){
- $chartobj->where("dist_id",$_SESSION["DIST"]);
- $latmvid=$chartobj->getValue("mv_mvdistributor","MAX(mv_id)");
- //echo $chartobj->getLastQuery();
 $chartobj->where("tm.dist_id",$_SESSION["DIST"]);
-$chartobj->where("tm.mv_id",$latmvid);
-}$chartobj->groupBy("sh_date");
+}
+if($_COOKIE["movieid"]){
+$chartobj->where("tm.mv_id",$_COOKIE["movieid"]);
+}
+$chartobj->groupBy("sh_date");
 $chartobj->join("mv_show sh","sh.sh_id=tm.sh_id");
 $res=$chartobj->get("mv_ticket tm",null,"SUM(td_cnt) as cnt,ROUND(SUM(td_cnt*td_total),2) as gross,DATE_FORMAT(sh.sh_date,'%d  %M,%Y') as mnth");
 //echo $chartobj->getLastQuery();
 echo json_encode($res);
+break;
+
+case 'manbookChart' :
+//ini_set("display_errors",1);
+$chartobj=new MysqliDb(HOST,USER,PWD,DB);
+//$chartobj->where("td_time",$past." 00:00:00",">=");
+if($_SESSION["DIST"]){
+$chartobj->where("tm.dist_id",$_SESSION["DIST"]);
+}
+if($_COOKIE["movieid"]){
+$chartobj->where("tm.mv_id",$_COOKIE["movieid"]);
+}
+$chartobj->groupBy("sh_date");
+$res=$chartobj->get("mv_ticket_sale tm",null,"SUM(td_cnt) as cnt,ROUND(SUM(td_gross),2) as gross,DATE_FORMAT(tm.td_showtime,'%d  %M,%Y') as mnth,DATE_FORMAT(tm.td_showtime,'%d  %M,%Y') as sh_date");
+//echo $chartobj->getLastQuery();
+echo json_encode($res);
+break;
+
+case 'mantopTen' :
+$chartobj=new MysqliDb(HOST,USER,PWD,DB);
+if($_SESSION["DIST"]){
+$chartobj->where("tm.dist_id",$_SESSION["DIST"]);
+}
+if($_COOKIE["movieid"]){
+$chartobj->where("tm.mv_id",$_COOKIE["movieid"]);
+}
+$chartobj->orderBy("cnt","DESC");
+$chartobj->groupBy("mv");
+$chartobj->join("mv_theatre th","th.th_id=tm.th_id");
+$res=$chartobj->JsonBuilder()->get("mv_ticket_sale tm",10,"th.th_sname as mv,SUM(td_cnt) AS cnt");
+//echo $chartobj->getLastQuery();exit;
+echo $res;
 break;
 /*GET SALES CHART ENDS*/
 

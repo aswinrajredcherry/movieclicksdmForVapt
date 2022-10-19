@@ -1,0 +1,515 @@
+<?php
+include("../includes/config.php");
+include("../includes/MysqliDb.php");
+include("../includes/functions.php");
+if (!isset($_SERVER['HTTP_X_REQUESTED_WITH'])){
+		//die("cheating");
+	}
+$action=$_REQUEST['action'];
+switch($action):
+
+
+case "movManage":
+$movobj=new MysqliDb(HOST,USER,PWD,DB);
+$movId=$_POST["movId"];
+$txtMovName=$_POST["txtMovName"];
+$tag=$_POST["txtMovTag"];
+$trail=$_POST["txtMvTrail"];
+$posname=$_POST["postername"];
+$bname=$_POST["bannername"];
+$txtMovDir=$_POST["txtMovDir"];
+$txtMovProd=$_POST["txtMovProd"];
+$txtMovDate=date("Y-m-d",strtotime($_POST["txtMovDate"]));
+$selDist=$_POST["selDist"]?$_POST["selDist"]:0;
+$txtMovCert=$_POST["txtMovCert"];
+$txtMovStar=$_POST["txtMovStar"];
+$chk3D=$_POST["chk3D"];
+$txtMovDesc=$_POST["txtMovDesc"];
+$txtMovDur=0;//$_POST["txtMovDur"];
+$lang=$_POST["selMvLang"];
+$posar=$_FILES["poster"];
+
+$sqlarray=Array("mv_title"=>$txtMovName,"mv_tag"=>$tag,"mv_dir"=>$txtMovDir,"mv_dur"=>$txtMovDur,"mv_date"=>$txtMovDate,"mv_prod"=>$txtMovProd,"dist_id"=>$selDist,"mv_desc"=>$txtMovDesc,"mv_cast"=>$txtMovStar,"mv_lang"=>$lang,"mv_certificate"=>$txtMovCert,"mv_3d"=>$chk3D,"mv_trailer"=>$trail,"mv_banner"=>$banfile,"mv_poster"=>$posfile,"mv_status"=>0);
+
+
+if($movId)
+{
+$movobj->where("mv_id",$movId); 
+$movobj->update("mv_movie",$sqlarray);  
+}
+else
+{
+$movobj->insert("mv_movie",$sqlarray);
+$movId= $movobj->getInsertId();
+
+}
+
+echo json_encode(Array("status"=>"done"));
+
+break;
+case "mapMovie":
+$mapobj=new MysqliDb(HOST,USER,PWD,DB);
+$mvid=$_POST["selMovie"];
+$distid=$_POST["selDist"];
+$data = Array ("mv_id" => $mvid,"dist_id" => $distid,"updated_at" => $mapobj->now());
+$updateColumns = Array ("updated_at");
+$mapobj->onDuplicate($updateColumns,"md_id");
+$id = $mapobj->insert ('mv_mvdistributor', $data);
+echo json_encode(Array("status"=>"done"));
+break;
+case"updateCharge":
+$chrgname=$_POST["txtChrgName"];
+$chrges=$_POST["txtChrg"];
+$curid=$_POST["tpmid"]?$_POST['tpmid']:"null";
+$chobj=new MysqliDb(HOST,USER,PWD,DB);
+$mstsql="INSERT INTO mv_ticpricemaster (tpm_id,tpm_title,tpm_date) VALUES ($curid,'$chrgname','".date("Y-m-d H:i:s")."')ON DUPLICATE KEY UPDATE tpm_title=VALUES(tpm_title),tpm_date=VALUES(tpm_date)";
+$chobj->rawQuery($mstsql);
+$tpmid=$_POST["tpmid"]?$_POST['tpmid']:$chobj->getInsertId();
+$qry=Array();
+foreach($chrges as $index=> $chg)
+{
+	$key=explode("|", $index);
+	$qry[]="($tpmid,'$key[0]','$key[1]','$key[2]','".($key[3]?$key[3]:0)."','$chg')";
+}
+$sql="INSERT INTO mv_ticketprice (tpm_id,sc_id,cl_id,tp_type,tp_tax,tp_price) VALUES ".implode(",",$qry)." ON DUPLICATE KEY UPDATE tp_price=VALUES(tp_price)";
+$chobj->rawQuery($sql);
+if($chobj->getLastError())
+{
+$out["status"]="error";	
+}
+else
+{
+$out["status"]="done";
+}
+echo json_encode($out);
+break;
+case "copyTheatre":
+$out["status"]="error";
+$thobj=new MysqliDb(HOST,USER,PWD,DB);
+$dist=$_POST["dist"];
+$mvid=$_POST["mvid"];
+$theatres=json_decode($_POST["thlist"],true);
+$thobj->where("mv_id",$mvid);
+$thobj->where("dist_id",$dist);
+if($theatres){
+$thobj->where("th_id",$theatres,"NOT IN");}
+$thobj->delete("mv_mvtheatre");
+//echo $thobj->getLastQuery();
+if($theatres){
+foreach ($theatres as $key => $th) {
+$qry[]=	"($mvid,$th,$dist,NOW())";
+}
+$sql="INSERT INTO mv_mvtheatre (mv_id,th_id,dist_id,mt_time) VALUES ".implode(",",$qry)."ON DUPLICATE KEY UPDATE mt_time=VALUES(mt_time)";
+$thobj->rawQuery($sql);
+	}
+if($thobj->getLastError())
+{
+$out["status"]="error";	
+}
+else
+{
+$out["status"]="done";
+}
+echo json_encode($out);	
+break;
+case"manageShow":
+//ini_set("display_errors", 1);
+$out["status"]="error";
+$screen=$_POST["selScreen"];
+$fdt=strtotime($_POST["txtFdate"]);
+$tdt=strtotime($_POST["txtTdate"]);
+$thid=$_POST["thid"];
+$stimearr=$_POST["txtStime"];
+$ratear=$_POST["selRt"];
+$mvar=$_POST["selMov"];
+$durar=$_POST["mvDur"];
+foreach($stimearr as $stm){
+$stmsp[]=strtotime($stm);	
+}
+asort($stmsp);
+$chkobj=new MysqliDb(HOST,USER,PWD,DB);
+
+$sql="INSERT INTO mv_show (sh_id,sc_id,mv_id,sh_date,sh_ftime,sh_ttime,th_id,tpm_id,sh_online) VALUES";
+while($fdt <= $tdt)
+{
+	$nowend=0;
+	foreach($stmsp as $index=>$stm)
+	{
+		$stime=$stimearr[$index];
+		$nextstart=strtotime(date("Y-m-d",$fdt)." ".$stime);
+		if($nextstart <=$nowend)
+		{
+			$current++;
+$out["errrr"][]=	date("Y-m-d",$fdt)." ".$stime."<=".date("Y-m-d",$fdt)." $stime + ".$durar[$index]." Minutes";
+
+		}
+		$curid="NULL";
+		$nowend=strtotime(date("Y-m-d",$fdt)." $stime + ".$durar[$index]." Minutes");
+		$fdtime=date("Y-m-d H:i:s",strtotime(date("Y-m-d",$fdt).$stime));
+		$edtime=$fdtime;
+		$chkdtsql[]="(sh_ftime <='$fdtime' AND  sh_ttime >='$fdtime' OR sh_ftime <='$edtime' AND  sh_ttime >='$edtime') ";
+		$sqlarr[]="(NULL,'$screen','$mvar[$index]','".date("Y-m-d",$fdt)."','$fdtime','$edtime','$thid',$ratear[$index],'1')";
+	}
+	$fdt=strtotime("+1 day", $fdt); 
+	
+}
+if($current >0)
+{
+$out["status"]="bad";
+$out["count"]=	$current;
+}
+else
+{
+
+$chksql="SELECT COUNT(mv_id) AS cnt  FROM mv_show WHERE sc_id= $screen AND (".implode(" OR ",$chkdtsql).") AND sh_status<> 9 ";
+// print_r($chkdtsql);exit;
+$chkresult=$chkobj->rawQuery($chksql);
+	
+if($chkresult[0]["cnt"]>0):
+$out["status"]="exist";
+else:
+$finalsql=$sql.implode(",",$sqlarr)." ON DUPLICATE KEY UPDATE sh_ftime=VALUES(sh_ftime),sh_ttime=VALUES(sh_ttime),mv_id=VALUES(mv_id),sc_id=VALUES(sc_id),tpm_id=VALUES(tpm_id)";
+$srvqry="";
+
+//echo $finalsql;
+
+$chkobj->rawQuery($finalsql);
+if(!$chkobj->getLastError())
+{
+$out["status"]="done";	
+}
+
+endif;
+}
+$out["err"]=$chkobj->getLastError();
+echo json_encode($out);
+break;
+case "getExt":
+$exdt=date("Y-m-d",strtotime($_POST["exDt"]));
+$scr=$_POST["selExScreen"];  
+$extobj=new MysqliDb(HOST,USER,PWD,DB);
+$extobj->where("sh.sh_date",$exdt);
+$extobj->where("sh.sc_id",$scr);
+$extobj->where("sh.sh_status",9,"!=");
+echo $extobj->jsonBuilder()->get("mv_show sh",null,"sh.sc_id,sh.tpm_id,sh.mv_id,DATE_FORMAT(sh.sh_ftime,'%h:%i %p') AS ftime,TIMESTAMPDIFF(MINUTE, sh.sh_ftime, sh.sh_ttime) AS len,DATE_FORMAT(sh.sh_ttime,'%h:%i %p') AS etime");
+break;
+case "emptyShow":
+$showid=$_POST["showid"];
+$shobj=new MysqliDb(HOST,USER,PWD,DB);
+$srvResp=curlInit(RHOST."ajax/curl-ajax.php",$_POST);
+//print_r($srvResp);
+$jsnsrv=json_decode($srvResp);
+if($jsnsrv->status=="done"){
+$shobj->where("sh_id",$showid);
+$shobj->update("mv_show",Array("sh_ttime"=>"0000-00-00 00:00:00","sh_online"=>1));
+$out["status"]="done";
+$out["qruy"]=$shobj->getLastQuery();
+}
+else{
+$out["status"]="offline";
+}
+
+echo json_encode($out);
+break;
+case "editShow":
+$edShid=$_POST["edShid"];
+$shdt=$_POST["txtEdSdate"];
+$shtm=$_POST["txtEdStime"];
+$shscr=$_POST["selEdScreen"];
+$shmv=$_POST["selEdMv"];
+$shdur=$_POST["mvDur"];
+$shrt=$_POST["selEdrt"];
+$thid=$_POST["thid"];
+$fdtime=date("Y-m-d H:i:s",strtotime($shdt.$shtm));
+$edtime=date("Y-m-d H:i:s",strtotime($shdt.$shtm." + $shdur Minutes"));
+$shobj=new MysqliDb(HOST,USER,PWD,DB);
+$shobj->where("sh_id",$edShid,"!=");
+$shobj->where("sc_id",$shscr);
+$shobj->where("(sh_ftime <=? AND  sh_ttime >=? OR sh_ftime <=? AND  sh_ttime >=?)",Array($fdtime,$fdtime,$edtime,$edtime));
+$exist=$shobj->getValue("mv_show","COUNT(mv_id)");
+if($exist):
+$out["status"]="exist";
+else:
+
+$shobj->where("sh_id",$edShid);
+$shobj->update("mv_show",Array("mv_id"=>$shmv,"sc_id"=>$shscr,"tpm_id"=>$shrt,"sh_date"=>date("Y-m-d",strtotime($shdt)),"sh_ftime"=>$fdtime,"sh_ttime"=>$edtime));
+$out["status"]="done";
+
+endif;
+echo json_encode($out);
+break;
+case "distribute":
+//ini_set("display_errors",1);
+$distobj=new MysqliDb(HOST,USER,PWD,DB);
+
+$distid=$_POST["distId"];
+$txtDistname=$_POST["txtDistname"];
+$txtCperson=$_POST["txtCperson"];
+$txtDistphone=$_POST["txtDistphone"];
+$txtDistEmail=$_POST["txtDistEmail"];
+$txtDistAdd=$_POST["txtDistAdd"];
+$txtDistDesc=$_POST["txtDistDesc"];
+$txtDistpan=$_POST["txtDistpan"];
+$txtDistgst=$_POST["txtDistgst"];
+
+
+$sqlarray=Array("dist_name"=>$txtDistname,"dist_person"=>$txtCperson,"dist_email"=>$txtDistEmail,"dist_contact"=>$txtDistphone,"dist_pan"=>$txtDistpan,"dist_gst"=>$txtDistgst,"dist_addresss"=>$txtDistAdd,"dist_desc"=>$txtDistDesc,"dist_status"=>0);
+if($distid)
+{
+$distobj->where("dist_id",$distid); 
+$distobj->update("mv_distributor",$sqlarray);  
+}
+else
+{
+$distobj->insert("mv_distributor",$sqlarray); 
+}
+$out["status"]="done";
+
+echo json_encode($out);
+break;
+
+case "delshows":
+$delid=$_POST["delid"];
+
+$delobj=new MysqliDb(HOST,USER,PWD,DB);
+/******CODE SHOULD COME TO CHECK IS THERE ANY BOOKING DONE FOR THIS SHOW *********************/
+$delobj->where("sh_id",explode(",",$delid),"IN"); 
+$booked = $delobj->getValue ("mv_ticket_detail", "COUNT(tm_id)");
+
+if(!$booked)
+{
+$srvResp=curlInit(RHOST."ajax/curl-ajax.php",$_POST);
+$jsnsrv=json_decode($srvResp);
+//echo $jsnsrv->status;
+if($jsnsrv->status=="done"){	
+if($delid)
+{
+$delobj->where("sh_id",explode(",",$delid),"IN"); 
+$delobj->delete("mv_show"); 
+$out["status"]="done";	
+}
+}else{
+$out["status"]="offline";	
+}
+}
+else
+{
+$out["error"]="Error!! Tickets booked for this show. Cancel the tickets first";	
+
+}
+echo json_encode($out);
+break;
+/*USER PERMISSION*/
+case 'accPrmsn':
+$etype=$_POST['etype'];
+$prntarr=$_POST['chkPrnt'];
+$sbmnuarr=$_POST['chkchld'];
+$delids=$_POST['delids'];
+//print_r($prntarr);
+$out["status"]="done";
+$mastr=Array();
+foreach ($prntarr as $mindex => $menu) {
+	if($menu=="NULL"){
+	$mastr[]=Array($mindex,NULL,$etype);
+	}
+
+	foreach ($sbmnuarr[$mindex] as $sbindex => $sub) {
+		if($sub=="NULL"){
+	$mastr[]=Array($mindex,$sbindex,$etype);		
+			
+	}
+	}
+	}
+$menuobj=new MysqliDb(HOST,USER,PWD,DB);
+$ids=$menuobj->insertMulti("mv_upermit",$mastr,Array("mm_id","md_id","u_type"));
+//echo $menuobj->getLastQuery();
+
+if($delids[0]){
+$menuobj->where("up_id",$delids,"IN");
+$menuobj->delete("mv_upermit");}
+if($menuobj->getLastError()){
+	$out["status"]="error";
+	$out["err"]=$menuobj->getLastError();
+}
+echo json_encode($out);
+	break;
+case "autocomplete":
+$autoobj=new MysqliDb(HOST,USER,PWD,DB);
+$qr=$_REQUEST["query"];
+$autoobj->where("ph_phone","%$qr%","LIKE");
+$autores=$autoobj->get("mv_phone",null,"ph_phone AS value,CONCAT(ph_id,'||',ph_name,'||',ph_email,'||',ph_addr) AS data");
+
+$data['suggestions']=$autores;
+echo json_encode($data);
+break;	
+/*CREATE/UPDATE USER TYPE*/	
+case 'userType':
+//print_r($_POST);exit;
+$utid=$_POST["utId"];
+$uname=$_POST["txtUser"];
+$usrobj=new MysqliDb(HOST,USER,PWD,DB);
+$updtarr=Array("ut_name"=>$uname);
+if($utid){
+$usrobj->where("ut_id",$utid);
+$usrobj->update("mv_utype",$updtarr);
+}
+else{
+$usrobj->insert("mv_utype",$updtarr);
+}
+if($usrobj->getLastError()){
+$out["status"]="error";
+}	
+else{
+$out["status"]="done";
+}
+echo json_encode($out);
+
+	break;
+/*CREATE/UPDATE USER TYPE ENDS*/
+
+case 'employee':
+//print_r($_POST);exit;
+$uid=$_POST["uId"];
+$name=$_POST["txtEmpnm"];
+$usrtyp=$_POST["selType"];
+$phone=$_POST["txtMobile"];
+$email=$_POST["txtEmail"];
+$addr=$_POST["txtAddr"];
+$dist=$_POST['selDist'];
+$empobj=new MysqliDb(HOST,USER,PWD,DB);
+$emparr=Array("u_name"=>$name,"u_type"=>$usrtyp,"u_email"=>$email,"u_phone"=>$phone,"u_address"=>$addr,"dist_id"=>$dist);
+if($uid){
+	$empobj->where("u_id",$uid);
+	$empobj->update("mv_user",$emparr);
+}
+else{
+	$emparr["u_pwd"]=md5("123456");
+	$empobj->insert("mv_user",$emparr);
+}
+$out["status"]="done";
+if($empobj->getLastError()){
+	$out["status"]="error";
+}
+//echo $empobj->getLastError();
+//print_r($out);exit;
+echo json_encode($out);
+break;
+/*CREATE/UPDATE employee ENDS*/	
+case"opClOnline":
+$srvResp=curlInit(RHOST."ajax/curl-ajax.php",$_POST);
+$jsnsrv=json_decode($srvResp);
+
+if($jsnsrv->status=="done"){
+$showobj=new MysqliDb(HOST,USER,PWD,DB);
+$showid=$_POST["showid"];
+$online=$_POST["online"]?$_POST["online"]:0;
+$showobj->where("sh_id",$showid);
+$showobj->update("mv_show",Array("sh_online"=>$online));
+//echo $showobj->getLastQuery();
+$out["status"]="done";
+}
+else{
+$out["status"]="offline";
+}
+echo json_encode($out);
+break;
+case "getuserPayAmt":
+$colobj=new MysqliDb(HOST,USER,PWD,DB);
+$colobj->where("lg.u_id",$_SESSION["LOGGED"]);
+$colobj->where("cl.col_paymode","0");
+$colobj->join("tbl_login lg","lg.log_id=cl.log_id");
+$amt=$colobj->getValue("tbl_collection cl","SUM(col_amount-col_refund)");
+echo number_format($amt);
+break;
+/*GET INDIVIDUAL REPORT*/
+case 'getIndrpt':
+//ini_set('display_errors',1);
+$fdt=trim($_REQUEST["fromdt"],"+");
+$frmdt=date("Y-m-d",strtotime($fdt));
+$tdt=trim($_REQUEST["todt"],"+");
+$todt=date("Y-m-d",strtotime($tdt));
+$uid=$_REQUEST["uid"]?$_REQUEST["uid"]:"";
+$usr=$uid!=""?"AND mu.u_id=".$uid:"";
+$repobj=new MysqliDb(HOST,USER,PWD,DB);
+$indrpt="SELECT DATE_FORMAT(lg.login_time,'%d-%m-%Y') AS dtxt,SUM(IF(col.col_paymode=0 AND col.col_type=0,col.col_amount,0)) AS tktcshamt,SUM(IF(col.col_paymode=1 AND col.col_type=0,col.col_amount,0)) AS tktcrdamt,SUM(IF(col.col_paymode=0 AND col.col_type=1,col.col_amount,0)) AS ctcshamt,SUM(IF(col.col_paymode=1 AND col.col_type=1,col.col_amount,0)) AS ctcrdamt,SUM(IF(col.col_type=0,col.col_refund,0)) AS tktrefnd,SUM(IF(col.col_type=1,col.col_refund,0)) AS ctrefnd, mu.u_name as uname,mu.u_id as usr FROM tbl_login lg JOIN mv_user mu on mu.u_id=lg.u_id INNER JOIN tbl_collection_paid col on col.log_id=lg.log_id  WHERE col.col_status=1 $usr AND (lg.login_time >= '$frmdt 00:00:00' AND login_time <='$todt 23:59:59') GROUP BY dtxt,mu.u_id ORDER BY lg.login_time DESC";
+$indarr=$repobj->rawQuery($indrpt);
+$json_data = array("data" => $indarr);
+//echo $repobj->getLastQuery();
+echo json_encode($json_data);
+	break;
+/*GET INDIVIDUAL REPORT ENDS*/
+/*GET TOP TEN MOVIES*/
+case 'topTen' :
+$chartobj=new MysqliDb(HOST,USER,PWD,DB);
+if($_SESSION["DIST"]){
+$chartobj->where("tm.dist_id",$_SESSION["DIST"]);
+}
+if($_COOKIE["movieid"]){
+$chartobj->where("tm.mv_id",$_COOKIE["movieid"]);
+}
+$chartobj->orderBy("cnt","DESC");
+$chartobj->groupBy("mv");
+$chartobj->join("mv_show sh","sh.sh_id=tm.sh_id");
+$chartobj->join("mv_theatre th","th.th_id=tm.th_id");
+$res=$chartobj->JsonBuilder()->get("mv_ticket tm",10,"th.th_sname as mv,SUM(td_cnt) AS cnt");
+//echo $chartobj->getLastQuery();exit;
+echo $res;
+break;
+/*GET TOP TEN MOVIES ENDS*/
+/*SCREEN SALE REPORT*/
+case 'screensale' :
+$chartobj=new MysqliDb(HOST,USER,PWD,DB);
+$chartobj->where("(sh_date > ? AND sh_date < ?)",Array(date('Y-m-d',strtotime('-7 days')),date('Y-m-d')));
+if($_COOKIE["movieid"]){
+$chartobj->where("tm.mv_id",$_COOKIE["movieid"]);
+}
+$chartobj->groupBy("sh_date");
+$chartobj->join("mv_show sh","sh.sh_id=tm.sh_id");
+$res=$chartobj->JsonBuilder()->get("mv_ticket tm",null,"DATE_FORMAT(sh.sh_date,'%d  %M,%Y') AS sh_date,SUM(IF(sh.sc_id=1,td_cnt,0)) AS scrn1,SUM(IF(sh.sc_id=2,td_cnt,0)) AS scrn2");
+//echo $chartobj->getLastQuery();exit;
+echo $res;
+break;
+/*SCREEN SALE REPORT ENDS*/
+/*GET SALES CHART*/
+case 'bookChart' :
+//ini_set("display_errors",1);
+$today=date("Y-m-d");
+$past=date("Y-m-d", strtotime('-30 Days'));
+$chartobj=new MysqliDb(HOST,USER,PWD,DB);
+//$chartobj->where("td_time",$past." 00:00:00",">=");
+if($_SESSION["DIST"]){
+$chartobj->where("tm.dist_id",$_SESSION["DIST"]);
+}
+if($_COOKIE["movieid"]){
+$chartobj->where("tm.mv_id",$_COOKIE["movieid"]);
+}
+$chartobj->groupBy("sh_date");
+$chartobj->join("mv_show sh","sh.sh_id=tm.sh_id");
+$res=$chartobj->get("mv_ticket tm",null,"SUM(td_cnt) as cnt,ROUND(SUM(td_cnt*td_total),2) as gross,DATE_FORMAT(sh.sh_date,'%d  %M,%Y') as mnth");
+//echo $chartobj->getLastQuery();
+echo json_encode($res);
+break;
+/*GET SALES CHART ENDS*/
+
+/*GET STOCK DETAILS IN STORE*/
+
+/*GET STOCK DETAILS IN STORE ENDS*/
+case"changePwd":
+$empIdPwd=$_POST["empIdPwd"];
+$pwd=md5($_POST["txtEmpPwd"]);
+$empobj=new MysqliDb(HOST,USER,PWD,DB);
+$empobj->where("u_id",$empIdPwd);
+$empobj->update("mv_user",Array("u_pwd"=>$pwd));
+echo json_encode(Array("status"=>"done"));
+break;
+case "mthRev":
+$sdt=$_POST["sdt"];
+$edt=$_POST["edt"];
+$dcobj=new MysqliDb(HOST,USER,PWD,DB);
+$collrptarr="SELECT mv.mv_title,DATE_FORMAT(sh.sh_date,'%d,%b %Y') AS sh_date, SUM(IF(td.td_type=1,td.td_cnt,0)) AS oncnt,SUM(IF(td.td_type=0,td.td_cnt,0)) AS nmcnt,SUM(IF(td.td_type=1,td_total*td_cnt,0)) AS onttl,SUM(IF(td.td_type=0,td_total*td_cnt,0)) AS nmttl FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id WHERE    (sh.sh_ftime >= '".date("Y-m-d",strtotime($sdt))." 00:00:00' AND sh.sh_ftime <= '".date("Y-m-d",strtotime($edt))." 23:59:59') GROUP BY sh.mv_id,sh.sh_date ORDER BY sh.sh_date ASC";
+//echo $collrptarr;exit;
+$out["data"]=$dcobj->rawQuery($collrptarr);
+echo json_encode($out);
+break;
+endswitch;
+?>

@@ -206,19 +206,21 @@ case "updateDetails":
 $thobj=new MysqliDb(HOST,USER,PWD,DB);
 $shid=$_POST["shDetailId"];
 $soldar=$_POST["inptSold"];
-$grossar=$_POST["inptGross"];
+//$grossar=$_POST["inptGross"];
 $netar=$_POST["inptNet"];
 $gstar=$_POST["inptGst"];
 $classar=$_POST["inptCls"];
+$entaxar=$_POST["inptEnt"];
 foreach($classar as $key=>$cls){
-$gross=$grossar[$key]?$grossar[$key]:0;
 $gst=$gstar[$key]?$gstar[$key]:0;
 $admin=$netar[$key]?$netar[$key]:0;
 $cnt=$soldar[$key]?$soldar[$key]:0;
-$qry[]="($shid,$cls,$gross,$gst,$gst,$admin,$cnt)";
+$ent=$entaxar[$key]?$entaxar[$key]:0;
+$gross=$admin+$gst+$ent+5;
+$qry[]="($shid,$cls,$gross,$gst,$gst,$admin,$cnt,$ent)";
 }
 if($qry){
-$sql="INSERT INTO mv_ticket (sh_id,cl_id,td_total,td_taxrate,td_gst,td_admin,td_cnt)VALUES ".implode(",",$qry)." ON DUPLICATE KEY UPDATE sh_id=VALUES(sh_id),cl_id=VALUES(cl_id),td_total=VALUES(td_total),td_admin=VALUES(td_admin),td_taxrate=VALUES(td_taxrate),td_gst=VALUES(td_gst),td_cnt=VALUES(td_cnt)";
+$sql="INSERT INTO mv_ticket (sh_id,cl_id,td_total,td_taxrate,td_gst,td_admin,td_cnt,td_entax)VALUES ".implode(",",$qry)." ON DUPLICATE KEY UPDATE sh_id=VALUES(sh_id),cl_id=VALUES(cl_id),td_total=VALUES(td_total),td_admin=VALUES(td_admin),td_taxrate=VALUES(td_taxrate),td_gst=VALUES(td_gst),td_cnt=VALUES(td_cnt),td_entax=VALUES(td_entax)";
 $thobj->rawQuery($sql);
 //echo $sql;
 }

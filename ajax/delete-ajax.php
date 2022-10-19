@@ -9,7 +9,16 @@ if (!isset($_SERVER['HTTP_X_REQUESTED_WITH'])){
 	}
 $action=$_REQUEST['action'];
 switch($action):
+case "delTickSale":
+$delobj=new MysqliDb(HOST,USER,PWD,DB);
+$delid=$_POST["delid"];
+$delsql="INSERT INTO mv_ticket_sale_delete (td_id,td_showtime,dist_id,th_id,sc_id,mv_id,td_cnt,td_net,td_gross,td_gst,td_entax,td_time,td_ctime,login_id) SELECT td_id,td_showtime,dist_id,th_id,sc_id,mv_id,td_cnt,td_net,td_gross,td_gst,td_entax,td_time'".date("Y-m-d H:i:s")."',$_SESSION[LOGID] FROM mv_ticket_sale WHERE td_id IN ($delid)";
+$delobj->rawQuery($delsql);
+$delobj->where("td_id",$delid);
+$delobj->delete("mv_ticket_sale");
+echo json_encode(Array("status"=>"done"));
 
+break;
 case "deldistributor":
 $delobj=new MysqliDb(HOST,USER,PWD,DB);
 $delid=$_POST["delid"];

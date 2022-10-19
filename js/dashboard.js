@@ -167,6 +167,90 @@ $(function () {
      
     
   }
+
+  function mansaleGraph()
+  {
+     var ret=[];
+     var yaxis;
+     $.ajax({
+       url: ROOT+'ajax/common-ajax.php',
+       type: 'POST',
+       data: {"action": 'manbookChart'},
+       success: function(response){
+        try
+        {//console.log(response);
+          var jsnresp=[];
+          //return false;
+           jsnresp=$.parseJSON(response);
+          
+           var line = new Morris.Line({
+      element: 'manager-line-chart',
+      resize: true,
+      data:jsnresp ,
+      xkey: 'mnth',
+      ykeys: ['cnt','gross'],
+      labels: ['Audience','Gross'],
+      lineColors: ['#fcaf0c','#fff'],
+      lineWidth: 2,
+      parseTime: false,
+      hideHover: 'true',
+      gridTextColor: "#fff",
+      gridStrokeWidth: 0.4,
+      pointSize: 5,
+      pointStrokeColors: ["#efefef"],
+      gridLineColor: "#efefef",
+      gridTextFamily: "Open Sans",
+      gridTextSize: 10,
+      
+    });
+        }
+        catch (exp){console.log(exp)}
+       }
+     });
+     
+  }
+  function mantopTenMovies()
+  {
+     var ret=[];
+     var yaxis;
+     $.ajax({
+       url: ROOT+'ajax/common-ajax.php',
+       type: 'POST',
+       data: {"action": 'mantopTen'},
+       success: function(response){
+        try
+        {
+          console.log(response);
+          var jsnresp=[];
+          //return false;
+           jsnresp=$.parseJSON(response);
+          //console.log(jsnresp);
+           var line = new Morris.Bar({
+      element: 'manager-topTen',
+      resize: true,
+      data:jsnresp ,
+      xkey: 'mv',
+      ykeys: ['cnt'],
+      labels: ['Theatre'],
+      barColors: ['#fcaf0c'],
+      stacked: true,
+      hideHover: 'true',
+      gridTextColor: "#fff",
+      gridStrokeWidth: 0.4,
+      pointSize: 2,
+      pointStrokeColors: ["#fcaf0c"],
+      gridLineColor: "#efefef",
+      gridTextFamily: "Open Sans",
+      gridTextSize: 10,
+      xLabelAngle: 60
+    });
+        }
+        catch (exp){console.log(exp)}
+       }
+     });
+     
+    
+  }
   function screensale()
   {
      var ret=[];
@@ -210,8 +294,16 @@ $(function () {
     
   }
 
-   if(mvper){saleGraph();
-  topTenMovies();screensale();}
+   if(mvper){
+    saleGraph();
+  topTenMovies();
+//screensale();
+}
+if(manperm){
+    mansaleGraph();
+  mantopTenMovies();
+//screensale();
+}
    
   //Donut Chart
   

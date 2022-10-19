@@ -37,7 +37,7 @@ try{
   adm=parseFloat($(".inpAdmin").val()?$(".inpAdmin").val():0);
   gst=parseFloat($(".inpGst").val()?$(".inpGst").val():0);
   ent=parseFloat($(".inpEnt").val()?$(".inpEnt").val():0);
-  totval=(adm+gst+ent+5);
+  totval=(adm+gst+ent+5).toFixed(2);
   $("#curTot").html("Total : "+totval);
 }
 catch(exp){}
@@ -460,8 +460,8 @@ echo "<option $selected value='$rsl[rs_name]'>$rsl[rs_name]</option>";
 <option value='' >Digital cinema provider</option>
 <?php 
 foreach($dgtls as $dgt){
-$selected=$screen["sc_resolution"]==$dgt["dg_name"]?"selected='selected'":"";
-echo "<option  value='$dgt[dg_name]'>$dgt[dg_name]</option>"; 
+$selected=$screen["sc_digital"]==$dgt["dg_name"]?"selected='selected'":"";
+echo "<option $selected value='$dgt[dg_name]'>$dgt[dg_name]</option>"; 
 }
 ?>
 
