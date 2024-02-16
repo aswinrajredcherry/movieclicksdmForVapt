@@ -226,9 +226,9 @@ echo $today["sold"]?$today["sold"]:"--";?></h4>
           <div class="small-box bg-aqua">
             <div class="inner">
               <p>Gross</p>
-              <h4><?php echo $today["gross"]?$today["gross"]:"--";
+              <h4><?php  echo $today["gross"]?number_format($today["gross"],2):"--";
             ?></h4>
-            <h4><?php  echo $allday["gross"]?$allday["gross"]:"--";?></h4>
+            <h4><?php  echo $allday["gross"]?number_format($allday["gross"],2):"--";?></h4>
               
             </div>
             <div class="icon">
@@ -242,9 +242,9 @@ echo $today["sold"]?$today["sold"]:"--";?></h4>
           <div class="small-box bg-maroon">
             <div class="inner">
              <p>Net</p>
-              <h4><?php echo $today["net"]?$today["net"]:"--";
+              <h4><?php echo $today["net"]?number_format($today["net"],2):"--";
             ?></h4>
-            <h4><?php  echo $allday["net"]?$allday["net"]:"--";?></h4>
+            <h4><?php  echo $allday["net"]?number_format($allday["net"],2):"--";?></h4>
               
             </div>
             <div class="icon">

@@ -545,7 +545,7 @@ $chartobj->where("tm.mv_id",$_COOKIE["movieid"]);
 $chartobj->orderBy("cnt","DESC");
 $chartobj->groupBy("mv");
 $chartobj->join("mv_theatre th","th.th_id=tm.th_id");
-$res=$chartobj->JsonBuilder()->get("mv_ticket_sale tm",10,"th.th_sname as mv,SUM(td_cnt) AS cnt");
+$res=$chartobj->JsonBuilder()->get("mv_ticket_sale tm",10,"th.th_sname as mv,SUM(td_gross) AS cnt");
 //echo $chartobj->getLastQuery();exit;
 echo $res;
 break;
