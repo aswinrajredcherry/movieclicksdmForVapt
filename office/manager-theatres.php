@@ -86,6 +86,8 @@ $("#btnMvThUpdate").removeAttr("disabled").html("Save");
               
               <?php
               $movobj->orderBy("th.th_sname","ASC");
+              $movobj->where("th_status",0);
+
               $movobj->join("mv_usertheatre ut","th.th_id=ut.th_id AND ut.u_id=$uid","LEFT");
               $tharray=$movobj->get("mv_theatre th",null,"th.th_id,CONCAT(th.th_sname,' ',th.th_town) AS th_sname,ut.ut_id");
               //echo $movobj->getLastQuery();

@@ -1,5 +1,5 @@
 <?php
-include("includes/config.php");
+// include("includes/config.php");
 include("template.php");
 head("Movieclick Distribution System - User Types");
 main_nav();

@@ -416,8 +416,8 @@ if($thobj->count){
     $screens[$sc["sc_id"]]=Array("sc_id"=>$sc["sc_id"],"sc_name"=>$sc["sc_name"],"sc_digital"=>$sc["sc_digital"],"sc_ac"=>$sc["sc_ac"],"sc_exp"=>$sc["sc_exp"],"sc_resolution"=>$sc["sc_resolution"]);
     $classes[$sc["sc_id"]][]=Array("cl_id"=>$sc["cl_id"],"cl_name"=>$sc["cl_name"],"cl_count"=>$sc["cl_count"],"rate"=>$sc["cl_rate"]);
   }}else{
-    $screens[]=Array("0"); 
- $classes[0][0]=Array(0);
+  $screens[]=Array("0"); 
+  $classes[0][0]=Array(0);
   }
 }
 else{

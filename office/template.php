@@ -176,7 +176,7 @@ $subMenu[$menu["mm_id"]][]=Array("url"=>$menu["md_url"],"title"=>$menu["md_titil
             
             <li><a href="<?php echo ADMINROOT.$sub["url"]?>"><i class="<?php echo $sub["icon"]?>"></i><?php echo $sub["title"]?></a></li>
           <?php }
-          echo $subMenu[$mindex]?"</ul>":""
+          echo $subMenu[$mindex]?"</ul>":"";
           ?>
            
            
@@ -202,6 +202,7 @@ $subMenu[$menu["mm_id"]][]=Array("url"=>$menu["md_url"],"title"=>$menu["md_titil
         </select>
       </div>
       <?php echo $_COOKIE['movieid']?"<img class='img-responsive' src='".ROOT."images/mov".$_COOKIE['movieid'].".jpg'>":""?>
+
     </section>
     <!-- /.sidebar -->
 
