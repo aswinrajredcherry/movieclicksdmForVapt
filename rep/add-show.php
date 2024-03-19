@@ -1,22 +1,23 @@
 <?php
 include("template.php");
-if(!$_SESSION["THUSER"]){
-header("location:".ROOT);
-}
 head();
 ?>
 <link rel="stylesheet" href="<?php echo ROOT?>css/flatpickr.css"/>
   <div id="overlay" style="display: none;position: fixed;left: 0px;right: 0px;bottom: 0px;top:60px;z-index: 9;background:#fff;overflow-y: auto;">
 <div style="">    
-<div class="col-xs-12 ">
-  <div class="col-xs-6 padlr5 ">
+<div class="col-xs-12 pt10">
+  <div class="col-xs-12 padlr5 ">
 
     <div>
      <span class="fontw"> Movie : </span> <span class="colred" id="mvname">  </span>
     </div>
     
   </div>
-   <div class="col-xs-6 padlr5 ">
+   
+</div>
+
+<div class="col-xs-12 pt10">
+ <div class="col-xs-12 padlr5 ">
 
     <div>
      <span class="fontw"> Screen :
@@ -24,7 +25,10 @@ head();
     </div>
     
   </div>
+ 
 </div>
+
+
 <div class="col-xs-12 pt10">
  <div class="col-xs-6 padlr5 ">
 
@@ -50,9 +54,7 @@ head();
 
 </div>
   
-<div class="wrapper">
-
-
+<div class="wrapper" id="frmWrp">
  <div  class="container" >
 <div class="row">
 
@@ -61,6 +63,21 @@ head();
 <div class="col-xs-12 text-left ">
 <div class="form-group" style="padding-top: 0px;">
 <div class="row">
+  <div class="col-xs-12" >
+  <select name="selTheatre" id="selTheatre" class="form-control inputsty fontw">
+    <?php 
+$thobj=new MysqliDb(HOST,USER,PWD,DB);
+$thobj->join("mv_mvtheatre mt","th.th_id=mt.th_id");
+$thobj->where("th.th_status",0);
+$thobj->where("JSON_CONTAINS(mt.mt_rep,'$_SESSION[RPUSER]')");
+$theares=$thobj->get("mv_theatre th",null,"th.th_id,th.th_sname");
+echo $thobj->count>1?"<option value=''>Select Theatre</option>":"";
+foreach($theares as $th){
+echo "<option value='$th[th_id]'>$th[th_sname]</option>";
+}
+    ?>
+  </select>
+</div>
   <div class="col-xs-12 nopad">
 <div class="col-xs-6 padr5" style="font-size: 14px;"><input type="text" name="txtdt" id="txtdt" class="inputsty form-control dp" placeholder="Show Date"></div>
 <div class="col-xs-6 padl5" style="font-size: 14px;"><input type="text" name="txtStime" id="txtStime" class="inputsty form-control tpckr" placeholder="Showtime"></div>
@@ -68,38 +85,14 @@ head();
 </div>
 <div class="row">
 <div class="col-xs-12 nopad">
+  
 <div class="col-xs-6 padr5" >
-  <select name="selMovie" id="selMovie" class="form-control inputsty fontw">
+<select name="selMovie" id="selMovie" class="form-control inputsty fontw">
 
-<?php $thobj=new MysqliDb(HOST,USER,PWD,DB);
-$thobj->where("mv_date",date("Y-m-d"),"<=");
-$thobj->where("mv.mv_status",9,"!=");
-$thobj->where("mt.th_id",$_SESSION["THUSER"]);
-$thobj->join("mv_mvtheatre mt","mt.mv_id=mv.mv_id");
-$thobj->orderBy("mt.mt_id","DESC");
-$movies=$thobj->get("mv_movie mv",null,"mv.mv_id,mv.mv_title,mt.dist_id");
-echo $thobj->count>1?"<option value=''>Select Movie</option>":"";
-foreach($movies as $mov){
-echo "<option value='$mov[mv_id]'>$mov[mv_title]</option>";
-}
-   ?>
-  </select>
+</select>
 </div>
 <div class="col-xs-6 padl5" ><select name="selScreen" id="selScreen" class="form-control inputsty fontw"  placeholder="Screen an Screen">
-<?php
-$thobj->where("sc.th_id",$_SESSION["THUSER"]);
-  $thobj->where("sc.sc_status",9,"!=");
-  $thobj->where("cl.cl_status",9,"!=");
-  $thobj->join("mv_class cl","cl.sc_id=sc.sc_id");
-  $scres=$thobj->get("mv_screen sc",null,"sc.sc_id,cl.cl_id,sc.sc_name,cl.cl_count,cl.cl_name,cl.cl_rate");
-  foreach($scres as $sc){
-  $screens[$sc["sc_id"]]=$sc["sc_name"];
-  $classes[$sc["sc_id"]][$sc["cl_id"]]=Array("name"=>$sc["cl_name"],"cnt"=>$sc["cl_count"],"rate"=>$sc["cl_rate"]);
-  }
-  foreach($screens as $scid=>$screen){
-    echo "<option value='$scid'>$screen</option>";
-  }
-?></select></div>
+</select></div>
 </div>
 </div>
 </div>
@@ -122,25 +115,121 @@ $thobj->where("sc.th_id",$_SESSION["THUSER"]);
 </div>
 </div>
 </div>
-<a class="float-btn" href="<?php echo ROOT?>dashboard"><i class="fa fa-chevron-left"></i></a>
+<div class="hidden" id="locErrorWrap">
+  <div class="alert alert-danger">Entry possible only if location permission is given</div>
+</div>
+<a class="float-btn" href="<?php echo ROOT?>rep/dashboard"><i class="fa fa-chevron-left"></i></a>
 <?php footer();?>
 <script src="<?php echo ROOT?>js/flatpickr.js"></script>
 <script type="text/javascript">
+
+/*function handlePermission() {
+  navigator.permissions.query({ name: "geolocation" }).then((result) => {
+    if (result.state === "granted") {
+      report(result.state);
+      geoBtn.style.display = "none";
+    } else if (result.state === "prompt") {
+      report(result.state);
+      geoBtn.style.display = "none";
+      navigator.geolocation.getCurrentPosition(
+        revealPosition,
+        positionDenied,
+        geoSettings,
+      );
+    } else if (result.state === "denied") {
+      report(result.state);
+      geoBtn.style.display = "inline";
+    }
+    result.addEventListener("change", () => {
+      report(result.state);
+    });
+  });
+}
+
+function report(state) {
+  console.log(`Permission ${state}`);
+}
+
+handlePermission();
+*/
+const options = {
+  enableHighAccuracy: true,
+  timeout: 10000,
+};
+
+
+const successCallback = (position) => {
+$("#locErrorWrap").addClass("hidden");
+$("#frmWrp").removeClass("hidden");
+};
+
+const errorCallback = (error) => {
+  $("#frmWrp").addClass("hidden");
+  $("#locErrorWrap").removeClass("hidden");
+};
+navigator.geolocation.getCurrentPosition(
+  successCallback,
+  errorCallback,
+  options
+);
 	$(".dp").flatpickr({defaultDate:"<?php echo date("Y-m-d")?>",dateFormat: "Y-m-d",maxDate:"today"});
   $(".tpckr").flatpickr({enableTime: true,
     noCalendar: true,
     dateFormat: "h:i K",
     disableMobile:true});
-  var jsclass=<?php echo json_encode($classes);?>;
+
+  var jsclass={};
   drowClass();
+  thUpdate();
   $(document).on("change","#selScreen",drowClass);
-  function drowClass(){
+  $(document).on("change","#selTheatre",thUpdate);
+
+  function thUpdate(){
+$("#btnSave").hide();
+$("#clsWrpr").html("");
+$("#selScreen").html("");
+$("#selMovie").html("");
+myth=$("#selTheatre").val();
+$.ajax({
+  url: '<?php echo ROOT?>ajax/rep-ajax.php',
+  type: 'POST',
+  data: {"action": 'getScANDMv',"myth":myth},
+})
+.done(function(resposne) {
+  try{
+    jsn=$.parseJSON(resposne);
+    if(jsn.status=='logout'){
+      $("<div style='clear:both' class='alert alert-danger'>").html(jsn.msg).appendTo("#pageNot");
+  return false;
+    }
+    jsclass=jsn.classes;
+    if(jsn.movies.length>1){
+      $("<option value=''>").html("Select Movie").appendTo("#selMovie");
+    }
+    $.each(jsn.movies,function(index,mv){
+      $("<option value='"+mv.mv_id+"'>").html(mv.mv_title).appendTo("#selMovie");
+    });
+    if(jsn.screens.length>1){
+      $("<option value=''>").html("Select Screen").appendTo("#selScreen");
+    }
+    $.each(jsn.screens,function(index,scr){
+      $("<option value='"+index+"'>").html(scr).appendTo("#selScreen");
+    });
+drowClass();
+  }catch(exp){}
+});
+  }
+
+function drowClass(){
 $("#btnSave").hide();
 $("#clsWrpr").html("");
 curscren=$("#selScreen").val();
-
-$(jsclass[curscren]).each(function(index,cls){
-  $.each(cls,function(key,cl){
+if(Object.keys(jsclass).length)
+{
+  loopclass=jsclass[curscren];
+  $.each(loopclass,function(index,cl){
+    /*console.log(cls)
+  $.each(cls,function(key,cl){*/
 wrpr=$("<div class='row classrow'>").appendTo("#clsWrpr");
 $("<div class='fontw col-md-12 clsdisp'>").html(cl.name).appendTo(wrpr);
 
@@ -154,7 +243,7 @@ if(ratelen>1){
   $("<option value=''>").html("Ticket Charge").appendTo(ratesel);
 
 }
-$(actrate).each(function(index,itm){
+$(actrate).each(function(ind,itm){
   jsnrate=JSON.stringify(itm);
   cladmin=itm.adm?parseFloat(itm.adm):0;
   clgst=itm.gst?parseFloat(itm.gst):0;
@@ -163,18 +252,19 @@ $(actrate).each(function(index,itm){
   $("<option value='"+jsnrate+"'>").html(cltot).appendTo(ratesel);
     
   });
-  }catch(exp){}
+  }catch(exp){
+    console.log(exp)
+  }
 }else{
 $("<input type='number' name='clsadmin[]' class='form-control inputsty numeric inptadmin' placeholder='Ticket Charge'>").appendTo(admwrp);
 }
 
 fldwrp=$("<div class='col-md-6 col-xs-6 padl5 '>").appendTo(wrpr);
-$("<input type='hidden' name='clsid[]'>").val(key).appendTo(fldwrp);
+$("<input type='hidden' name='clsid[]'>").val(index).appendTo(fldwrp);
 $("<input type='number' name='clscnt[]' class='form-control inputsty numeric inptsold' placeholder='No. of Tickets'>").appendTo(fldwrp);
-  });
+  /*});*/
 $("#btnSave").show();
-
-});
+});}
 
   }
   $(document).on("click","#btnSave",function(){
@@ -202,7 +292,7 @@ $("#btnSave").show();
     
     $("#btnSave").html("Please wait..").attr("disabled","disabled");
 $.ajax({
-  url: '<?php echo ROOT?>ajax/theatre-ajax.php',
+  url: '<?php echo ROOT?>ajax/rep-ajax.php',
   type: 'POST',
   data: {"action": 'validateShotime',"txtdt":$("#txtdt").val(),"txtTime":$("#txtStime").val(),"selScreen":$("#selScreen").val()},
 })
@@ -264,7 +354,7 @@ rtclc=rate/1.18;
 gst=rate-rtclc;
 net=rtclc-5;
 if(applyentax){
-if(net<=106 && rtclc>0){
+if(net<=105 && rtclc>0){
 ennet=(net/1.05);
 }else{
 ennet=(net/1.085);
@@ -282,7 +372,7 @@ entaxdiv=entax>=0?"<div class='col-xs-4 padlr5 '><div><span class='fontw'> Ent. 
 totnet=net*sld;
 totgst=sld*gst;
 grs=rate*sld;
-row+="<div class='col-xs-12 pt10'> <div class='col-xs-12 pt10 padlr5 '><div> <span class='colred'> <i class='fa fa-circle' aria-hidden='true'></i> </span>  <span class=''> "+(clsnm)+" (Ticket Rate - "+rate+" Rs) </span> </div></div><div class='col-xs-8 padlr5 '><div class='padbt5'><span class='fontw'> Tickets Sold  :  </span> <span class=''> "+sld+" </span></div></div><div class='col-xs-4 padlr5 '><div class='padbt5'><span class='fontw'> Gross  :  </span> <span class='colred'> "+grs.toFixed(3)+" </span></div></div><div  class='col-xs-12 nopad '><div class='col-xs-4 padlr5 '><div><span class='fontw'> Net   :  </span> <span class=''> "+totnet.toFixed(3)+" </span></div></div>  <div class='col-xs-4 padlr5 '><div><span class='fontw'> G.S.T  :  </span> <span class=''> "+totgst.toFixed(3)+" </span></div></div> "+entaxdiv+"  </div></div><hr>"
+row+="<div class='col-xs-12 pt10'> <div class='col-xs-12 pt10 padlr5 ' style='border: dashed 1px #a90707;padding-bottom: 10px;margin-top: 10px;' ><div  > <span class='colred'> <i class='fa fa-circle' aria-hidden='true'></i> </span>  <span class=''> "+(clsnm)+" (Ticket Rate - "+rate+" Rs) </span> </div><div class='col-xs-8 padlr5 '><div class='padbt5'><span class='fontw'> Tickets Sold  :  </span> <span class=''> "+sld+" </span></div></div><div class='col-xs-4 padlr5 '><div class='padbt5'><span class='fontw'> Gross  :  </span> <span class='colred'> "+grs.toFixed(3)+" </span></div></div><div  class='col-xs-12 nopad '><div class='col-xs-4 padlr5 '><div><span class='fontw'> Net   :  </span> <span class=''> "+totnet.toFixed(3)+" </span></div></div>  <div class='col-xs-4 padlr5 '><div><span class='fontw'> G.S.T  :  </span> <span class=''> "+totgst.toFixed(3)+" </span></div></div> "+entaxdiv+"  </div></div></div><hr>"
 
 });
 $("#dispWrp").html(row+"<div class='col-xs-12 text-center mt-10'><button class='btn btn-lg btn-danger' id='btnCncel' type='button'>CANCEL</button> <button class='btn btn-lg btn-success' id='btnConfirm' type='button'>CONFIRM</button></div>");
@@ -296,7 +386,7 @@ $("body").removeClass("modal-open");
     e.preventDefault();
     $(this).attr("disabled","disabled");
     $.ajax({
-      url: '<?php echo ROOT?>ajax/theatre-ajax.php',
+      url: '<?php echo ROOT?>ajax/rep-ajax.php',
       type: 'post',
       data: $("#frmshwdet").serialize(),
     })
@@ -305,7 +395,7 @@ jsnresp=$.parseJSON(response);
 if(jsnresp.status=='done'){
   $("<div style='clear:both' class='alert alert-success'>").html("Show details submitted succesfully").appendTo("#dispWrp");
   //location.reload();
-  window.location.href='<?php echo ROOT?>previous-records';
+  window.location.href='<?php echo ROOT?>rep/previous-records';
 }
 if(jsnresp.status=='logout'){
   $("<div style='clear:both' class='alert alert-danger'>").html(jsnresp.msg).appendTo("#dispWrp");

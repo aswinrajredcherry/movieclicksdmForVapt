@@ -1908,7 +1908,7 @@ INSERT INTO `mv_distributor` (`dist_id`, `dist_name`, `dist_person`, `dist_email
 (3, 'Goodwill Entertaintments', 'Jobi George', 'goodwill@movieclicks.in', '999999999', '0000', '00000', 'Addrss', 'description', '2021-12-28 23:04:06', 0),
 (4, 'Dream Mill Cinemas and Entertainment Private', 'nill', 'nill@movieclicks.in', 'nill', 'nill', 'nill', 'nill', 'nill', '2022-03-01 00:09:03', 0),
 (5, 'Magic Frames', 'nill', 'email@email.com', '0000000000', '0000000', '0000000', 'Magic Frames,\r\nDoor no. 2704,\r\nKolaparambil Building,\r\nSouth Janatha Road,\r\nCochin - 682025', 'descr', '2022-03-17 20:24:27', 0),
-(6, 'Aashirvad Release', 'Aashirvad', 'mail@aashirvadcinemas.in', '9999999', '00000', '00000', 'Aashirvad', 'Aashirvad', '2022-10-17 16:18:17', 0);
+(6, 'Aashirvad Release', 'Aashirvad', 'mail@movieclicks.in', '9999999', '00000', '00000', 'Aashirvad', 'Aashirvad', '2022-10-17 16:18:17', 0);
 
 -- --------------------------------------------------------
 

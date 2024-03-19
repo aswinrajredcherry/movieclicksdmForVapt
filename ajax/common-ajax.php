@@ -571,5 +571,58 @@ $collrptarr="SELECT mv.mv_title,DATE_FORMAT(sh.sh_date,'%d,%b %Y') AS sh_date, S
 $out["data"]=$dcobj->rawQuery($collrptarr);
 echo json_encode($out);
 break;
+case 'rep':
+//print_r($_POST);exit;
+$uid=$_POST["rId"];
+$name=$_POST["txtRname"];
+$phone=$_POST["txtMobile"];
+$email=$_POST["txtEmail"];
+$addr=$_POST["txtAddr"];
+$dist=$_POST['selDist']?json_encode($_POST['selDist'],JSON_NUMERIC_CHECK):"[]";
+$robj=new MysqliDb(HOST,USER,PWD,DB);
+if($uid){
+$robj->where("r_id",$uid,"!=");
+}
+$robj->where("r_status",9,"!=");
+$robj->where("r_mobile",$phone);
+$exist=$robj->getValue("mv_rep","COUNT(r_id)");
+if($exist){
+$out["status"]="exists";	
+echo json_encode($out);
+exit;
+}
+$emparr=Array("r_name"=>$name,"r_email"=>$email,"r_mobile"=>$phone,"r_address"=>$addr,"r_dist"=>$dist);
+if($uid){
+	$robj->where("r_id",$uid);
+	$robj->update("mv_rep",$emparr);
+}
+else{
+	$emparr["r_pwd"]=md5("123456");
+	$robj->insert("mv_rep",$emparr);
+}
+$out["status"]="done";
+if($robj->getLastError()){
+	$out["status"]="error";
+}
+//echo $robj->getLastError();
+//print_r($out);exit;
+echo json_encode($out);
+break;
+case"repPwd":
+$empIdPwd=$_POST["empIdPwd"];
+$pwd=md5($_POST["txtEmpPwd"]);
+$robj=new MysqliDb(HOST,USER,PWD,DB);
+$robj->where("r_id",$empIdPwd);
+$robj->update("mv_rep",Array("r_pwd"=>$pwd));
+echo json_encode(Array("status"=>"done"));
+break;
+case "mapRep":
+$robj=new MysqliDb(HOST,USER,PWD,DB);
+$mtid=$_POST["mtId"];
+$rids=$_POST["selRep"]?json_encode($_POST["selRep"],JSON_NUMERIC_CHECK):"[]";
+$robj->where("mt_id",$mtid);
+$robj->update("mv_mvtheatre",Array("mt_rep"=>$rids));
+//echo json_encode(Array("status"=>"done"));
+break;
 endswitch;
 ?>

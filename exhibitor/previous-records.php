@@ -14,7 +14,7 @@ $yestday=date("Y-m-d",strtotime("- 1 Day"));
 <div class="col-xs-12 text-left ">
 <div class="form-group" style="padding-top: 70px;">
 <div class="col-xs-12 nopad">
-<div class="col-xs-12 padlr5" style="font-size: 14px;">
+<div class="col-xs-12 padlr5 table-responsive" style="font-size: 14px;">
   <?php
 $disbtn=false; 
 $dcobj=new MysqliDb(HOST,USER,PWD,DB);
@@ -32,7 +32,7 @@ if($dcobj->count>0){
       <th scope="col">Screen</th>
       <th scope="col">Showtime</th>
       <th scope="col">Audience</th>
-      <th scope="col">Gross</th>
+      <th scope="col">Gross Collection</th>
     </tr>
   </thead>
   <tbody>

@@ -50,7 +50,8 @@ $.ajax({
 	console.log(response);
 	jsnres=$.parseJSON(response);
 	if(jsnres.status=='done'){
-		location.reload();
+	//	location.reload();
+		$("#frmSeltyp").submit();
 	}
 
 })

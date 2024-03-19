@@ -383,7 +383,7 @@ $grttl+=$colrpt["ttl"];
   <ul role="menu" class="dropdown-menu dropleft">
       <li><a href="#"  class='text-green openModal'  data-th="<?php echo $colrpt["th_sname"]." ".$colrpt["th_town"]?>" data-movie="<?php echo $colrpt["mv_title"]?>" data-screen="<?php echo $colrpt["sc_name"]?>" data-shtm="<?php echo $colrpt["shtime"]?>"  data-id="<?php echo $colrpt["sh_id"]?>">Details</a></li>
       <?php echo $editperm?"<li><a href='#'  class='text-aqua openModal' data-th='".$colrpt['th_sname'].' '.$colrpt['th_town']."' data-edit='edit' data-movie='".$colrpt['mv_title']."' data-screen='".$colrpt['sc_name']."' data-shtm='".$colrpt['shtime']."'  data-id='".$colrpt['sh_id']."'>Edit</a></li>":"";
-      echo $delperm?"<li><a data-type='shdetail' href='#' class='text-red' data-title='Show details' data-toggle='modal' data-target='#delConDlg' data-delid='".$colrpt['sh_id']."'>Delete</a></li>":""; ?>
+      echo $delperm?"<li><a data-type='Tick' href='#' class='text-red' data-title='Show details' data-toggle='modal' data-target='#delConDlg' data-delid='".$colrpt['sh_id']."'>Delete</a></li>":""; ?>
     </ul>
 </div>   
 

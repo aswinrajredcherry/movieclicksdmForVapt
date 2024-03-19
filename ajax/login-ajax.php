@@ -79,7 +79,37 @@ else
 echo json_encode(array("status"=>"error","msg"=>"Incorrect username or password"));
 }
 break;
+case "rplogin":
+//ini_set("display_errors",1);
+$user=$_POST["txtUser"];
+$pwd=$_POST["txtPwd"];
+$encpwd=md5($pwd);
+$loginobj=new MysqliDb(HOST,USER,PWD,DB);
+$loginobj->where("r_status",9,"!=");
+$loginobj->where("r_pwd",$encpwd);
+$loginobj->where("r_mobile",$user);
+$loginarray=$loginobj->getOne('mv_rep','r_id,r_email,r_name,r_status');
 
+if($loginobj->count >0)
+{
+if($loginarray["r_status"]==0)
+{
+$_SESSION["RPUSER"]=  $loginarray["r_id"];
+$_SESSION["RPNAME"]=  $loginarray["r_name"];
+$_SESSION["RPEMAIL"]=  $loginarray["r_email"];
+
+echo json_encode(array("status"=>"done","msg"=>"Logged in successfully"));
+}
+else
+{
+echo json_encode(array("status"=>"error","msg"=>"Account is inactive please contact administartor"));
+}
+}
+else
+{
+echo json_encode(array("status"=>"error","msg"=>"Incorrect username or password"));
+}
+break;
 endswitch;
 
 ?>

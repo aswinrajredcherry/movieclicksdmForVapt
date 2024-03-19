@@ -94,6 +94,7 @@ $(this).closest(".form-group").addClass('has-error');
 echo check_access("assaign_movie",'<button class="btn btn-primary" data-toggle="modal" data-target="#movModal" id="modalLouncher">Map Movie</button>');
               $delperm=check_access("unlink_movie");
               $thperm=check_access("movie_theatre");
+              $prmrep=check_access("movie_th_rep");
               $movobj=new MysqliDb(HOST,USER,PWD,DB); 
               
               if($_SESSION['UTYPE']!=8){
@@ -127,7 +128,10 @@ echo check_access("assaign_movie",'<button class="btn btn-primary" data-toggle="
                   <td><?php echo $movie["dist_name"]?></td>
                   <td><?php echo $dt?>
                     <?php if($thperm){?>
-                    <a class="btn bg-primary btn-sm" data-type="movie" data-title="movie" data-toggle="modal" href="<?php echo ADMINROOT."movie-theatre?mvid=".$movie["mv_id"]."&dist=".$movie["dist_id"]?>" ><i class="fa fa-list" data-toggle="tooltip" title="List of Theatres" data-placement = "top"></i></a><?php }
+                      <a class="btn bg-primary btn-sm" data-type="movie" data-title="movie" data-toggle="modal" href="<?php echo ADMINROOT."movie-theatre?mvid=".$movie["mv_id"]."&dist=".$movie["dist_id"]?>" ><i class="fa fa-list" data-toggle="tooltip" title="List of Theatres" data-placement = "top"></i></a>
+                    <?php } if($prmrep){?>
+
+                      <a class="btn bg-green btn-sm" data-type="movie" data-title="movie" data-toggle="modal" href="<?php echo ADMINROOT."movie-rep-theatre?mvid=".$movie["mv_id"]."&dist=".$movie["dist_id"]?>" ><i class="fa fa-users" data-toggle="tooltip" title="List of Theatres with Rep" data-placement = "top"></i></a><?php }
                     if($delperm){?>
                     <a class="btn bg-maroon btn-sm" data-type="movvmap" data-title="Mapping" data-toggle="modal" data-target="#delConDlg" data-delid="<?php echo $movie["md_id"]?>" ><i class="fa fa-trash-o" data-toggle="tooltip" title="Remove" data-placement = "top"></i></a><?php }?></td>
                 </tr>

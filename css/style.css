@@ -30,13 +30,13 @@ padding-top: 10%;}
 font-weight: 600;
 color: #282828;padding-top: 10px;}
 
-.okbtn{font-size: 30px;
+.okbtn{font-size: 25px;
 
-font-weight: 800;
+font-weight: 600;
 
 background-color: #ed1b24;
-
-margin-top: 15px;padding: 10px 16px 4px 16px!important;}
+width: 100%;
+margin-top: 5px;padding: 7px 16px 7px 16px !important;}
 
 .padbt5{padding-bottom: 5px;
 padding-top: 5px;}

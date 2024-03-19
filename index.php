@@ -1,8 +1,5 @@
-<?php include("includes/config.php");
-if($_SESSION["THUSER"]){
-  header("location:dashboard");
-}
-?>
+<?php 
+include("includes/config.php");?>
 <!DOCTYPE html>
 <html lang="en" oncontextmenu="return false">
 <meta http-equiv="content-type" content="text/html;charset=UTF-8" />
@@ -48,72 +45,34 @@ html,body{
 
 </head>
 <body>
-<div class="wrapper">
-<div class="hed"><img src="<?php echo ROOT?>images/toplogo.png" alt="toplogo">
+<div class="wrapper" style="background-image: url('images/bg1.jpg');
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  background-size: cover;">
+<div class="hed"><img width="175px;" src="<?php echo ROOT?>images/toplogo.png" alt="toplogo">
 
 
 
 </div>
-
- <div  class="container" >
+<div  class="container" >
 <div class="row">
 
 
 <div class="col-sm-12 text-center ">
-  <form name="frmLogin" id="frmLogin">
     <input type="hidden" name="action" value="thlogin">
- <div class="form-group" style="padding-top: 50%;">
-  <input type="text" class="form-control inputsty" id="txtUser" name="txtUser" placeholder="Enter user name">
-  <input type="password" class="form-control inputsty" id="txtPwd" name="txtPwd" placeholder="Password">
-  <!-- <div class="tex">Enter Exibitor Password</div> -->
-  <button class="btn btn-lg btn-danger okbtn">LOGIN</button>
-  <div id="loginNot"></div>
+ <div class="form-group " style="padding-top: 50%;">
+  
+  <a class="btn-block btn btn-lg btn-danger mb-20 btn-big" href="<?php echo ROOT?>exhibitor">THEATRE LOGIN</a>
+  <a class="btn-block btn btn-lg btn-primary mb-20 btn-big" href="<?php echo ROOT?>rep">REP. LOGIN</a>
+  
 </div>
-</form>
 </div>
 
 
 
 </div>
 </div>
+<div class="footer"><img  width="175px;"  src="<?php echo ROOT?>images/redlogo.png" alt="logo"></div>
 
-
-
-
-<div class="footer"><img src="<?php echo ROOT?>images/redlogo.png" alt="logo"></div>
-</div>
-<!--== jQuery ==-->
-<script src="<?php echo ROOT?>js/jquery-2.1.4.min.js"></script>
-<script src="<?php echo ROOT?>js/bootstrap.min.js"></script>
-<!--== plugins js ==-->
-<script type="text/javascript">
-  $(document).on("submit","#frmLogin",function(evt){
-    evt.preventDefault();
-    $("#loginNot").html("");
-    if($("#txtUser").val()&& $("#txtPwd").val()){
-      $.ajax({
-        url: '<?php echo ROOT?>ajax/login-ajax.php',
-        type: 'POST',
-        data: $("#frmLogin").serialize(),
-      })
-      .done(function(respone) {
-        console.log("success");
-        try{
-          jsnresp=jQuery.parseJSON(respone);
-          if(jsnresp.status=="done"){
-      $("<p class='mt-10 alert alert-success'>").html(jsnresp.msg).appendTo("#loginNot");
-            window.location.href="<?php echo ROOT?>dashboard";
-          }else{
-      $("<p class='mt-10 alert alert-danger'>").html(jsnresp.msg).appendTo("#loginNot");
-
-          }
-        }catch(exp){}
-      });
-      
-    }else{
-      $("<p class='mt-10 alert alert-danger'>").html("Please fill the credentials").appendTo("#loginNot");
-    }
-  });
-</script>
 </body>
 </html>

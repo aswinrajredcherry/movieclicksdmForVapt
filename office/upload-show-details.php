@@ -34,6 +34,8 @@ padding-left: 10px;}
 <script>
 
 $(document).ready(function(){
+var jsclass={};
+var jsrate={}
 $("#inptStime").flatpickr({enableTime: true,
     noCalendar: true,
     dateFormat: "h:i K",
@@ -67,9 +69,12 @@ location.href='<?php echo ADMINROOT?>upload-show-details?txtDate='+encodeURIComp
 }
 $('#dtpage').datepaginator(options);
 /*DATEPAGINATOR ENDS*/
-
+$(".tpckr").flatpickr({enableTime: true,
+    noCalendar: true,
+    dateFormat: "h:i K",
+    disableMobile:true});
 clicked=false;
-saleId="";
+shid="";
 $(document).on("click","#btnDel",function(evt){
 $(this).hide();
 $("#canDel").fadeIn();
@@ -84,7 +89,7 @@ $("#cnfDel").html("Processing..").attr("disabled","disabled");
 $.ajax({
     url: '<?php echo ROOT?>ajax/delete-ajax.php',
     type: 'POST',
-     data: {"action": 'delTickSale',"delid":saleId},
+     data: {"action": 'delTick',"delid":shid},
 })
 .done(function(response) {
     jsnresp=$.parseJSON(response);
@@ -104,68 +109,135 @@ $(document).on("click",".openModal",function(evt){
     $("#delWrap,#cnfDel,#canDel").hide();
     isedit=false;
     $("#shdat").html(rptdt);
-    saleId=$(this).data("id");
+    shid=$(this).data("id");
     thname=$(this).data("th");
     scname=$(this).data("screen");
     mvnm=$(".selCookMov option:selected").html();
     scid=$(this).data("scid");
     thid=$(this).data("thid");
-    cnt=$(this).data("count");
-    net=$(this).data("net");
-    gross=$(this).data("gross");
     stime=$(this).data("time");
-    //mangerShow saleId inptTh inptSc inptMv inptDt btnUpdateDetail
-    var isedit=saleId?true:false;
+    //mangerShow shid selTheatre selScreen selMovie txtdt btnUpdateDetail
+    var isedit=shid?true:false;
     if(isedit){
     $("#delWrap,#btnDel").show();
     }
     //delWrap btnDel cnfDel
     $("#mdlShowDetailLabel").html("Show details at "+thname);
-    $("#saleId").val(saleId);
-    $("#inptTh").val(thid);
-    $("#inptSc").val(scid);
-    $("#inptStime").val(stime);
+    $("#shid").val(shid);
+    $("#selTheatre").val(thid);
+    $("#selScreen").val(scid);
+    $("#txtStime").val(stime);
+    /*$("#inptStime").val(stime);
     $("#inptSold").val(cnt);
     $("#inptNet").val(net);
-    $("#inptGross").val(gross);
+    $("#inptGross").val(gross);*/
+
     $("#scname").html(scname);
     $("#mvname").html(mvnm);
+    $.ajax({
+  url: '<?php echo ROOT?>ajax/rep-ajax.php',
+  type: 'POST',
+  data: {"action": 'getSoldCls',"scid":scid,"shid":shid},
+})
+.done(function(resposne) {
+  try{
+    jsn=$.parseJSON(resposne);
+    if(jsn.status=='logout'){
+      $("<div style='clear:both' class='alert alert-danger'>").html(jsn.msg).appendTo("#pageNot");
+  return false;
+    }
+    jsclass=jsn.classes;
+    jsrate=jsn.tickets;
+    if(jsn.status=="done"){
+    drowClass();    
     $("#mdlShowDetail").modal("show");
+}
+}catch(exp){console.log(exp)}})
   });
+function drowClass(){
+$("#btnConfirm").hide();
+$("#clsWrpr").html("");
+if(Object.keys(jsclass).length)
+{
+  loopclass=jsclass;
+  $.each(loopclass,function(index,cl){
+    /*console.log(cls)
+  $.each(cls,function(key,cl){*/
+wrpr=$("<div class='row classrow'>").appendTo("#clsWrpr");
+$("<div class='fontw col-md-12 clsdisp'>").html(cl.name).appendTo(wrpr);
+admwrp=$("<div class='col-md-6 col-xs-6 padr5'>").appendTo(wrpr);
+curate=jsrate?jsrate[index]["rate"]:"";
+cucnt=jsrate?jsrate[index]["cnt"]:"";
+if(cl.rate){
+  try{
+actrate=$.parseJSON(cl.rate)[0];
+ratelen=actrate.length;
+ratesel=$("<select name='clsadmin[]' class='form-control inputsty inptadmin' >").appendTo(admwrp);
+if(ratelen>1){
+  $("<option value=''>").html("Ticket Charge").appendTo(ratesel);
 
-$(document).on("submit","#frmshowDetail",function(evt){
-     //btnUpdateDetail  saleId
-     evt.preventDefault();
-     valid=true;
-     $("#frmshowDetail .has-error").removeClass("has-error");
-     frmdata=$(this).serialize();
-     $("#frmshowDetail .form-control").each(function(index,itm){
-        if(!$(itm).val()){
-            valid=false;
-            $(this).parent().addClass("has-error");
-        }
-     });
-     if(valid)
-     {
-     $("#btnUpdateDetail").html("Please wait..").attr("disabled","disabled");
-        $.ajax({
-              url: '<?php echo ROOT?>ajax/manager-ajax.php',
-              type: 'POST',
-              data: frmdata,
-          })
-          .done(function(response) {
-              jsnresp=$.parseJSON(response);
-              if(jsnresp.status=="done"){
-                 location.reload();
-              }
-              if(jsnresp.status=="logout"){
-                 $("<div class='text-danger'>").html(jsnresp.msg).appendTo("#pageNot");
-              }
-          });}else{
-        $("<div class='text-danger'>").html("Please check all inputs").appendTo("#pageNot");
-          }
-     
-});
+}
+$(actrate).each(function(ind,itm){
+  jsnrate=JSON.stringify(itm);
+  cladmin=itm.adm?parseFloat(itm.adm):0;
+  clgst=itm.gst?parseFloat(itm.gst):0;
+  clent=itm.ent?parseFloat(itm.ent):0;
+  cltot=cladmin+clgst+clent+5;
+  $("<option value='"+jsnrate+"'>").html(cltot).appendTo(ratesel);
+    
+  });
+  }catch(exp){
+    console.log(exp)
+  }
+ ratesel.find("option").each(function(key,itm){
+    if(curate==$(this).html()){
+      $(this).attr("selected","selected");
+    }
+ });
+}else{
+   
+$("<input type='number' name='clsadmin[]' class='form-control inputsty numeric inptadmin' placeholder='Ticket Charge'>").val(curate).appendTo(admwrp);
+}
+
+fldwrp=$("<div class='col-md-6 col-xs-6 padl5 '>").appendTo(wrpr);
+$("<input type='hidden' name='clsid[]'>").val(index).appendTo(fldwrp);
+$("<input type='number' name='clscnt[]' class='form-control inputsty numeric inptsold' placeholder='No. of Tickets'>").val(cucnt).appendTo(fldwrp);
+  /*});*/
+$("#btnConfirm").show();
+});}
+
+  }
+$(document).on("click","#btnConfirm",function(e){
+    e.preventDefault();
+    $("#pageNot").html("");
+    btn=$(this);
+    btn.attr("disabled","disabled").html("Please wait..");
+    $.ajax({
+      url: '<?php echo ROOT?>ajax/rep-ajax.php',
+      type: 'post',
+      data: $("#frmshwdet").serialize(),
+    })
+    .done(function(response) {
+    btn.removeAttr("disabled").html("Save");
+jsnresp=$.parseJSON(response);
+if(jsnresp.status=='done'){
+  $("<div style='clear:both' class='alert alert-success'>").html("Show details submitted succesfully").appendTo("#pageNot");
+  location.reload();
+  //window.location.href='<?php echo ROOT?>rep/previous-records';
+}
+
+if(jsnresp.status=='exist'){
+  $("<div style='clear:both' class='alert alert-danger'>").html(jsnresp.msg).appendTo("#pageNot");
+setTimeout(function(){$("#pageNot").html("");},3000);
+}
+
+if(jsnresp.status=='logout'){
+  $("<div style='clear:both' class='alert alert-danger'>").html(jsnresp.msg).appendTo("#pageNot");
+setTimeout(function(){location.reload()},3000);
+}
+    });
+    
+  });
 
 }); 
 
@@ -185,6 +257,7 @@ $(document).on("submit","#frmshowDetail",function(evt){
 </ol>
 </section>
 <!-- Main content -->
+
 <?php if(!$_COOKIE['movieid']){?>
     <div  style="width: 400px; margin:auto;">
         <strong>Please Select Movie first</strong>
@@ -219,14 +292,14 @@ $dcobj->where("ut.u_id",$_SESSION["LOGGED"]);
 }
 
 $dcobj->join("mv_mvtheatre mt","th.th_id=mt.th_id AND mt.dist_id='$_SESSION[DIST]' AND mt.mv_id='$_COOKIE[movieid]'");
-$dcobj->join("mv_ticket_sale tk","tk.sc_id=sc.sc_id AND tk.mv_id='$_COOKIE[movieid]' AND tk.td_showtime LIKE '$date%'","LEFT");
-$dcobj->orderBy("th.th_sname,tk.td_showtime","ASC");
-$res=$dcobj->get("mv_screen sc",null,"sc.sc_id,sc.sc_name,th.th_sname,th.th_id,th.th_district,th.th_town,DATE_FORMAT(tk.td_showtime,'%h:%i %p') as shtime,tk.td_id,tk.td_cnt,tk.td_net,tk.td_gross");
+$dcobj->join("mv_show sh","sh.mv_id=mt.mv_id AND sh.sc_id=sc.sc_id AND sh.sh_date LIKE '$date%'","LEFT");
+$dcobj->orderBy("th.th_sname,sh.sh_ftime","ASC");
+$res=$dcobj->get("mv_screen sc",null,"sc.sc_id,sc.sc_name,th.th_sname,th.th_id,th.th_district,th.th_town,DATE_FORMAT(sh.sh_ftime,'%h:%i %p') as shtime,sh.sh_id");
 //echo $dcobj->getLastQuery();
 foreach($res as $data){
 $screens[$data["sc_id"]]=Array("thid"=>$data["th_id"],"sc_name"=>$data["sc_name"],"th_sname"=>$data["th_sname"],"th_district"=>$data["th_district"],"th_town"=>$data["th_town"]);
-if($data["td_id"])
-{$shows[$data["sc_id"]][$data["td_id"]]=Array("time"=>$data["shtime"],"cnt"=>$data["td_cnt"],"net"=>$data["td_net"],"gross"=>$data["td_gross"]);
+if($data["sh_id"])
+{$shows[$data["sc_id"]][$data["sh_id"]]=Array("time"=>$data["shtime"]);
 }}
 //echo $dcobj->getLastQuery();
 ?>
@@ -269,7 +342,7 @@ $grttl+=$screen["ttl"];
 <td><?php echo $screen["th_district"];?></td>
 <td><?php echo $screen["th_sname"];?></td>
 <td><?php echo $screen["sc_name"];?></td>
-<td><button class="btn btn-danger btn-sm openModal" data-thid='<?php echo $screen["thid"]?>' data-scid='<?php echo $index?>' data-screen='<?php echo $screen["sc_name"]?>' data-id='' data-count='' data-net='' data-gross='' data-time='' data-th='<?php echo $screen["th_sname"];?>'><i class="fa fa-plus"></i></button> <?php foreach($shows[$index] as $key=>$show){ echo "<button class='btn btn-success btn-sm openModal' data-thid='$screen[thid]' data-scid='$index' data-screen='$screen[sc_name]' data-id='$key' data-count='$show[cnt]' data-net='$show[net]' data-gross='$show[gross]' data-time='$show[time]' data-th='$screen[th_sname]'>".$show["time"]."</button> ";}?></td>
+<td><button class="btn btn-danger btn-sm openModal" data-thid='<?php echo $screen["thid"]?>' data-scid='<?php echo $index?>' data-screen='<?php echo $screen["sc_name"]?>' data-id='' data-th='<?php echo $screen["th_sname"];?>'><i class="fa fa-plus"></i></button> <?php foreach($shows[$index] as $key=>$show){ echo "<button class='btn btn-success btn-sm openModal' data-thid='$screen[thid]' data-scid='$index' data-screen='$screen[sc_name]' data-id='$key' data-count='$show[cnt]' data-time='".$show["time"]."' data-th='$screen[th_sname]'>".$show["time"]."</button> ";}?></td>
 
 </tr>
 <?php endforeach;?>
@@ -315,64 +388,61 @@ Oops No Report on <?php echo date("d-m-Y",strtotime($date))?>.
         </button>
       </div>
       
-      <form name="frmshowDetail" id="frmshowDetail" action="" method="post">
-        <input type="hidden" name="action" value="mangerShow">
-        <input type="hidden" name="saleId" id="saleId" >
-        <input type="hidden" name="inptTh" id="inptTh" >
-        <input type="hidden" name="inptSc" id="inptSc" > 
-        <input type="hidden" name="inptMv" id="inptMv" value="<?php echo $_COOKIE["movieid"]?>" >
-        <input type="hidden" name="inptDt" id="inptDt" value="<?php echo $date?>" >
+      <form name="frmshwdet" id="frmshwdet" method="post" >
+  <input type="hidden" name="action" value="inputData">
+        <input type="hidden" name="shid" id="shid" >
+        <input type="hidden" name="selTheatre" id="selTheatre" >
+        <input type="hidden" name="selScreen" id="selScreen" > 
+        <input type="hidden" name="selMovie" id="selMovie" value="<?php echo $_COOKIE["movieid"]?>" >
+        <input type="hidden" name="txtdt" id="txtdt" value="<?php echo $date?>" >
       <div class="modal-body">
-        <div id="overlay" >
-    
-<div class="col-xs-12 ">
-    <div class="col-xs-4 padlr5 ">
+        
 
-    <div>
-     <span class="fontw"> Date : 
- </span> <span class="" id="shdat">  </span>
-    </div>
-    
-  </div>
-  <div class="col-xs-4 padlr5 ">
+<div class="col-xs-12 text-left ">
+<div class="form-group">
+<div class="row">
+<div class="col-xs-12 nopad mt20">
+<div class="col-xs-6 padl5 p-3"><span class="fontw"> Movie : </span> <span class="colred" id="mvname">  </span></div>
 
-    <div>
-     <span class="fontw"> Movie : </span> <span class="colred" id="mvname">  </span>
-    </div>
-    
-  </div>
-   <div class="col-xs-4 padlr5 ">
-
-    <div>
-     <span class="fontw"> Screen :
+<div class="col-xs-6 padl5" >
+    <span class="fontw"> Screen :
  </span> <span class="" id="scname">  </span>
-    </div>
-    
-  </div>
 </div>
-
-<div id="dispWrp">
-    <div class="col-xs-12 pt10 form-group"> <label for="inptNet" class="col-sm-2 col-md-2">Show Time</label> <div class="col-sm-4 col-md-4"> <input class="form-control inptStime" name="inptStime" id="inptStime" placeholder="Show time" >  </div>
-    <label for="inptSold" class="col-sm-2 col-md-2">Sold</label> <div class="col-sm-4 col-md-4"> <input class="form-control numeric" id="inptSold" name="inptSold" placeholder="Tickets Sold" >  </div>  </div>
-    
-    <div class="col-xs-12 pt10 form-group"> <label for="inptNet" class="col-sm-2 col-md-2">Total Net.</label> <div class="col-sm-4 col-md-4"> <input class="form-control numeric" id="inptNet" name="inptNet" placeholder="Net. Amount" >  </div> <label for="inptGross" class="col-sm-2 col-md-2">Total Gross</label> <div class="col-sm-4 col-md-4"> <input class="form-control numeric inptGross" name="inptGross" id="inptGross" placeholder="Gross Amount" >  </div> </div>
 </div>
+</div>
+<div class="row">
+<div class="col-xs-12 nopad mt20">
+<div class="col-xs-6 padl5" style="font-size: 14px;"><span class="fontw"> Date : 
+ </span> <span class="" id="shdat">  </span></div>
 
-<div class="col-md-12" id="delWrap">
+<div class="col-xs-6 padl5" style="font-size: 14px;"><input type="text" name="txtStime" id="txtStime" class="inputsty form-control tpckr" placeholder="Showtime"></div>
+</div>
+</div>
+<div class="row">
+<div class="col-xs-12 nopad mt20">
+  
+</div>
+</div>
+</div>
+<div style="clear: both;"></div>
+<div id="clsWrpr"></div>
+
+
+
+
+</div>
+<div class="clearfix"></div>
+        <div class="col-md-12" id="delWrap">
       <button type="button" class="btn btn-danger" id='btnDel'><i class="fa fa-trash"></i></button>
 <button type="button" id="canDel" class="btn btn-sm btn-secondary">Cancel</button>      
 <button type="button" class="btn btn-sm btn-danger" id='cnfDel'><i class="fa fa-trash"></i> Yes confirm delete</button>
   </div>
 <hr>
-<div class="clearfix"></div>
-
-  </div>
   
       </div>
       <div class="modal-footer">
-        
         <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-        <button type="submit" class="btn bg-green" id='btnUpdateDetail'>Save</button>
+        <button type="submit" class="btn bg-green" id='btnConfirm'>Save</button>
         <div id="pageNot" class="pt10"></div>
       </div>
   </form>

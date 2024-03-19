@@ -77,7 +77,7 @@ font-weight: 500; color: #231f20;">Box-Office Solution</div><img class="wid90" s
 </div>
 <div class="sm-widful nopad" style="width: 38%;float: left;text-align: center;padding-top: 15px;">
  <p class="font8" style="font-size: 14px;
-font-weight: 500; color: #231f20;"><span>2018 © aashirvadcinemas.in</span> <a href="http://www.redcherrysolutions.com" target="_blank" style="color: #f8323f;">Web design by Red Cherry Solutions</a></p> 
+font-weight: 500; color: #231f20;"><span>2024 © movieclicks.in</span> <a href="http://www.redcherrysolutions.com" target="_blank" style="color: #f8323f;">Web design by Red Cherry Solutions</a></p> 
 
 </div>
 

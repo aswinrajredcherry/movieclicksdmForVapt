@@ -19,6 +19,20 @@ $delobj->delete("mv_ticket_sale");
 echo json_encode(Array("status"=>"done"));
 
 break;
+case "delTick":
+$delobj=new MysqliDb(HOST,USER,PWD,DB);
+$delid=$_POST["delid"];
+$delsql="INSERT INTO mv_ticket_delete (td_id, sh_id, td_showtime, td_numint, td_numstr, cl_id, sc_id, td_total, td_taxrate, td_gst, td_admin, td_cess, td_sc, td_extra, td_td, td_kfca, td_entax, td_type, td_cnt, td_time, td_status, mv_id, th_id, dist_id, r_id, u_id, d_uid) SELECT td_id, sh_id, td_showtime, td_numint, td_numstr, cl_id, sc_id, td_total, td_taxrate, td_gst, td_admin, td_cess, td_sc, td_extra, td_td, td_kfca, td_entax, td_type, td_cnt, '".date("Y-m-d H:i:s")."', td_status, mv_id, th_id, dist_id, r_id, u_id, '$_SESSION[LOGID]' FROM mv_ticket WHERE sh_id IN ($delid)";
+$showsql="INSERT INTO  mv_show_delete (sh_id,th_id,sc_id,mv_id,sh_date,sh_ftime,sh_status) SELECT sh_id,th_id,sc_id,mv_id,sh_date,sh_ftime,sh_status FROM mv_show WHERE sh_id=$delid";
+$delobj->rawQuery($showsql);
+$delobj->rawQuery($delsql);
+$delobj->where("sh_id",$delid);
+$delobj->delete("mv_ticket");
+$delobj->where("sh_id",$delid);
+$delobj->delete("mv_show");
+echo json_encode(Array("status"=>"done"));
+
+break;
 case "deldistributor":
 $delobj=new MysqliDb(HOST,USER,PWD,DB);
 $delid=$_POST["delid"];
@@ -63,30 +77,6 @@ $delobj->where("th_id",$delid);
 $delobj->update("mv_theatre",$sqlarray);  
 }
 echo json_encode(Array("status"=>"done"));
-break;
-case "delshdetail":
-$delobj=new MysqliDb(HOST,USER,PWD,DB);
-$delid=$_POST["delid"];
-$delsql="INSERT INTO mv_ticket_delete (td_id,sh_id,cl_id,sc_id,th_id,dist_id,mv_id,td_admin,td_gst,td_taxrate,td_total,td_cess,td_sc,td_kfca,td_entax,td_cnt,td_time,td_ctime,login_id) SELECT td_id,sh_id,cl_id,sc_id,th_id,dist_id,mv_id,td_admin,td_gst,td_taxrate,td_total,td_cess,td_sc,td_kfca,td_entax,td_cnt,td_time,'".date("Y-m-d H:i:s")."',$_SESSION[LOGID] FROM mv_ticket WHERE sh_id IN ($delid)";
-//echo $delsql;
-	$delobj->rawQuery($delsql);
-	$showsql="INSERT INTO  mv_show_delete (sh_id,th_id,sc_id,mv_id,sh_date,sh_ftime,sh_status) SELECT sh_id,th_id,sc_id,mv_id,sh_date,sh_ftime,sh_status FROM mv_show WHERE sh_id=$delid";
-	$delobj->rawQuery($showsql);
-
-	$delobj->where("sh_id",$delid);
-	//$delobj->delete("mv_ticket");
-	$delobj->where("sh_id",$delid);
-	$delobj->delete("mv_show");
-if($delobj->getLastError())
-{
-$out["status"]="error";	
-}
-else
-{
-$out["status"]="done";
-}	
-echo json_encode($out);
-
 break;
 case "deldcr":
 $delobj=new MysqliDb(HOST,USER,PWD,DB);
@@ -144,6 +134,22 @@ else{
 }
 	break;
 /*DELETE EMPLOYEE ENDS*/
+
+/*DELETE REP*/	
+case 'delemployees':
+//print_r($_POST);exit;
+$delId=$_POST['delid'];
+$delobj=new MysqliDb(HOST,USER,PWD,DB);
+$delobj->where("r_id",$delId);
+$delobj->update("mv_rep",Array("r_status"=>9));
+if(!$delobj->getLastError()){
+	echo json_encode(Array("status"=>"done"));
+}
+else{
+	echo json_encode(Array("status"=>"error"));
+}
+	break;
+/*DELETE REP ENDS*/
 
 /*DELETE User Type */
 case 'delusertype':

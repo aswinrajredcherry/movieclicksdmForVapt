@@ -1,8 +1,5 @@
 <?php
 include("template.php");
-if(!$_SESSION["THUSER"]){
-header("location:".ROOT);
-}
 head();
 ?>
 
@@ -16,32 +13,35 @@ head();
 <form name="frmdcr" id="frmdcr" method="post" >
 <input type="hidden" name="action" value="dcrimges">
 <div class="col-xs-12 text-left ">
-<div class="form-group" style="padding-top: 0px;">
+<div class="form-group" >
 
 <div class="row">
+<div class="col-xs-12" >
+  <select name="selTheatre" id="selTheatre" class="form-control inputsty fontw">
+    <?php 
+$thobj=new MysqliDb(HOST,USER,PWD,DB);
+$thobj->join("mv_mvtheatre mt","th.th_id=mt.th_id");
+$thobj->where("th.th_status",0);
+$thobj->where("JSON_CONTAINS(mt.mt_rep,'$_SESSION[RPUSER]')");
+$theares=$thobj->get("mv_theatre th",null,"th.th_id,th.th_sname");
+echo $thobj->count>1?"<option value=''>Select Theatre</option>":"";
+foreach($theares as $th){
+echo "<option value='$th[th_id]'>$th[th_sname]</option>";
+}
+    ?>
+  </select>
+</div>    
 <div class="col-xs-12 nopad">
 <div class="col-xs-6 padr5" >
 <select name="selMovie" id="selMovie" class="form-control inputsty fontw">
 
-<?php $thobj=new MysqliDb(HOST,USER,PWD,DB);
-$thobj->where("mv_date",date("Y-m-d"),"<=");
-$thobj->where("mv.mv_status",9,"!=");
-$thobj->where("mt.th_id",$_SESSION["THUSER"]);
-$thobj->join("mv_mvtheatre mt","mt.mv_id=mv.mv_id");
-$thobj->orderBy("mt.mt_id","DESC");
-$movies=$thobj->get("mv_movie mv",null,"mv.mv_id,mv.mv_title,mt.dist_id");
-echo $thobj->count>1?"<option value=''>Select Movie</option>":"";
-foreach($movies as $mov){
-echo "<option value='$mov[mv_id]'>$mov[mv_title]</option>";
-}
-?>
 </select>
 </div>
   
 <div class="col-xs-6 padl5" style="font-size: 14px;"><input type="text" name="txtdt" id="txtdt" class="inputsty form-control dp" placeholder="Show Date"></div>
 <div class="col-xs-12"> 
 <div class="col-xs-12 nopad">
-<a href="javascript:void(0);" id="call_file_upload" class="btn btn-sm btn-primary btn-block" >Select File <i class="fa fa-file"></i>  </a></div>
+<a href="javascript:void(0);" id="call_file_upload" class="btn btn-sm btn-danger  btn-block" style="font-size: 20px;">Select File <i class="fa fa-file"></i>  </a></div>
 </div>
 <div class="col-xs-12 " style="padding-top:10px">
 <div class="uploaded-img-wrap ">
@@ -81,7 +81,7 @@ echo "<option value='$mov[mv_id]'>$mov[mv_title]</option>";
 </div>
 </div>
 </div>
-<a class="float-btn" href="<?php echo ROOT?>dashboard"><i class="fa fa-chevron-left"></i></a>
+<a class="float-btn" href="<?php echo ROOT?>rep/dashboard"><i class="fa fa-chevron-left"></i></a>
 <?php footer();?>
 <script src="<?php echo ROOT?>js/flatpickr.js"></script>
 <script type="text/javascript">
@@ -91,6 +91,38 @@ var imgtype=["image/jpg","image/jpeg","image/png"];
 var canvas;
 var dataurl;
 var isimage=false;
+$(document).on("change","#selTheatre",thUpdate);
+thUpdate();
+function thUpdate(){
+$("#btnSave").hide();
+$("#clsWrpr").html("");
+$("#selScreen").html("");
+$("#selMovie").html("");
+myth=$("#selTheatre").val();
+$.ajax({
+  url: '<?php echo ROOT?>ajax/rep-ajax.php',
+  type: 'POST',
+  data: {"action": 'getScANDMv',"myth":myth},
+})
+.done(function(resposne) {
+  try{
+    jsn=$.parseJSON(resposne);
+    if(jsn.status=='logout'){
+      $("<div style='clear:both' class='alert alert-danger'>").html(jsn.msg).appendTo("#pageNot");
+  return false;
+    }
+    jsclass=jsn.classes;
+    if(jsn.movies.length>1){
+      $("<option value=''>").html("Select Movie").appendTo("#selMovie");
+    }
+    $.each(jsn.movies,function(index,mv){
+      $("<option value='"+mv.mv_id+"'>").html(mv.mv_title).appendTo("#selMovie");
+    });
+    
+  }catch(exp){}
+});
+  }
+
 $(document).on("change","#userfile",function(evt)
 {
         var files = evt.target.files;
