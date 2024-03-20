@@ -152,7 +152,7 @@ function report(state) {
 
 handlePermission();
 */
-const options = {
+/*const options = {
   enableHighAccuracy: true,
   timeout: 10000,
 };
@@ -171,7 +171,7 @@ navigator.geolocation.getCurrentPosition(
   successCallback,
   errorCallback,
   options
-);
+);*/
 	$(".dp").flatpickr({defaultDate:"<?php echo date("Y-m-d")?>",dateFormat: "Y-m-d",maxDate:"today"});
   $(".tpckr").flatpickr({enableTime: true,
     noCalendar: true,

@@ -35,7 +35,7 @@ $msg="";
 <body class="hold-transition login-page">
 <div class="login-box">
   <div class="login-logo">
-    <img src="<?php echo ROOT?>images/logo.png">
+    <img src="<?php echo ROOT?>images/toplogo.png" style="width: 70%;">
   </div>
   <!-- /.login-logo -->
   <div class="login-box-body">
