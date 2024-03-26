@@ -190,13 +190,14 @@ case"dcrPercent":
 $dmid=$_POST["dmid"];
 $percent=$_POST["txtPrcent"]?$_POST["txtPrcent"]:0;
 $bata=$_POST["txtBata"]?$_POST["txtBata"]:0;
+$kfc=$_POST["txtKFC"]?$_POST["txtKFC"]:0;
 $mvid=$_POST["mvid"];
 $thid=$_POST["thid"];
 $dmdate=$_POST["dmdate"];
 $distid=$_POST["distid"];
 $thobj=new MysqliDb(HOST,USER,PWD,DB);
-$data = Array ("th_id" => $thid,"mv_id" => $mvid,"dm_bata"=>$bata,"dm_percent"=>$percent,"dm_date"=>$dmdate,"dist_id"=>$distid,"updated_at" => $thobj->now());
-$updateColumns = Array ("updated_at","dm_date","mv_id","th_id","dm_bata","dm_percent");
+$data = Array ("th_id" => $thid,"mv_id" => $mvid,"dm_bata"=>$bata,"dm_kfc"=>$kfc,"dm_percent"=>$percent,"dm_date"=>$dmdate,"dist_id"=>$distid,"updated_at" => $thobj->now());
+$updateColumns = Array ("updated_at","dm_date","mv_id","th_id","dm_bata","dm_percent","dm_kfc");
 $thobj->onDuplicate($updateColumns,"dm_id");
 $dmid = $thobj->insert ('mv_dcrmaster', $data);
 echo json_encode(Array("status"=>"done","dmid"=>$dmid));
@@ -240,9 +241,12 @@ case "getPending":
 $date=$_POST['dat'];
 $dcobj=new MysqliDb(HOST,USER,PWD,DB);
 $theateres=Array();
-$distqry=$_SESSION['DIST']?" AND td.dist_id = '$_SESSION[DIST]'":"";
+$joinqry="";
+if($_SESSION['UTYPE']!=8){
+$joinqry=" JOIN mv_usertheatre ut ON ut.th_id=th.th_id AND ut.u_id='$_SESSION[LOGGED]'";
+}
 $mvqry=$_COOKIE["movieid"]?" WHERE mv.mv_id='$_COOKIE[movieid]'":"";
-$collrptarr="SELECT mv.mv_title,COUNT(DISTINCT sh.sh_id) AS cnt,th.th_sname,th.th_district,th.th_town,th.th_zone FROM mv_mvtheatre mth JOIN mv_theatre th ON th.th_id=mth.th_id  LEFT JOIN mv_movie mv ON mv.mv_id=mth.mv_id  LEFT JOIN mv_show sh ON th.th_id=sh.th_id AND sh.sh_ftime LIKE '$date%' LEFT JOIN mv_ticket td ON td.sh_id=sh.sh_id  $distqry $mvqry GROUP BY th.th_id,mv.mv_title,th.th_sname,th.th_district,th.th_town,th.th_zone  HAVING cnt<4  ORDER BY cnt,th_sname ASC";
+$collrptarr="SELECT mv.mv_title,COUNT(DISTINCT sh.sh_id) AS cnt,th.th_sname,th.th_district,th.th_town,th.th_zone FROM mv_mvtheatre mth JOIN mv_theatre th ON th.th_id=mth.th_id  LEFT JOIN mv_movie mv ON mv.mv_id=mth.mv_id  LEFT JOIN mv_show sh ON th.th_id=sh.th_id AND sh.sh_ftime LIKE '$date%' LEFT JOIN mv_ticket td ON td.sh_id=sh.sh_id  $joinqry $mvqry GROUP BY th.th_id,mv.mv_title,th.th_sname,th.th_district,th.th_town,th.th_zone  HAVING cnt<4  ORDER BY cnt,th_sname ASC";
 //echo $collrptarr;exit;
 $pending=$dcobj->rawQuery($collrptarr);
 foreach($pending as $index=>$th){

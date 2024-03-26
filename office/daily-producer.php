@@ -48,7 +48,7 @@ otable=$('#tblCollection').DataTable({
             var api = this.api(), data;
             // Remove the formatting to get integer data for summation
             var intVal = function ( i ) {
-                return typeof i === 'string' ?
+                return i=="Nill"?0: typeof i === 'string' ?
                     i.replace(/[\$,]/g, '')*1 :
                     typeof i === 'number' ?
                         i : 0;
@@ -335,8 +335,10 @@ if($_SESSION['DIST']){
 }
 $maxshows=$dcobj->getOne("mv_show sh","COUNT(DISTINCT(sh.sh_id)) AS cnt");
 $maxcnt=$maxshows["cnt"];
-$distqry=$_SESSION['DIST']?" AND td.dist_id =$_SESSION[DIST]":"";
-$collrptarr="SELECT mv.mv_id,mv.mv_title,sh.sh_ftime, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,sc.sc_id,sc.sc_name,sh.sh_date,th.th_id,th.th_sname,th.th_district,th.th_town,th.th_zone,MAX(td_id) AS td_id,sh.sh_id,DATE_FORMAT(sh.sh_ftime,'%b %d,%Y %h:%i %p') as shtime FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id JOIN mv_screen sc ON sc.sc_id=sh.sc_id JOIN mv_theatre th ON th.th_id=sc.th_id WHERE  sh.sh_date LIKE '$date' AND mv.mv_id='$_COOKIE[movieid]' $distqry GROUP BY sh.sh_id ORDER BY sh.sh_ftime ASC";
+if($_SESSION['UTYPE']!=8){
+    $joinqry=" JOIN mv_usertheatre ut ON ut.th_id=th.th_id AND ut.u_id='$_SESSION[LOGGED]'";
+}
+$collrptarr="SELECT mv.mv_id,mv.mv_title,sh.sh_ftime, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,sc.sc_id,sc.sc_name,sh.sh_date,th.th_id,th.th_sname,th.th_district,th.th_town,th.th_zone,MAX(td_id) AS td_id,sh.sh_id,DATE_FORMAT(sh.sh_ftime,'%b %d,%Y %h:%i %p') as shtime FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id JOIN mv_screen sc ON sc.sc_id=sh.sc_id JOIN mv_theatre th ON th.th_id=sc.th_id $joinqry WHERE  sh.sh_date LIKE '$date' AND mv.mv_id='$_COOKIE[movieid]'  GROUP BY sh.sh_id ORDER BY sh.sh_ftime ASC";
 $dcollrpt=$dcobj->rawQuery($collrptarr);
 foreach($dcollrpt as $tdcl){
 $scar[$tdcl["sc_id"]]=1;    

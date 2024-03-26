@@ -40,13 +40,13 @@ html,body{
 </style>
 
 <!-- Global site tag (gtag.js) - Google Analytics -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=UA-120286748-4"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-BF5V9Y8N0W"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
 
-  gtag('config', 'UA-120286748-4');
+  gtag('config', 'G-BF5V9Y8N0W');
 </script>
 
 </head>

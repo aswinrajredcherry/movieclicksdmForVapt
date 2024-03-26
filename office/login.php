@@ -69,25 +69,24 @@ $msg="";
   <!-- /.login-box-body -->
 </div>
 <!-- /.login-box -->
-
 <footer class="nopaddd" style="background-color: #fff;bottom: 0px;left:0px;right:0px;position: absolute;">
 <div class="">
 <div style="padding: 20px 0;margin-bottom: 30px;">
 
-<div class="sm-widful nopad" style="width: 30%;float: left;text-align: left; padding-left: 10px;">
+<!-- <div class="sm-widful nopad" style="width: 30%;float: left;text-align: left; padding-left: 10px;">
 <div class="font8" style="font-size: 14px;
 font-weight: 500; color: #231f20;">Box-Office Solution</div><img class="wid90" src="<?php echo ROOT?>images/movie.jpg" alt=""> 
 
 </div>
 <div class="sm-widful nopad" style="width: 38%;float: left;text-align: center;padding-top: 15px;">
  <p class="font8" style="font-size: 14px;
-font-weight: 500; color: #231f20;"><span>2018 © Integrated Redcherry Solutions</span> <a href="http://www.redcherrysolutions.com" target="_blank" style="color: #f8323f;">Web design by Red Cherry Solutions</a></p> 
+font-weight: 500; color: #231f20;"><span>2024 © movieclicks.in</span> <a href="http://www.redcherrysolutions.com" target="_blank" style="color: #f8323f;">Web design by Red Cherry Solutions</a></p> 
 
-</div>
+</div> -->
 
-<div class="sm-widful pad10" style="width: 30%;float: left;text-align: right;">
-<div class="font8" style="font-size: 14px;
-font-weight: 500; color: #231f20;">Developed By </div><img class="wid90" src="<?php echo ROOT?>images/redlog.jpg" alt="">  
+<div class="sm-widful pad10" style="width: 100%;float: left;text-align: center;">
+<!-- <div class="font8" style="font-size: 14px;
+font-weight: 500; color: #231f20;">Developed By </div> --> <a href="https://redcherrysolutions.com/" target="_blank" > <img class="wid90" style="width: 200px;" src="<?php echo ROOT?>images/redlogo.png" alt="">   </a>
 
 </div></div>
 </div>

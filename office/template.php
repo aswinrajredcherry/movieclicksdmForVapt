@@ -44,6 +44,14 @@ function head($title="Movieclicks | Movieclicks Distribution Cloud",$sidebar=tru
   <script type="text/javascript">
     var ROOT="<?php echo ROOT?>";
   </script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BF5V9Y8N0W"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-BF5V9Y8N0W');
+</script>
 <script src="<?php echo ROOT?>js/jQuery-2.2.0.min.js"></script>
 <!-- Bootstrap 3.3.5 -->
 <script src="<?php echo ROOT?>js/popper.min.js"></script>

@@ -318,6 +318,7 @@ if($data["sh_id"])
 <tr>
 <th width="2%" >Si NO</th>
 <th width="10%" >District</th>
+<th width="10%" >Town</th>
 <th width="10%" >Theatre</th>
 <th width="10%" >Screen</th>
 <th width="30%" >Shows</th>
@@ -340,6 +341,7 @@ $grttl+=$screen["ttl"];
 <tr>
 <td><?php echo $counter?></td>
 <td><?php echo $screen["th_district"];?></td>
+<td><?php echo $screen["th_town"];?></td>
 <td><?php echo $screen["th_sname"];?></td>
 <td><?php echo $screen["sc_name"];?></td>
 <td><button class="btn btn-danger btn-sm openModal" data-thid='<?php echo $screen["thid"]?>' data-scid='<?php echo $index?>' data-screen='<?php echo $screen["sc_name"]?>' data-id='' data-th='<?php echo $screen["th_sname"];?>'><i class="fa fa-plus"></i></button> <?php foreach($shows[$index] as $key=>$show){ echo "<button class='btn btn-success btn-sm openModal' data-thid='$screen[thid]' data-scid='$index' data-screen='$screen[sc_name]' data-id='$key' data-count='$show[cnt]' data-time='".$show["time"]."' data-th='$screen[th_sname]'>".$show["time"]."</button> ";}?></td>

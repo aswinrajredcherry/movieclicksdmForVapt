@@ -469,8 +469,8 @@ echo json_encode($json_data);
 /*GET TOP TEN MOVIES*/
 case 'topTen' :
 $chartobj=new MysqliDb(HOST,USER,PWD,DB);
-if($_SESSION["DIST"]){
-$chartobj->where("tm.dist_id",$_SESSION["DIST"]);
+if($_SESSION['UTYPE']!=8){
+$chartobj->join("mv_usertheatre ut","ut.th_id=tm.th_id AND ut.u_id='$_SESSION[LOGGED]'");
 }
 if($_COOKIE["movieid"]){
 $chartobj->where("tm.mv_id",$_COOKIE["movieid"]);
@@ -500,13 +500,12 @@ break;
 /*SCREEN SALE REPORT ENDS*/
 /*GET SALES CHART*/
 case 'bookChart' :
-//ini_set("display_errors",1);
 $today=date("Y-m-d");
 $past=date("Y-m-d", strtotime('-30 Days'));
 $chartobj=new MysqliDb(HOST,USER,PWD,DB);
 //$chartobj->where("td_time",$past." 00:00:00",">=");
-if($_SESSION["DIST"]){
-$chartobj->where("tm.dist_id",$_SESSION["DIST"]);
+if($_SESSION['UTYPE']!=8){
+$chartobj->join("mv_usertheatre ut","ut.th_id=tm.th_id AND ut.u_id='$_SESSION[LOGGED]'");
 }
 if($_COOKIE["movieid"]){
 $chartobj->where("tm.mv_id",$_COOKIE["movieid"]);

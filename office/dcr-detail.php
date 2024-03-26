@@ -21,7 +21,7 @@ $movobj->join("mv_movie m","dm.mv_id=m.mv_id");
 $movobj->where("m.mv_id",$mvid);
 $movobj->where("dm.dm_id",$dmid);
 $movobj->join("mv_distributor d","d.dist_id=dm.dist_id","INNER");
-$mvarray=$movobj->getOne("mv_dcrmaster dm","m.mv_title,m.mv_lang,m.mv_certificate,m.mv_3d,d.dist_name,d.dist_id,dm.dm_percent,dm.dm_date,dm.dm_percent,dm.dm_bata");
+$mvarray=$movobj->getOne("mv_dcrmaster dm","m.mv_title,m.mv_lang,m.mv_certificate,m.mv_3d,d.dist_name,d.dist_id,dm.dm_percent,dm.dm_date,dm.dm_percent,dm.dm_bata,dm.dm_kfc");
 if($movobj->count <=0){
 echo "<script>window.close();</script>";
 }
@@ -30,6 +30,7 @@ $dmdate=$mvarray["dm_date"];
 $distid=$mvarray["dist_id"];
 $repbata=$mvarray["dm_bata"];
 $percent=$mvarray["dm_percent"];
+$kfc=$mvarray["dm_kfc"];
 
 $movobj->where("dm_date",$dmdate,"<");
 $movobj->where("mv_id",$mvid);
@@ -50,7 +51,7 @@ $movobj->orderBy("sh.sh_ftime","ASC");
 $movobj->groupBy("sh.sh_id,td.td_total,dm.dm_date,dm.dm_percent,dm.dm_bata");
 $movobj->join("mv_show sh","sh.sh_id = td.sh_id");
 $movobj->join("mv_dcrmaster dm","dm.dist_id = td.dist_id AND td.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date");
-$prvresult=$movobj->get("mv_ticket td",null,"SUM(td.td_cnt) AS cnt,td.td_total,SUM(td.td_total*td.td_cnt) AS gross,SUM(td.td_admin*td.td_cnt) AS net,SUM(td.td_gst*td.td_cnt) AS gst,SUM(td.td_sc*td.td_cnt) AS sc,SUM(td.td_cess*td.td_cnt) AS cess,SUM(td.td_entax*td.td_cnt) AS entax,DATE_FORMAT(sh.sh_ftime,'%b %d,%Y %h:%i %p') AS shtime,sh.sh_id,dm.dm_date,dm.dm_percent,dm.dm_bata");
+$prvresult=$movobj->get("mv_ticket td",null,"SUM(td.td_cnt) AS cnt,SUM(dm.dm_kfc) AS kfc,td.td_total,SUM(td.td_total*td.td_cnt) AS gross,SUM(td.td_admin*td.td_cnt) AS net,SUM(td.td_gst*td.td_cnt) AS gst,SUM(td.td_sc*td.td_cnt) AS sc,SUM(td.td_cess*td.td_cnt) AS cess,SUM(td.td_entax*td.td_cnt) AS entax,DATE_FORMAT(sh.sh_ftime,'%b %d,%Y %h:%i %p') AS shtime,sh.sh_id,dm.dm_date,dm.dm_percent,dm.dm_bata");
 //echo $movobj->getLastQuery();
 }
 $prvexist=$movobj->count;
@@ -202,7 +203,7 @@ $tgrs=0;
 $tgst=0;
 $tcess=0;
 $tsc=0;
-$tkfca=0;
+$tkfc=0;
 $tentax=0;
 $tnet=0;
 foreach($revenues[$index] as $detail) {
@@ -216,8 +217,8 @@ $curtax=$detail["gst"];
 $ttax+=$curtax/2;
 $gcnt+=$detail["cnt"];
 $gtax+=$curtax;
-$curkfca=$detail["kfca"]; 
-$tkfca+=$curkfca;
+$curkfc=$detail["kfc"]; 
+$tkfc+=$curkfc;
 $curentax=$detail["entax"]; 
 $tentax+=$curentax;
 $grs=$detail["gross"];
@@ -236,7 +237,7 @@ $gnet+=$net;
 <td><?php echo $detail["cnt"]>0?number_format(($curtax/2),3):"0.00";?></td>
 <td><?php echo number_format($cess,2);?></td>
 <td><?php echo number_format($sc,2);?></td>
-<!-- <td><?php echo number_format($curkfca,2);?></td> -->
+<!-- <td><?php echo number_format($curkfc,2);?></td> -->
 <td><?php echo number_format($curentax,2);?></td>
 <td><?php echo $detail["cnt"]>0?number_format($net,2):"0.00";?></td>
 </tr>
@@ -246,13 +247,12 @@ $tcnt+=$detail["cnt"];
 $gsc+=$tsc;	
 $gcess+=$tcess;
 $ggrs+=$tgrs;
-//$gtkfca+=$tkfca;
 $gtentax+=$tentax;
 echo "<tr class='greybg'><td colspan='2'><strong>Total</strong></td><td><strong>".$tcnt."</strong></td><td><strong>".number_format($tgrs,2)."</strong></td><td><strong>".number_format(($ttax),3)."</strong></td><td><strong>".number_format(($ttax),3)."</strong></td><td><strong>".number_format($tcess,2)."</strong></td><td><strong>".number_format($tsc,2)."</strong></td><td><strong>".number_format($tentax,2)."</strong></td><td><strong>".number_format($tnet,2)."</strong></td></tr>";
-//<td><strong>".number_format($tkfca,2)."</strong></td>
+//<td><strong>".number_format($tkfc,2)."</strong></td>
 if($scnt==$shcnt){
 echo "<tr class='greybg'><td colspan='2'><strong>Grand Total</strong></td><td><strong>".$gcnt."</strong></td><td><strong>".number_format($ggrs,2)."</strong></td><td><strong>".number_format(($gtax/2),3)."</strong></td><td><strong>".number_format(($gtax/2),3)."</strong></td><td><strong>".number_format($gcess,2)."</strong></td><td><strong>".number_format($gsc,2)."</strong></td><td><strong>".number_format($gtentax,2)."</strong></td><td><strong>".number_format($gnet,2)."</strong></td></tr>";	
-//<td><strong>".number_format($gtkfca,2)."</strong></td>
+//<td><strong>".number_format($gtkfc,2)."</strong></td>
 }
 ?>
 
@@ -280,7 +280,7 @@ $tenttax=$curdcarray["dm_taxamt"];
 <p style="height: 10px;"></p>
 <table class="table table-bordered">
 <tr><th colspan='10'><h3 class="text-center">UP TO DATE STATEMENT</h3></th></tr>
-<tr><th></th><th>Audience</th><th>Gross</th><th>TMC & Cess</th><th>GST</th><!-- <th>KFC-A</th> --><th>Ent. Tax</th><th>Other Items</th><th>Net</th><th>Dist. Share</th><th>Exht. Share</th></tr>
+<tr><th></th><th>Audience</th><th>Gross</th><th>TMC & Cess</th><th>GST</th><th>KFC</th><th>Ent. Tax</th><th>Other Items</th><th>Net</th><th>Dist. Share</th><th>Exht. Share</th></tr>
 <?php if($prvexist){
 $prvrep=$prvbta?array_sum($prvbta):0;
 foreach ($prvresult as $index => $prvsh) {
@@ -288,6 +288,7 @@ $prvcnt+=$prvsh["cnt"];
 $prvgross+=$prvsh["gross"];
 $prvcesstmc+=($prvsh["cess"]+$prvsh["sc"]);
 $prvgst+=$prvsh["gst"];
+$prvkfc+=$prvsh["kfc"];
 $prventax+=$prvsh["entax"];
 $prvrep+=$prvsh["dm_bata"];
 $prvnet+=$prvsh["net"];
@@ -300,7 +301,7 @@ $distrt+=$prvsh["dm_percent"]>0?($prvsh["net"]-$prvsh["dm_bata"])*($prvsh["dm_pe
 <td><?php echo number_format($prvgross,2) ?></td>
 <td><?php echo number_format($prvcesstmc,2) ?></td>
 <td><?php echo number_format($prvgst,2) ?></td>
-<!-- <td><?php echo number_format($prvkfca,2) ?></td> -->
+<td><?php echo number_format($prvkfc,2) ?></td>
 <td><?php echo number_format($prventax,2) ?></td>
 <td><?php echo number_format($prvrep,2) ?></td>
 <td><?php 
@@ -318,7 +319,7 @@ echo number_format($distrt>0?$prvnetcharge-$distrt:0,2);
 <th><?php echo number_format($ggrs,2);?></th>
 <th><?php echo number_format($gsc+$gcess,2) ?></th>
 <th><?php echo number_format($gtax,2) ?></th>
-<!-- <th><?php echo number_format($gtkfca,2) ?></th> -->
+<th><?php echo number_format($kfc,2) ?></th>
 <th><?php echo number_format($gtentax,2) ?></th>
 <th>
   <?php echo $repbata?>
@@ -333,7 +334,7 @@ echo number_format($distrt>0?$prvnetcharge-$distrt:0,2);
 <td><?php echo number_format($prvgross+$ggrs,2);?></td>
 <td><?php echo number_format($gcess+$gsc+$prvcesstmc,2)?></td>
 <td><?php echo number_format($prvgst+$gtax,2)?></td>
-<!-- <td><?php echo number_format($prvkfca+$gtkfca,2)?></td> -->
+<td><?php echo number_format($prvkfc+$kfc,2)?></td>
 <td><?php echo number_format($prventax+$gtentax,2)?></td>
 <td><?php echo number_format($repbata+$prvrep,2)?></td>
 <td><?php echo number_format($prvnetcharge+$gnet,2)?></td>

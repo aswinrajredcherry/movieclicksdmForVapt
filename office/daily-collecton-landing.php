@@ -72,17 +72,22 @@ ifrm.print();
 $(document).on("click",".modlOpener",function(){
 dmid=$(this).data("id");    
 percent=$(this).data("percent");    
+kfc=$(this).data("kfc");
 bata=$(this).data("bata");
 thid=$(this).data("thid");
 mvid=$(this).data("mvid");
+dist=$(this).data("dist");
+thname=$(this).data("ttl");
 $("#dmid").val(dmid);  
 $("#txtPrcent").val(percent);  
 $("#txtBata").val(bata);  
+$("#txtKFC").val(kfc);  
 $("#mvid").val(mvid);  
+$("#distid").val(dist);  
 $("#thid").val(thid);  
 $("#btnDcr").html("Save").removeAttr("disabled");
 $("#dcrMsg").html("");
-$("#dcrMdlTitle").html(dmid?"Update DCR":"Create DCR");
+$("#dcrMdlTitle").html((dmid?"Update DCR":"Create DCR")+ " @ "+thname);
 $("#mdlDcr").modal("show");
 });
 $(document).on("submit","#frmDcr",function(evt){
@@ -156,8 +161,10 @@ $("#frmGoDCR").submit();
 <?php
 $disbtn=false; 
 $dcobj=new MysqliDb(HOST,USER,PWD,DB);
-$distqry=$_SESSION['DIST']?" AND td.dist_id =$_SESSION[DIST]":"";
-$collrptarr="SELECT mv.mv_title, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,MAX(sh.sh_date)AS sh_date,th.th_sname,th.th_user,th.th_district,MAX(td_id) AS td_id,dm.dm_percent,dm.dm_file,dm.dm_bata,dm.dm_id,th.th_id,mv.mv_id,th.th_zone FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id  JOIN mv_theatre th ON th.th_id=td.th_id LEFT JOIN  mv_dcrmaster dm on dm.th_id=th.th_id AND mv.mv_id=dm.mv_id AND dm.dm_date LIKE '$date%' WHERE  sh.sh_ftime LIKE '$date%' $distqry AND mv.mv_id='$_COOKIE[movieid]' GROUP BY sh.th_id,th.th_zone,th.th_sname,th.th_district,dm.dm_percent,dm.dm_bata,dm.dm_id,th.th_id,mv.mv_id ORDER BY td_id DESC";
+if($_SESSION['UTYPE']!=8){
+    $joinqry=" JOIN mv_usertheatre ut ON ut.th_id=th.th_id AND ut.u_id='$_SESSION[LOGGED]'";
+}
+$collrptarr="SELECT mv.mv_title, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,MAX(sh.sh_date)AS sh_date,th.th_sname,th.th_user,th.th_district,MAX(td_id) AS td_id,dm.dm_percent,dm.dm_file,dm.dm_bata,dm.dm_kfc,dm.dm_id,dm.dist_id,th.th_id,mv.mv_id,th.th_zone FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id  JOIN mv_theatre th ON th.th_id=td.th_id LEFT JOIN  mv_dcrmaster dm on dm.th_id=th.th_id AND mv.mv_id=dm.mv_id AND dm.dm_date LIKE '$date%' $joinqry WHERE  sh.sh_ftime LIKE '$date%'  AND mv.mv_id='$_COOKIE[movieid]' GROUP BY sh.th_id,th.th_zone,th.th_sname,th.th_district,dm.dm_percent,dm.dm_bata,dm.dm_id,th.th_id,mv.mv_id ORDER BY td_id DESC";
 $dcollrpt=$dcobj->rawQuery($collrptarr);
 //echo $collrptarr;
 ?>
@@ -177,7 +184,7 @@ $dcollrpt=$dcobj->rawQuery($collrptarr);
 <th width="8%" >Si NO</th>
 <th width="10%" >Zone</th>
 <th width="10%" >District</th>
-<th width="10%" >Username</th>
+<!-- <th width="10%" >Username</th> -->
 <th width="15%" >Theatre</th>
 <th width="15%" >Movie</th>
 <th width="10%" >Audience</th>
@@ -207,7 +214,7 @@ $grttl+=$colrpt["ttl"];
 <td><?php echo $counter?></td>
 <td><?php echo $colrpt["th_zone"];?></td>
 <td><?php echo $colrpt["th_district"];?></td>
-<td><?php echo $colrpt["th_user"];?></td>
+<!-- <td><?php echo $colrpt["th_user"];?></td> -->
 <td><?php echo $colrpt["th_sname"];?></td>
 <td><?php echo $colrpt["mv_title"];?></td>
 <td><?php echo $colrpt["cnt"];?></td>
@@ -217,7 +224,7 @@ $grttl+=$colrpt["ttl"];
 <td class='noprint'>
     <div class="btn-group"><a class="dropdown-toggle" href="#"  type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="font-size:1.5em;padding:10px;"><i class="fa fa-ellipsis-v" aria-hidden="true"></i></a>
   <ul role="menu" class="dropdown-menu dropleft">
-      <?php echo $editperm?"<li><a class='text-success modlOpener' data-id='$colrpt[dm_id]' data-thid='$colrpt[th_id]' data-mvid='$colrpt[mv_id]' data-percent='$colrpt[dm_percent]' data-bata='$colrpt[dm_bata]' >".($colrpt["dm_id"]?"Update":"Create")." DCR</a></li> ":"";
+      <?php echo $editperm?"<li><a class='text-success modlOpener' data-id='$colrpt[dm_id]' data-thid='$colrpt[th_id]' data-mvid='$colrpt[mv_id]' data-percent='$colrpt[dm_percent]' data-ttl='$colrpt[th_sname]' data-dist='$colrpt[dist_id]' data-kfc='$colrpt[dm_kfc]' data-bata='$colrpt[dm_bata]' >".($colrpt["dm_id"]?"Update":"Create")." DCR</a></li> ":"";
 
 echo $colrpt["dm_id"]?"<li><a class='text-aqua goToDcr' data-thid='$colrpt[th_id]' data-mvid='$colrpt[mv_id]' data-id='".$colrpt["dm_id"]."' >View Details</a></li> ":"";
 echo strstr($colrpt["dm_file"],"g")&& $colrpt["dm_file"]?"<li><a href='#' class='text-teal modalImage' data-image='".ROOT."uploads/".$colrpt["dm_file"]."' >View DCR Image</a></li> ":"";
@@ -308,6 +315,12 @@ foreach ($dstar as $key => $dst) {
                     <label for="distid" class="col-sm-4 control-label">Rep. Bata</label>
                     <div class="col-sm-8">
                     <input class="form-control numeric" data-msg="Enter the Rep. Bata" id="txtBata" name="txtBata" >
+                    </div>
+                    </div>
+                    <div class="form-group row">
+                    <label for="txtKFC" class="col-sm-4 control-label">KFC.</label>
+                    <div class="col-sm-8">
+                    <input class="form-control numeric" data-msg="Enter the KFC" id="txtKFC" name="txtKFC" >
                     </div>
                     </div>
                     </div>

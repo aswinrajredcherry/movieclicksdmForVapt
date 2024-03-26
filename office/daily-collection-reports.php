@@ -73,11 +73,13 @@ $(document).on("click",".modlOpener",function(){
 dmid=$(this).data("id");    
 percent=$(this).data("percent");    
 bata=$(this).data("bata");
+kfc=$(this).data("kfc");
 thid=$(this).data("thid");
 mvid=$(this).data("mvid");
 $("#dmid").val(dmid);  
 $("#txtPrcent").val(percent);  
 $("#txtBata").val(bata);  
+$("#txtKFC").val(kfc);  
 $("#mvid").val(mvid);  
 $("#thid").val(thid);  
 $("#btnDcr").html("Save").removeAttr("disabled");
@@ -157,7 +159,7 @@ $("#frmGoDCR").submit();
 $disbtn=false; 
 $dcobj=new MysqliDb(HOST,USER,PWD,DB);
 $distqry=$_SESSION['DIST']?" AND td.dist_id =$_SESSION[DIST]":"";
-$collrptarr="SELECT mv.mv_title, SUM(td.td_cnt) AS cnt,SUM(td.td_net) AS net,SUM(td.td_gross) AS ttl,SUM(td_gst) AS gst,th.th_sname,th.th_user,th.th_district,dm.dm_percent,dm.dm_file,dm.dm_bata,dm.dm_id,th.th_id,mv.mv_id,th.th_zone FROM mv_ticket_sale td JOIN mv_movie mv ON mv.mv_id=td.mv_id  JOIN mv_theatre th ON th.th_id=td.th_id LEFT JOIN  mv_dcrmaster dm on dm.th_id=th.th_id AND mv.mv_id=dm.mv_id AND dm.dm_date LIKE '$date%' WHERE  td.td_showtime LIKE  '$date%' $distqry AND mv.mv_id='$_COOKIE[movieid]' GROUP BY th.th_sname,th.th_user,th.th_district,dm.dm_percent,dm.dm_file,dm.dm_bata,dm.dm_id,th.th_id,mv.mv_id,th.th_zone,mv.mv_title ";
+$collrptarr="SELECT mv.mv_title, SUM(td.td_cnt) AS cnt,SUM(td.td_net) AS net,SUM(td.td_gross) AS ttl,SUM(td_gst) AS gst,th.th_sname,th.th_user,th.th_district,dm.dm_percent,dm.dm_file,dm.dm_bata,dm.dm_kfc,dm.dm_id,th.th_id,mv.mv_id,th.th_zone FROM mv_ticket_sale td JOIN mv_movie mv ON mv.mv_id=td.mv_id  JOIN mv_theatre th ON th.th_id=td.th_id LEFT JOIN  mv_dcrmaster dm on dm.th_id=th.th_id AND mv.mv_id=dm.mv_id AND dm.dm_date LIKE '$date%' WHERE  td.td_showtime LIKE  '$date%' $distqry AND mv.mv_id='$_COOKIE[movieid]' GROUP BY th.th_sname,th.th_user,th.th_district,dm.dm_percent,dm.dm_file,dm.dm_bata,dm.dm_id,th.th_id,mv.mv_id,th.th_zone,mv.mv_title ";
 $dcollrpt=$dcobj->rawQuery($collrptarr);
 ?>
 <div class="row">
@@ -214,7 +216,7 @@ $grttl+=$colrpt["ttl"];
 <td class='noprint'>
     <div class="btn-group"><a class="dropdown-toggle" href="#"  type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="font-size:1.5em;padding:10px;"><i class="fa fa-ellipsis-v" aria-hidden="true"></i></a>
   <ul role="menu" class="dropdown-menu dropleft">
-      <?php echo $editperm?"<li><a class='text-success modlOpener' data-id='$colrpt[dm_id]' data-thid='$colrpt[th_id]' data-mvid='$colrpt[mv_id]' data-percent='$colrpt[dm_percent]' data-bata='$colrpt[dm_bata]' >".($colrpt["dm_id"]?"Update":"Create")." DCR</a></li> ":"";
+      <?php echo $editperm?"<li><a class='text-success modlOpener' data-id='$colrpt[dm_id]' data-thid='$colrpt[th_id]' data-mvid='$colrpt[mv_id]' data-percent='$colrpt[dm_percent]' data-bata='$colrpt[dm_bata]'  data-kfc='$colrpt[dm_kfc]' >".($colrpt["dm_id"]?"Update":"Create")." DCR</a></li> ":"";
 
 echo $colrpt["dm_id"]?"<li><a class='text-aqua goToDcr' data-thid='$colrpt[th_id]' data-mvid='$colrpt[mv_id]' data-id='".$colrpt["dm_id"]."' >View Details</a></li> ":"";
 echo strstr($colrpt["dm_file"],"g")&& $colrpt["dm_file"]?"<li><a href='#' class='text-teal modalImage' data-image='".ROOT."uploads/".$colrpt["dm_file"]."' >View DCR Image</a></li> ":"";
@@ -305,6 +307,12 @@ foreach ($dstar as $key => $dst) {
                     <label for="distid" class="col-sm-4 control-label">Rep. Bata</label>
                     <div class="col-sm-8">
                     <input class="form-control numeric" data-msg="Enter the Rep. Bata" id="txtBata" name="txtBata" >
+                    </div>
+                    </div>
+                    <div class="form-group row">
+                    <label for="txtKFC" class="col-sm-4 control-label">KFC.</label>
+                    <div class="col-sm-8">
+                    <input class="form-control numeric" data-msg="Enter the KFC" id="txtKFC" name="txtKFC" >
                     </div>
                     </div>
                     </div>
