@@ -51,7 +51,7 @@ $movobj->orderBy("sh.sh_ftime","ASC");
 $movobj->groupBy("sh.sh_id,td.td_total,dm.dm_date,dm.dm_percent,dm.dm_bata");
 $movobj->join("mv_show sh","sh.sh_id = td.sh_id");
 $movobj->join("mv_dcrmaster dm","dm.dist_id = td.dist_id AND td.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date");
-$prvresult=$movobj->get("mv_ticket td",null,"SUM(td.td_cnt) AS cnt,SUM(dm.dm_kfc) AS kfc,td.td_total,SUM(td.td_total*td.td_cnt) AS gross,SUM(td.td_admin*td.td_cnt) AS net,SUM(td.td_gst*td.td_cnt) AS gst,SUM(td.td_sc*td.td_cnt) AS sc,SUM(td.td_cess*td.td_cnt) AS cess,SUM(td.td_entax*td.td_cnt) AS entax,DATE_FORMAT(sh.sh_ftime,'%b %d,%Y %h:%i %p') AS shtime,sh.sh_id,dm.dm_date,dm.dm_percent,dm.dm_bata");
+$prvresult=$movobj->get("mv_ticket td",null,"SUM(td.td_cnt) AS cnt,MIN(dm.dm_kfc) AS kfc,td.td_total,SUM(td.td_total*td.td_cnt) AS gross,SUM(td.td_admin*td.td_cnt) AS net,SUM(td.td_gst*td.td_cnt) AS gst,SUM(td.td_sc*td.td_cnt) AS sc,SUM(td.td_cess*td.td_cnt) AS cess,SUM(td.td_entax*td.td_cnt) AS entax,DATE_FORMAT(sh.sh_ftime,'%b %d,%Y %h:%i %p') AS shtime,sh.sh_id,dm.dm_date,dm.dm_percent,MIN(dm.dm_bata) AS dm_bata");
 //echo $movobj->getLastQuery();
 }
 $prvexist=$movobj->count;
@@ -89,8 +89,8 @@ $(document).on("click","#btnPrintWD",function(){
 $("iframe").remove();
 var cnt=$("#printWrpr").clone();
 $(cnt).find("button").remove();
-var head="<!DOCTYPE html><html><head><title>Movieclick ticket</title><style type='text/css' > @page { size: portrait; } @page{margin-left: 20px;margin-right: 20px;margin-top: 5px;margin-bottom: 0px;} body{font-family: Helvetica,Arial,sans-serif;font-weight:400;font-size:10px}h3,h4,h5{margin: 2px;} table {border-collapse: collapse;width:100%;margin:auto;}td,th{text-align:center;padding:2px!important;border:1px solid #000;}.greybg{background-color:#ccc}.no-border{padding: 5px 0!important;border: none!important;vertical-align: top;}.text-center{text-align: center;}h3,h4{margin:0px;}</style></head><body>";
-var foot="<div style='text-align: center;position: absolute;bottom:20px;width:100%;'> <strong>Movieclicks Copyright © 2018-2019 Integrated Redcherry Solutions.</strong> All rights reserved</div></body></html>";
+var head="<!DOCTYPE html><html><head><title>Movieclick ticket</title><style type='text/css' > @page { size: portrait; } @page{margin-left: 20px;margin-right: 20px;margin-top: 5px;margin-bottom: 0px;} body{font-family: Helvetica,Arial,sans-serif;font-weight:400;font-size:10px}h3,h4,h5{margin: 2px;} table {border-collapse: collapse;width:100%;margin:auto;}td,th{text-align:center;padding:2px!important;border:1px solid #000;}.greybg{background-color:#ccc}.no-border{padding: 5px 0!important;border: none!important;vertical-align: top;}.text-center{text-align: center;}h3,h4{margin:0px;}.no-print{display:none;}</style></head><body>";
+var foot="<div style='text-align: center;position: absolute;bottom:20px;width:100%;'> <strong>Movieclicks Copyright © 2024-2025 Integrated Redcherry Solutions.</strong> All rights reserved</div></body></html>";
 var ifrm = document.createElement('iframe');
 ifrm.width = '0';ifrm.height = '0';
 ifrm.src = 'about:blank'; 
@@ -147,7 +147,9 @@ ifrm.print();
 	<div>Day&nbsp;&nbsp;&nbsp;&nbsp;: <?php echo $curday+1;echo " - ".$day?> </div>
 	<div>Date&nbsp;&nbsp;&nbsp;: <?php echo date("d-m-Y",strtotime($dmdate)); ?></div>
 </td>
-</tr></table><div class="clearfix"></div>
+</tr></table>
+<div class="clearfix"></div>
+<div class="table-responsive">
 <?php 
 $movobj->where("sh.sh_date",$dmdate);
 $movobj->where("sh.th_id",$thid);
@@ -260,7 +262,7 @@ echo "<tr class='greybg'><td colspan='2'><strong>Grand Total</strong></td><td><s
 
 </table>
 <?php } 
-$gnet-=$repbata;
+$gnet-=($repbata+$kfc);
 
 $tdstshare=$percent>0?$gnet-($gnet*($percent/100)):0;
 $tnet=$curdcarray["dm_totamt"]-($curdcarray["dm_taxamt"]+$curdcarray["dm_otamt"]);
@@ -279,7 +281,7 @@ $tenttax=$curdcarray["dm_taxamt"];
 </table>
 <p style="height: 10px;"></p>
 <table class="table table-bordered">
-<tr><th colspan='10'><h3 class="text-center">UP TO DATE STATEMENT</h3></th></tr>
+<tr><th colspan='11'><h3 class="text-center">UP TO DATE STATEMENT</h3></th></tr>
 <tr><th></th><th>Audience</th><th>Gross</th><th>TMC & Cess</th><th>GST</th><th>KFC</th><th>Ent. Tax</th><th>Other Items</th><th>Net</th><th>Dist. Share</th><th>Exht. Share</th></tr>
 <?php if($prvexist){
 $prvrep=$prvbta?array_sum($prvbta):0;
@@ -288,11 +290,19 @@ $prvcnt+=$prvsh["cnt"];
 $prvgross+=$prvsh["gross"];
 $prvcesstmc+=($prvsh["cess"]+$prvsh["sc"]);
 $prvgst+=$prvsh["gst"];
-$prvkfc+=$prvsh["kfc"];
 $prventax+=$prvsh["entax"];
 $prvrep+=$prvsh["dm_bata"];
 $prvnet+=$prvsh["net"];
-$distrt+=$prvsh["dm_percent"]>0?($prvsh["net"]-$prvsh["dm_bata"])*($prvsh["dm_percent"]/100):0;
+$prvnetdt[$prvsh["dm_date"]]+=$prvsh["net"];
+$prvkfdt[$prvsh["dm_date"]]=$prvsh["kfc"];
+$prvbtdt[$prvsh["dm_date"]]=$prvsh["dm_bata"];
+$prvperdt[$prvsh["dm_date"]]=$prvsh["dm_percent"];
+}
+$prvkfc=array_sum($prvkfdt);
+$prvbt=array_sum($prvbtdt);
+foreach ($prvnetdt as $dt => $ntdt) {
+	$distrt+=$prvperdt[$dt]>0?($ntdt-($prvbtdt[$dt]+$prvkfdt[$dt]))*($prvperdt[$dt]/100):0;
+	
 }
 ?>
 <tr>
@@ -303,9 +313,9 @@ $distrt+=$prvsh["dm_percent"]>0?($prvsh["net"]-$prvsh["dm_bata"])*($prvsh["dm_pe
 <td><?php echo number_format($prvgst,2) ?></td>
 <td><?php echo number_format($prvkfc,2) ?></td>
 <td><?php echo number_format($prventax,2) ?></td>
-<td><?php echo number_format($prvrep,2) ?></td>
+<td><?php echo number_format($prvbt+$prvkfc,2) ?></td>
 <td><?php 
-$prvnetcharge=$prvnet-$prvrep;
+$prvnetcharge=$prvnet-($prvbt+$prvkfc);
 echo number_format($prvnetcharge,2) ?></td>
 <td><div class="dontprint"><?php echo number_format(($distrt),2) ?></div></td>
 <td><div class="dontprint"><?php
@@ -336,18 +346,18 @@ echo number_format($distrt>0?$prvnetcharge-$distrt:0,2);
 <td><?php echo number_format($prvgst+$gtax,2)?></td>
 <td><?php echo number_format($prvkfc+$kfc,2)?></td>
 <td><?php echo number_format($prventax+$gtentax,2)?></td>
-<td><?php echo number_format($repbata+$prvrep,2)?></td>
+<td><?php echo number_format($repbata+$prvbt,2)?></td>
 <td><?php echo number_format($prvnetcharge+$gnet,2)?></td>
 <td><div class="dontprint"><?php echo number_format($textshare+$distrt,2)?></div></td>
 <td><div class="dontprint"><?php echo number_format($tdstshare+($prvnetcharge-$distrt),2)?></div></td>
 </tr>
 </table>
-
+</div>
 <div class="clearfix"></div>
 
 </div>
 
-<div class="pull-right mt20">
+<div class="col-md-12 pull-right mt20">
 <button type="button" id="btnPrintWD" class="btn btn-lg btn-danger no-print"><i class="fa fa-print"></i> Print DCR</button>
 
 </div>

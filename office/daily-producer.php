@@ -4,6 +4,7 @@ head("Movieclick - Daily Producer Cash Tally");
 main_nav();
 $date=$_GET["txtDate"]?$_GET["txtDate"]:date("Y-m-d");
 $today=date("Y-m-d");
+ini_set("display_errors",1);
 ?>
 <style type="text/css">
     .padbt5{padding-bottom: 5px;
@@ -31,6 +32,7 @@ padding-left: 10px;}
 <script>
 
 $(document).ready(function(){
+let rupee = new Intl.NumberFormat('en-IN');
 maxcnt=parseInt($("#maxcnt").val());
  //alert(maxcnt);
  shcnt=[];    
@@ -61,48 +63,33 @@ otable=$('#tblCollection').DataTable({
                 .column( curkey,{search:'applied', order:'applied'})
                 .data()
                 .reduce( function (a, b) {
-                    return intVal(a) + intVal(b);
+                    return rupee.format(intVal(a) + intVal(b));
                 }, 0 );
  }
             audience = api
                 .column( maxcnt+8,{search:'applied', order:'applied'})
                 .data()
                 .reduce( function (a, b) {
-                    return intVal(a) + intVal(b);
+                    return rupee.format(intVal(a) + intVal(b));
                 }, 0 );
             ttgrs = api
                 .column( maxcnt+9 ,{search:'applied', order:'applied'})
                 .data()
                 .reduce( function (a, b) {
-                    return (intVal(a) + intVal(b)).toFixed(3);
+                    return rupee.format(intVal(a) + intVal(b));
                 }, 0 );
             ttnet = api
                 .column( maxcnt+10 ,{search:'applied', order:'applied'})
                 .data()
                 .reduce( function (a, b) {
-                    return (intVal(a) + intVal(b)).toFixed(3);
+                    return rupee.format(intVal(a) + intVal(b));
                 }, 0 );
             ttshr = api
                 .column( maxcnt+12 ,{search:'applied', order:'applied'})
                 .data()
                 .reduce( function (a, b) {
-                    return (intVal(a) + intVal(b)).toFixed(3);
+                    return rupee.format(intVal(a) + intVal(b));
                 }, 0 ); 
-            prvnet = api
-                .column( maxcnt+13 ,{search:'applied', order:'applied'})
-                .data()
-                .reduce( function (a, b) {
-                    return (intVal(a) + intVal(b)).toFixed(3);
-                }, 0 ); 
-            prvshr = api
-                .column( maxcnt+14 ,{search:'applied', order:'applied'})
-                .data()
-                .reduce( function (a, b) {
-                    return (intVal(a) + intVal(b)).toFixed(3);
-                }, 0 );            
-
-            
-            
             for(var i in shcnt){
             $( api.column( i ).footer()).html(shcnt[i]);
             }
@@ -110,8 +97,6 @@ otable=$('#tblCollection').DataTable({
             $( api.column( maxcnt+9 ).footer()).html(ttgrs);
             $( api.column( maxcnt+10 ).footer()).html(ttnet);
             $( api.column( maxcnt+12 ).footer()).html(ttshr);
-            $( api.column( maxcnt+13 ).footer()).html(prvnet);
-            $( api.column( maxcnt+14 ).footer()).html(prvshr);
         }
 });    
 var rptdt="<?php echo date("d-m-Y",strtotime($date));?>";
@@ -334,11 +319,14 @@ if($_SESSION['DIST']){
  $dcobj->where("td.dist_id",$_SESSION['DIST']);   
 }
 $maxshows=$dcobj->getOne("mv_show sh","COUNT(DISTINCT(sh.sh_id)) AS cnt");
+//echo $dcobj->getLastQuery();
 $maxcnt=$maxshows["cnt"];
 if($_SESSION['UTYPE']!=8){
     $joinqry=" JOIN mv_usertheatre ut ON ut.th_id=th.th_id AND ut.u_id='$_SESSION[LOGGED]'";
 }
-$collrptarr="SELECT mv.mv_id,mv.mv_title,sh.sh_ftime, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,sc.sc_id,sc.sc_name,sh.sh_date,th.th_id,th.th_sname,th.th_district,th.th_town,th.th_zone,MAX(td_id) AS td_id,sh.sh_id,DATE_FORMAT(sh.sh_ftime,'%b %d,%Y %h:%i %p') as shtime FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id JOIN mv_screen sc ON sc.sc_id=sh.sc_id JOIN mv_theatre th ON th.th_id=sc.th_id $joinqry WHERE  sh.sh_date LIKE '$date' AND mv.mv_id='$_COOKIE[movieid]'  GROUP BY sh.sh_id ORDER BY sh.sh_ftime ASC";
+$collrptarr="SELECT mv.mv_id,mv.mv_title,sh.sh_ftime, SUM(td_cnt) AS cnt,ROUND(SUM(td_cnt*td_admin),2) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,sc.sc_id,sc.sc_name,sh.sh_date,th.th_id,th.th_sname,th.th_district,th.th_town,th.th_zone,sh.sh_id,DATE_FORMAT(sh.sh_ftime,'%b %d,%Y %h:%i %p') as shtime FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id  JOIN mv_movie mv ON mv.mv_id=sh.mv_id AND td.mv_id=mv.mv_id JOIN mv_screen sc ON sc.sc_id=sh.sc_id JOIN mv_theatre th ON  td.th_id=th.th_id $joinqry WHERE  sh.sh_date LIKE '$date' AND mv.mv_id='$_COOKIE[movieid]'   GROUP BY sh.sh_id,th.th_id ORDER BY sh.sh_ftime ASC";
+//echo $collrptarr;
+//and td.th_id=196
 $dcollrpt=$dcobj->rawQuery($collrptarr);
 foreach($dcollrpt as $tdcl){
 $scar[$tdcl["sc_id"]]=1;    
@@ -347,48 +335,27 @@ $grossar[$tdcl["sc_id"]]+=$tdcl["ttl"];
 $netar[$tdcl["sc_id"]]+=$tdcl["net"];
 $cntar[$tdcl["sc_id"]]+=$tdcl["cnt"];
 $tdyshows[$tdcl["sc_id"]][]=Array("cnt"=>$tdcl["cnt"],"net"=>$tdcl["net"],"ttl"=>$tdcl["ttl"]);
+$crdayscnt[$tdcl["th_id"]]++;
 }
 if($_SESSION["DIST"]){
 $dcobj->where("dm.dist_id",$_SESSION["DIST"]);  
 } 
+$dcobj->where("sc.sc_status",0);
+$dcobj->join("mv_screen sc","sc.th_id=dm.th_id");
+$dcobj->join("mv_show sh","sh.sc_id=sc.sc_id AND sh.th_id = dm.th_id AND sh.mv_id=dm.mv_id AND sh.sh_date=dm.dm_date");
 $dcobj->where("dm.mv_id",$_COOKIE['movieid']);
 $dcobj->where("dm.dm_date",$date,"LIKE");
-$dmar=$dcobj->get("mv_dcrmaster dm",null,"dm.dm_percent,dm.th_id,dm.mv_id,dm.dm_bata");
+$dcobj->groupBy("dm.th_id");
+$dmar=$dcobj->get("mv_dcrmaster dm",null,"COUNT(DISTINCT sh.sc_id) as scnt,MIN(dm.dm_percent) AS dm_percent,dm.th_id,MIN(dm.dm_bata) AS dm_bata,MIN(dm.dm_kfc) AS dm_kfc");
+///echo $dcobj->getLastQuery();
 foreach($dmar as $dm){
-$curdcr[$dm["th_id"]][$dm["mv_id"]]=Array("percent"=>$dm["dm_percent"],"bata"=>$dm["dm_bata"]);
+$amt=$dm["scnt"]?($dm["dm_bata"]+$dm["dm_kfc"])/$dm["scnt"]:$dm["dm_bata"]+$dm["dm_kfc"];    
+$curdcr[$dm["th_id"]]=Array("percent"=>$dm["dm_percent"],"amt"=>$amt);
 }
 
-$collrptarr="SELECT td.mv_id, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,td.sc_id,td.th_id,sh.sh_date FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id  WHERE  sh.sh_date <= '$date' AND td.mv_id='$_COOKIE[movieid]' $distqry GROUP BY td.th_id,td.sc_id,sh.sh_date";
-$prvcolrpt=$dcobj->rawQuery($collrptarr);
-foreach($prvcolrpt as $prvcl){
-$prvgrossar[$prvcl["sc_id"]][$prvcl["sh_date"]]+=$prvcl["ttl"];
-$prvnetar[$prvcl["sc_id"]][$prvcl["sh_date"]]+=$prvcl["net"];
-$prvcntar[$prvcl["sc_id"]][$prvcl["sh_date"]]+=$prvcl["cnt"];
-}
-if($_SESSION["DIST"]){
-$dcobj->where("dm.dist_id",$_SESSION["DIST"]);  
-}
-$dcobj->where("dm.mv_id",$_COOKIE['movieid']);
-$dcobj->where("dm.dm_date",$date,"<=");
-$dcobj->join("mv_dcrmaster dm","dm.th_id=sc.th_id");
-$prvdmar=$dcobj->get("mv_screen sc",null,"sc.sc_id,dm.dm_percent,dm.dm_date,dm.th_id,dm.mv_id,dm.dm_bata");
-foreach($prvdmar as $pvdm){
-$scar[$tdcl["sc_id"]]=1;    
-$prdcr[$pvdm["sc_id"]][$pvdm["dm_date"]]=Array("percent"=>$pvdm["dm_percent"],"bata"=>$pvdm["dm_bata"]);
-}
-foreach($prvnetar as $psc=>$pnetar){
-    foreach($pnetar as $dt=>$pnet){
-        if($prdcr[$psc][$dt]["percent"]){
-        $ptotnet[$psc]+= $pnet; 
-        $ptotshare[$psc]+= $pnet*($prdcr[$psc][$dt]["percent"]/100); 
-        }
-        else{
-         $emptyprn[$psc] =true;
-         continue;  
-        }
-    }
-}
-//print_r($prdcr);
+
+
+
 ?>
 <div class="row">
 <div class="col-xs-12">
@@ -420,8 +387,6 @@ echo "<input type='hidden' name='maxcnt' id='maxcnt' value='".($maxcnt-1)."'>";
 <th width="10%" >Net</th>
 <th width="10%" >Term</th>
 <th width="5%">Share</th>
-<th width="15%">Upto date Net</th>
-<th width="15%">Upto date Share</th>
 </tr>
 
 </thead>
@@ -436,6 +401,9 @@ $oftkt+=$colrpt["cnt"];
 $ttlnet+=$colrpt["net"];
 $ttlgst+=$colrpt["gst"];
 $grttl+=$colrpt["ttl"];
+
+$curdaynet=($netar[$index]-$curdcr[$td["th"]]["amt"]);
+
 ?>
 <tr>
 <td><?php echo $counter?></td>
@@ -449,12 +417,10 @@ $grttl+=$colrpt["ttl"];
 <td><?php echo $tdyshows[$index][$i]?$tdyshows[$index][$i]["cnt"]:"0" ;?></td>
 <?php }?>
 <td><?php echo $cntar[$index];?></td>
-<td><?php echo number_format($grossar[$index],3);?></td>
-<td><?php echo number_format($netar[$index],3);?></td>
-<td><?php echo $curdcr[$td["th"]][$td["mvid"]]?number_format($curdcr[$td["th"]][$td["mvid"]]["percent"],2):"Nill";?></td>
-<td><?php echo $netar[$index]>=0 && $curdcr[$td["th"]][$td["mvid"]]?number_format($netar[$index]*($curdcr[$td["th"]][$td["mvid"]]["percent"]/100),3):"Nill";?></td>
-<td><?php echo $emptyprn[$index]?"Nill":number_format($ptotnet[$index],3);?></td>
-<td><?php echo $emptyprn[$index]?"Nill":number_format($ptotshare[$index],3);?></td>
+<td><?php echo IND_money_format(round($grossar[$index],3));?></td>
+<td><?php echo IND_money_format(round($curdaynet,3));?></td>
+<td><?php echo $curdcr[$td["th"]]?IND_money_format(round($curdcr[$td["th"]]["percent"],2)):"Nill";?></td>
+<td><?php echo $curdaynet>=0 && $curdcr[$td["th"]]?IND_money_format(round($curdaynet*($curdcr[$td["th"]]["percent"]/100),3)):"Nill";?></td>
 </tr>
 <?php endforeach;?>
 </tbody>
@@ -463,8 +429,6 @@ $grttl+=$colrpt["ttl"];
     <?php for($i=0;$i<$maxcnt;$i++){?>
 <th></th>
 <?php }?>
-<th></th>
-<th></th>
 <th></th>
 <th></th>
 <th></th>

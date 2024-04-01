@@ -1,0 +1,1 @@
+INSERT INTO `mv_menudetail` (`md_id`, `md_icon`, `mm_id`, `md_slug`, `md_titile`, `md_url`, `md_menu`) VALUES (NULL, 'fa fa-file-text', '6', 'share_report', 'Share report', 'share-report', '1') 

@@ -83,47 +83,86 @@ $(function () {
   /* Morris.js Charts */
   // Sales chart
   
-
-  function saleGraph()
+function share(opt=0)
+  {
+    let lbl=["Over All : ","Today : "];
+    let elm=["#toshare","#curdayshre"];
+    $.ajax({
+       url: ROOT+'ajax/chart-ajax.php',
+       type: 'POST',
+       data: {"action": 'share',"today":opt},
+       success: function(response){
+        try
+        {
+          let jsnresp=$.parseJSON(response);
+          $(elm[opt]).html(lbl[opt]+jsnresp.share);
+        }catch(exp){}
+      }});
+  }
+  function saleGraph(opt="Gross")
   {
      var ret=[];
      var yaxis;
      $.ajax({
-       url: ROOT+'ajax/common-ajax.php',
+       url: ROOT+'ajax/chart-ajax.php',
        type: 'POST',
-       data: {"action": 'bookChart'},
+       data: {"action": 'bookChart',"opt":opt},
        success: function(response){
         try
         {//console.log(response);
           var jsnresp=[];
           //return false;
            jsnresp=$.parseJSON(response);
-          
-           var line = new Morris.Line({
-      element: 'line-chart',
+         slgrph.options.labels=[opt];
+          slgrph.setData(jsnresp);
+        }
+        catch (exp){console.log(exp)
+      }
+       }
+     });
+     
+  }
+  function topTenGrs()
+  {
+     var ret=[];
+     var yaxis;
+     $.ajax({
+       url: ROOT+'ajax/common-ajax.php',
+       type: 'POST',
+       data: {"action": 'topTenGrs'},
+       success: function(response){
+        try
+        {
+          console.log(response);
+          var jsnresp=[];
+          //return false;
+           jsnresp=$.parseJSON(response);
+          //console.log(jsnresp);
+           var line = new Morris.Bar({
+      element: 'topTenGrs',
       resize: true,
       data:jsnresp ,
-      xkey: 'mnth',
-      ykeys: ['cnt','gross'],
-      labels: ['Audience','Gross'],
-      lineColors: ['#fcaf0c','#fff'],
-      lineWidth: 2,
-      parseTime: false,
+      xkey: 'mv',
+      ykeys: ['grs'],
+      labels: ['Theatre'],
+      barColors: ['#fcaf0c'],
+      stacked: true,
       hideHover: 'true',
       gridTextColor: "#fff",
       gridStrokeWidth: 0.4,
-      pointSize: 5,
-      pointStrokeColors: ["#efefef"],
+      pointSize: 2,
+      pointStrokeColors: ["#fcaf0c"],
       gridLineColor: "#efefef",
       gridTextFamily: "Open Sans",
       gridTextSize: 10,
-      
+      xLabelAngle: 60
     });
         }
         catch (exp){console.log(exp)}
        }
      });
      
+    
   }
   function topTenMovies()
   {
@@ -214,16 +253,92 @@ $(function () {
   }
 
    if(mvper){
-    saleGraph();
-  topTenMovies();
-//screensale();
+var slgrph = new Morris.Line({
+      element: 'line-chart',
+      resize: true,
+      data:[{"mnth":"","value":""}] ,
+      xkey: 'mnth',
+      ykeys: ['value'],
+      labels:[],
+      lineColors: ['#fcaf0c'],
+      lineWidth: 2,
+      parseTime: false,
+      hideHover: 'true',
+      gridTextColor: "#fff",
+      gridStrokeWidth: 0.4,
+      pointSize: 5,
+      pointStrokeColors: ["#efefef"],
+      gridLineColor: "#efefef",
+      gridTextFamily: "Open Sans",
+      gridTextSize: 10,
+      
+    });
+saleGraph();
+topTenMovies();
+topTenGrs();
+share();
+share(1);
 }
 if(manperm){
     mansaleGraph();
   mantopTenMovies();
+
 //screensale();
 }
-   
+var pidata;
+
+let rupee = new Intl.NumberFormat('en-IN');
+var piechrt = Morris.Donut({
+     element: 'pieWrap',
+     resize: true,
+     hideHover: 'auto',
+     dataLabels:true,
+     /*colors:["#fc4503","#f55c25","#f2865e","#f5a158","#f5d453","#f2be9b","#d9bba7","#d8d9a9","#c8cfb0","#939aad","#737680","#666769","#dedede","#f5f2f2"],*/
+    data:[{label:"",value:0}]
+    });
+$(document).on("click",".sgopen",function(atg){
+  atg.preventDefault();
+  $("#salesChartMenu").html("Total "+$(this).data("opt"));
+  saleGraph($(this).data("opt"));
+});
+$(document).on("click",".pieOpener",function(atg){
+atg.preventDefault();
+let myact=$(this).data("action");
+$("#pieHead").html($(this).data("title"));
+//$("#pieWrap").html("");
+  piechrt.setData([]);
+pidata=[];
+$.ajax({
+       url: ROOT+'ajax/chart-ajax.php',
+       type: 'POST',
+       data: {"action": myact},
+       success: function(response){
+        try
+        {
+        let jsn=$.parseJSON(response);
+       pidata=jsn.data;
+        $("#pieModal").modal("show");
+        }catch(exp){
+          console.log(exp);
+        }
+      }});
+});   
+$("#pieModal").on('shown.bs.modal', function () {
+  piechrt.setData(pidata);
+   $('#legend').html("");
+   pidata.forEach(function(label, i){
+    var legendText = label.label+" ("+rupee.format(label.value)+")";
+    var legendColor = piechrt.options.colors[i];
+    var legendItem = $('<li></li>').text(legendText).css('color', 'black');
+    var legendColorDot = $('<span></span>').html("&#9632; ").addClass('colorDot').css('color', legendColor);
+    $(legendItem).prepend(legendColorDot)
+    $('#legend').append(legendItem);
+    /*var legendItem = $('<li></li>').text(label['label']).prepend('<i>&nbsp;</i>');
+    legendItem.find('i').css('backgroundColor', piechrt.options.colors[i]);*/
+    $('#legend').append(legendItem)
+  })
+ 
+});
   //Donut Chart
   
 

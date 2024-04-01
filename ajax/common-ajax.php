@@ -479,7 +479,25 @@ $chartobj->orderBy("cnt","DESC");
 $chartobj->groupBy("mv");
 $chartobj->join("mv_show sh","sh.sh_id=tm.sh_id");
 $chartobj->join("mv_theatre th","th.th_id=tm.th_id");
-$res=$chartobj->JsonBuilder()->get("mv_ticket tm",10,"th.th_sname as mv,SUM(td_cnt) AS cnt");                                                            
+$res=$chartobj->JsonBuilder()->get("mv_ticket tm",25,"th.th_sname as mv,SUM(td_cnt) AS cnt");                                                            
+//echo $chartobj->getLastQuery();exit;
+echo $res;
+break;
+/*GET TOP TEN MOVIES ENDS*/
+/*GET TOP TEN MOVIES*/
+case 'topTenGrs' :
+$chartobj=new MysqliDb(HOST,USER,PWD,DB);
+if($_SESSION['UTYPE']!=8){
+$chartobj->join("mv_usertheatre ut","ut.th_id=tm.th_id AND ut.u_id='$_SESSION[LOGGED]'");
+}
+if($_COOKIE["movieid"]){
+$chartobj->where("tm.mv_id",$_COOKIE["movieid"]);
+}
+$chartobj->orderBy("grs","DESC");              
+$chartobj->groupBy("mv");
+$chartobj->join("mv_show sh","sh.sh_id=tm.sh_id");
+$chartobj->join("mv_theatre th","th.th_id=tm.th_id");
+$res=$chartobj->JsonBuilder()->get("mv_ticket tm",25,"th.th_sname as mv,ROUND(SUM(td_cnt*td_total)) AS grs");                                                            
 //echo $chartobj->getLastQuery();exit;
 echo $res;
 break;
@@ -499,23 +517,7 @@ echo $res;
 break;
 /*SCREEN SALE REPORT ENDS*/
 /*GET SALES CHART*/
-case 'bookChart' :
-$today=date("Y-m-d");
-$past=date("Y-m-d", strtotime('-30 Days'));
-$chartobj=new MysqliDb(HOST,USER,PWD,DB);
-//$chartobj->where("td_time",$past." 00:00:00",">=");
-if($_SESSION['UTYPE']!=8){
-$chartobj->join("mv_usertheatre ut","ut.th_id=tm.th_id AND ut.u_id='$_SESSION[LOGGED]'");
-}
-if($_COOKIE["movieid"]){
-$chartobj->where("tm.mv_id",$_COOKIE["movieid"]);
-}
-$chartobj->groupBy("sh_date");
-$chartobj->join("mv_show sh","sh.sh_id=tm.sh_id");
-$res=$chartobj->get("mv_ticket tm",null,"SUM(td_cnt) as cnt,ROUND(SUM(td_cnt*td_total),2) as gross,DATE_FORMAT(sh.sh_date,'%d  %M,%Y') as mnth");
-//echo $chartobj->getLastQuery();
-echo json_encode($res);
-break;
+
 
 case 'manbookChart' :
 //ini_set("display_errors",1);
