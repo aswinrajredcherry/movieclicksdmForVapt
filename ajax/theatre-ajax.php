@@ -207,6 +207,8 @@ case "updateDetails":
 $thobj=new MysqliDb(HOST,USER,PWD,DB);
 $shid=$_POST["shDetailId"];
 $soldar=$_POST["inptSold"];
+$txtdt=$_POST["txtdt"];
+$shtm=$_POST["txtStime"];
 //$grossar=$_POST["inptGross"];
 $netar=$_POST["inptNet"];
 $gstar=$_POST["inptGst"];
@@ -221,6 +223,9 @@ $gross=$admin+$gst+$ent+5;
 $qry[]="($shid,$cls,$gross,$gst,$gst,$admin,$cnt,$ent)";
 }
 if($qry){
+$showsql=Array("sh_date"=>date("Y-m-d",strtotime($txtdt)),"sh_ftime"=>date("Y-m-d H:i:s",strtotime($txtdt." ".$shtm)));
+$thobj->where("sh_id",$shid);
+$shid=$thobj->update("mv_show",$showsql);	
 $sql="INSERT INTO mv_ticket (sh_id,cl_id,td_total,td_taxrate,td_gst,td_admin,td_cnt,td_entax)VALUES ".implode(",",$qry)." ON DUPLICATE KEY UPDATE sh_id=VALUES(sh_id),cl_id=VALUES(cl_id),td_total=VALUES(td_total),td_admin=VALUES(td_admin),td_taxrate=VALUES(td_taxrate),td_gst=VALUES(td_gst),td_cnt=VALUES(td_cnt),td_entax=VALUES(td_entax)";
 $thobj->rawQuery($sql);
 //echo $sql;

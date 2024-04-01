@@ -49,7 +49,8 @@ $grttl+=$colrpt["ttl"];
 <tr>
 <td><?php echo $dspdt=date("d-M,Y",strtotime($colrpt["sh_date"]))?></td>
 <td class='noprint'>
-    <?php echo "<a class='btn btn-sm btn-success modlOpener' data-id='$colrpt[dm_id]' data-thid='$colrpt[th_id]' data-mvid='$colrpt[mv_id]' data-dist='$colrpt[dist_id]' data-dt='$colrpt[sh_date]' data-percent='$colrpt[dm_percent]' data-txt=' for $colrpt[mv_title] @ on $colrpt[th_sname] $dspdt' data-kfc='$colrpt[dm_kfc]' data-bata='$colrpt[dm_bata]' >".($colrpt["dm_id"]?"Update":"Create")." DCR</a> ";?>
+    <?php echo $colrpt["dm_id"]?"<a class='text-aqua goToDcr' data-thid='$colrpt[th_id]' data-mvid='$colrpt[mv_id]' data-id='".$colrpt["dm_id"]."' href='#' >View Details</a>":"";
+    echo "<a class='btn btn-sm btn-success modlOpener' data-id='$colrpt[dm_id]' data-thid='$colrpt[th_id]' data-mvid='$colrpt[mv_id]' data-dist='$colrpt[dist_id]' data-dt='$colrpt[sh_date]' data-percent='$colrpt[dm_percent]' data-txt=' for $colrpt[mv_title] @ on $colrpt[th_sname] $dspdt' data-kfc='$colrpt[dm_kfc]' data-bata='$colrpt[dm_bata]' >".($colrpt["dm_id"]?"Update":"Create")." DCR</a> ";?>
 <?php echo $colrpt["dm_percent"]?"<strong>$colrpt[dm_percent] %</strong>":"";?>
 </td>
 <!-- <td><?php echo $colrpt["th_district"];?></td> -->
@@ -125,6 +126,7 @@ $grttl+=$colrpt["ttl"];
                     </div>
                     <div class="form-group row">
                     <label for="txtKFC" class="col-sm-4 control-label">KFC</label>
+                    <label for="txtKFC" class="col-sm-4 control-label">KFC.</label>
                     <div class="col-sm-8">
                     <input class="form-control numeric" data-msg="Enter the KFC" id="txtKFC" name="txtKFC" >
                     </div>
@@ -144,7 +146,11 @@ $grttl+=$colrpt["ttl"];
     </div>
 
 </div>
-
+<form name="frmGoDCR" id="frmGoDCR" target="_blank" method="post" action="<?php echo ROOT?>rep/dcr-detail" style="display:none;">
+    <input type="hidden" name="godcrId" id="godcrId">
+    <input type="hidden" name="godcrThid" id="godcrThid">
+    <input type="hidden" name="godcrmvid" id="godcrmvid">
+</form>
 <?php footer();?>
 <script type="text/javascript">
 	//openModal data-target='#mdlShowDetail'
@@ -190,6 +196,16 @@ $.ajax({
     }
 });
 
+});
+$(document).on("click",".goToDcr",function(e){
+e.preventDefault();
+dmid=$(this).data("id");
+mvid=$(this).data("mvid");
+thid=$(this).data("thid");
+$("#godcrId").val(dmid);
+$("#godcrmvid").val(mvid);
+$("#godcrThid").val(thid);
+$("#frmGoDCR").submit();
 });
 </script>
 </body>

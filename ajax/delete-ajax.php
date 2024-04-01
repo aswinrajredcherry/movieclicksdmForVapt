@@ -43,6 +43,7 @@ if($delid)
 $delobj->where("dist_id",$delid); 
 $delobj->update("mv_distributor",$sqlarray);  
 }
+break;
 case "delmovvmap":
 $delobj=new MysqliDb(HOST,USER,PWD,DB);
 $delid=$_POST["delid"];
@@ -136,7 +137,7 @@ else{
 /*DELETE EMPLOYEE ENDS*/
 
 /*DELETE REP*/	
-case 'delemployees':
+case 'delrep':
 //print_r($_POST);exit;
 $delId=$_POST['delid'];
 $delobj=new MysqliDb(HOST,USER,PWD,DB);

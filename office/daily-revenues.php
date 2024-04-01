@@ -1,6 +1,6 @@
 <?php
 include("template.php");
-head("Movieclick - Daily Revenue Report");
+head("Movieclick - Daily Show Report");
 main_nav();
 $date=$_GET["txtDate"]?$_GET["txtDate"]:date("Y-m-d");
 $today=date("Y-m-d");
@@ -25,13 +25,21 @@ padding-left: 10px;}
 .nopad{padding: 0px;}
 .dropleft{right: 100%!important;left: auto!important;top: -10px!important;}
 </style>
+<link rel="stylesheet" href="<?php echo ROOT?>css/flatpickr.css"/>
 <script src="<?php echo ROOT?>js/bootstrap-datepaginator.js"></script>
 <link rel="stylesheet" href="<?php echo ROOT?>plugins/datatables/dataTables.bootstrap.css">
 <script src="<?php echo ROOT?>plugins/datatables/jquery.dataTables.min.js"></script>
 <script src="<?php echo ROOT?>plugins/datatables/dataTables.bootstrap.min.js"></script>
+<script src="<?php echo ROOT?>js/flatpickr.js"></script>
 <script>
 
 $(document).ready(function(){
+    $(".dp").flatpickr({defaultDate:"<?php echo date("Y-m-d")?>",dateFormat: "Y-m-d",maxDate:"today"});
+  $(".tpckr").flatpickr({enableTime: true,
+    noCalendar: true,
+    dateFormat: "h:i K",
+    disableMobile:true});
+    let rupee = new Intl.NumberFormat('en-IN');
 otable=$('#tblCollection').DataTable({
 "paging": true,
 "lengthChange": false,
@@ -63,31 +71,31 @@ otable=$('#tblCollection').DataTable({
                 .column( 7,{search:'applied', order:'applied'})
                 .data()
                 .reduce( function (a, b) {
-                    return intVal(a) + intVal(b);
+                    return rupee.format(intVal(a) + intVal(b));
                 }, 0 );
             pagenet = api
                 .column( 8 ,{search:'applied', order:'applied'})
                 .data()
                 .reduce( function (a, b) {
-                    return (intVal(a) + intVal(b)).toFixed(2);
+                    return rupee.format(intVal(a) + intVal(b))
                 }, 0 );
             pagegst = api
                 .column( 9 ,{search:'applied', order:'applied'})
                 .data()
                 .reduce( function (a, b) {
-                    return (intVal(a) + intVal(b)).toFixed(2);
+                    return rupee.format(intVal(a) + intVal(b))
                 }, 0 );
             pageent = api
                 .column( 10 ,{search:'applied', order:'applied'})
                 .data()
                 .reduce( function (a, b) {
-                    return (intVal(a) + intVal(b)).toFixed(2);
+                    return rupee.format(intVal(a) + intVal(b))
                 }, 0 ); 
             pagegross = api
                 .column( 11 ,{search:'applied', order:'applied'})
                 .data()
                 .reduce( function (a, b) {
-                    return (intVal(a) + intVal(b)).toFixed(2);
+                    return rupee.format(intVal(a) + intVal(b))
                 }, 0 );    
 
             // Total filtered rows on the selected column (code part added)
@@ -157,6 +165,8 @@ $(document).on("click",".openModal",function(evt){
     scname=$(this).data("screen");
     mvnm=$(this).data("movie");
     shtm=$(this).data("shtm");
+    dt=$(this).data("dt");
+    tm=$(this).data("tm");
     tmar=shtm.split(" ");
     var isedit=$(this).data("edit")?true:false;
     if(isedit){
@@ -165,8 +175,8 @@ $(document).on("click",".openModal",function(evt){
     $("#mdlShowDetailLabel").html("Show details at "+thname);
     $("#shDetailId").val(shid);
     $("#scname").html(scname);
-    $("#shdat").html(tmar[0]+" "+tmar[1]);
-    $("#shtime").html(tmar[2]+" "+tmar[3]);
+    $("#txtdt").val(dt);
+    $("#txtStime").val(tm);
     $("#mvname").html(mvnm);
     $.ajax({
       url: '<?php echo ROOT?>ajax/theatre-ajax.php',
@@ -386,9 +396,10 @@ $grttl+=$colrpt["ttl"];
  <div class="btn-group">
   <a class="dropdown-toggle" href="#"  type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="font-size:1.5em;padding:10px;"><i class="fa fa-ellipsis-v" aria-hidden="true"></i></a>
   <ul role="menu" class="dropdown-menu dropleft">
-      <li><a href="#"  class='text-green openModal'  data-th="<?php echo $colrpt["th_sname"]." ".$colrpt["th_town"]?>" data-movie="<?php echo $colrpt["mv_title"]?>" data-screen="<?php echo $colrpt["sc_name"]?>" data-shtm="<?php echo $colrpt["shtime"]?>"  data-id="<?php echo $colrpt["sh_id"]?>">Details</a></li>
-      <?php echo $editperm?"<li><a href='#'  class='text-aqua openModal' data-th='".$colrpt['th_sname'].' '.$colrpt['th_town']."' data-edit='edit' data-movie='".$colrpt['mv_title']."' data-screen='".$colrpt['sc_name']."' data-shtm='".$colrpt['shtime']."'  data-id='".$colrpt['sh_id']."'>Edit</a></li>":"";
+      <li><a href="#"  class='text-green openModal'  data-th="<?php echo $colrpt["th_sname"]." ".$colrpt["th_town"]?>" data-movie="<?php echo $colrpt["mv_title"]?>" data-screen="<?php echo $colrpt["sc_name"]?>"  data-shtm="<?php echo $colrpt["shtime"]?>"  data-id="<?php echo $colrpt["sh_id"]?>">Details</a></li>
+      <?php echo $editperm?"<li><a href='#'  class='text-aqua openModal' data-th='".$colrpt['th_sname'].' '.$colrpt['th_town']."' data-edit='edit' data-movie='".$colrpt['mv_title']."' data-screen='".$colrpt['sc_name']."' data-shtm='".$colrpt['shtime']."' data-dt='".date("Y-m-d",strtotime($colrpt["sh_ftime"]))."' data-tm='". date("h:i a",strtotime($colrpt["sh_ftime"]))."' data-id='".$colrpt['sh_id']."' >Edit</a></li>":"";
       echo $delperm?"<li><a data-type='Tick' href='#' class='text-red' data-title='Show details' data-toggle='modal' data-target='#delConDlg' data-delid='".$colrpt['sh_id']."'>Delete</a></li>":""; ?>
+
     </ul>
 </div>   
 
@@ -472,22 +483,9 @@ echo $disbtn?"":"<button type='button' id='btnExcel' class='btn btn-success pull
     
   </div>
 </div>
-<div class="col-xs-12 pt10">
- <div class="col-xs-6 padlr5 ">
-
-    <div>
-     <span class="fontw"> Date : 
- </span> <span class="" id="shdat">  </span>
-    </div>
-    
-  </div><div class="col-xs-6 padlr5 ">
-
-    <div>
-     <span class="fontw"> Show Time :  </span> <span id="shtime">  </span>
-    </div>
-    
-  </div>
-  
+<div class="col-xs-12 nopad">
+<div class="col-xs-6 padr5" style="font-size: 14px;"><input type="text" name="txtdt" id="txtdt" class="inputsty form-control dp" placeholder="Show Date"></div>
+<div class="col-xs-6 padl5" style="font-size: 14px;"><input type="text" name="txtStime" id="txtStime" class="inputsty form-control tpckr" placeholder="Showtime"></div>
 </div>
 <div id="dispWrp"></div>
 

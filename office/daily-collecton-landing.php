@@ -191,6 +191,8 @@ $dcollrpt=$dcobj->rawQuery($collrptarr);
 <th width="10%" >Net</th>
 <th width="10%" >GST</th>
 <th width="10%" >Gross</th>
+<th width="10%" >Bata</th>
+<th width="10%" >KFC</th>
 <th width="20%" class='noprint'>Action</th>
 </tr>
 
@@ -221,6 +223,8 @@ $grttl+=$colrpt["ttl"];
 <td><?php echo number_format($colrpt["net"],2);?></td>
 <td><?php echo number_format($colrpt["gst"],2);?></td>
 <td><?php echo number_format($colrpt["ttl"],2);?></td> 
+<td><?php echo number_format($colrpt["dm_bata"],2);?></td>
+<td><?php echo number_format($colrpt["dm_kfc"],2);?></td>
 <td class='noprint'>
     <div class="btn-group"><a class="dropdown-toggle" href="#"  type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="font-size:1.5em;padding:10px;"><i class="fa fa-ellipsis-v" aria-hidden="true"></i></a>
   <ul role="menu" class="dropdown-menu dropleft">

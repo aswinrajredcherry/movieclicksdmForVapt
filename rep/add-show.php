@@ -71,6 +71,7 @@ $thobj->join("mv_mvtheatre mt","th.th_id=mt.th_id");
 $thobj->where("th.th_status",0);
 $thobj->where("JSON_CONTAINS(mt.mt_rep,'$_SESSION[RPUSER]')");
 $theares=$thobj->get("mv_theatre th",null,"th.th_id,th.th_sname");
+$qry=$thobj->getLastQuery();
 echo $thobj->count>1?"<option value=''>Select Theatre</option>":"";
 foreach($theares as $th){
 echo "<option value='$th[th_id]'>$th[th_sname]</option>";
