@@ -124,7 +124,7 @@ $grttl+=$colrpt["ttl"];
                     </div>
                     </div>
                     <div class="form-group row">
-                    <label for="txtKFC" class="col-sm-4 control-label">Rep. Bata</label>
+                    <label for="txtKFC" class="col-sm-4 control-label">KFC</label>
                     <div class="col-sm-8">
                     <input class="form-control numeric" data-msg="Enter the KFC" id="txtKFC" name="txtKFC" >
                     </div>
@@ -135,10 +135,8 @@ $grttl+=$colrpt["ttl"];
             </div>
 
             <div class="modal-footer">
-<button type="submit" id="btnDcr" class="btn btn-danger">Save</button>
-<button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
-                
-
+              <button type="submit" id="btnDcr" class="btn btn-danger">Save</button>
+              <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
             </div>
 </form>
         </div>

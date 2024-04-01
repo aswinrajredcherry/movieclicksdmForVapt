@@ -172,7 +172,9 @@ navigator.geolocation.getCurrentPosition(
   errorCallback,
   options
 );*/
-	$(".dp").flatpickr({defaultDate:"<?php echo date("Y-m-d")?>",dateFormat: "Y-m-d",maxDate:"today"});
+	// $(".dp").flatpickr({defaultDate:"<?php //echo date("Y-m-d")?>",dateFormat: "Y-m-d",maxDate:"today"});
+	$(".dp").flatpickr({dateFormat: "Y-m-d"});
+
   $(".tpckr").flatpickr({enableTime: true,
     noCalendar: true,
     dateFormat: "h:i K",
