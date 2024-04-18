@@ -6,6 +6,7 @@ $date=$_GET["txtDate"]?$_GET["txtDate"]:date("Y-m-d");
 $today=date("Y-m-d");
 ?>
 <style type="text/css">
+
 .dropleft{right: 100%!important;left: auto!important;top: -10px!important;}
 </style>
 <script src="<?php echo ROOT?>js/bootstrap-datepaginator.js"></script>
@@ -164,8 +165,11 @@ $dcobj=new MysqliDb(HOST,USER,PWD,DB);
 if($_SESSION['UTYPE']!=8){
     $joinqry=" JOIN mv_usertheatre ut ON ut.th_id=th.th_id AND ut.u_id='$_SESSION[LOGGED]'";
 }
-$collrptarr="SELECT mv.mv_title, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,MAX(sh.sh_date)AS sh_date,th.th_sname,th.th_user,th.th_district,MAX(td_id) AS td_id,dm.dm_percent,dm.dm_file,dm.dm_bata,dm.dm_kfc,dm.dm_id,dm.dist_id,th.th_id,mv.mv_id,th.th_zone FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id  JOIN mv_theatre th ON th.th_id=td.th_id LEFT JOIN  mv_dcrmaster dm on dm.th_id=th.th_id AND mv.mv_id=dm.mv_id AND dm.dm_date LIKE '$date%' $joinqry WHERE  sh.sh_ftime LIKE '$date%'  AND mv.mv_id='$_COOKIE[movieid]' GROUP BY sh.th_id,th.th_zone,th.th_sname,th.th_district,dm.dm_percent,dm.dm_bata,dm.dm_id,th.th_id,mv.mv_id ORDER BY td_id DESC";
+//$collrptarr="SELECT mv.mv_title, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,MAX(sh.sh_date)AS sh_date,th.th_sname,th.th_user,th.th_district,MAX(td_id) AS td_id,dm.dm_percent,dm.dm_file,dm.dm_bata,dm.dm_kfc,dm.dm_id,dm.dist_id,th.th_id,mv.mv_id,th.th_zone FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id  JOIN mv_theatre th ON th.th_id=td.th_id LEFT JOIN  mv_dcrmaster dm on dm.th_id=th.th_id AND mv.mv_id=dm.mv_id AND dm.dm_date LIKE '$date%' $joinqry WHERE  sh.sh_ftime LIKE '$date%'  AND mv.mv_id='$_COOKIE[movieid]' GROUP BY sh.th_id,th.th_zone,th.th_sname,th.th_district,dm.dm_percent,dm.dm_bata,dm.dm_id,th.th_id,mv.mv_id ORDER BY td_id DESC";
+
+$collrptarr="SELECT mv.mv_title, SUM(cl.cl_count) AS occ, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,MAX(sh.sh_date)AS sh_date,th.th_sname,th.th_user,th.th_district,MAX(td_id) AS td_id,dm.dm_percent,dm.dm_file,dm.dm_bata,dm.dm_kfc,dm.dm_id,dm.dist_id,th.th_id,mv.mv_id,th.th_zone FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id  JOIN mv_class cl ON cl.cl_id=td.cl_id JOIN mv_theatre th ON th.th_id=td.th_id LEFT JOIN  mv_dcrmaster dm on dm.th_id=th.th_id AND mv.mv_id=dm.mv_id AND dm.dm_date LIKE '$date%' $joinqry WHERE  sh.sh_ftime LIKE '$date%'  AND mv.mv_id='$_COOKIE[movieid]' GROUP BY sh.th_id,th.th_zone,th.th_sname,th.th_district,dm.dm_percent,dm.dm_bata,dm.dm_id,th.th_id,mv.mv_id ORDER BY td_id DESC";
 $dcollrpt=$dcobj->rawQuery($collrptarr);
+
 //echo $collrptarr;
 ?>
 <div class="row">
@@ -188,6 +192,10 @@ $dcollrpt=$dcobj->rawQuery($collrptarr);
 <th width="15%" >Theatre</th>
 <th width="15%" >Movie</th>
 <th width="10%" >Audience</th>
+<th width="10%" >Occupancy</th>
+<!-- <th width="10%" >Actual seat</th> -->
+
+
 <th width="10%" >Net</th>
 <th width="10%" >GST</th>
 <th width="10%" >Gross</th>
@@ -207,19 +215,29 @@ $grttl=0; $oftkt=0;$ttlnet=0;$ttlgst=0;
 $onttl=0;$ontkt=0;
 foreach($dcollrpt as $colrpt):
 $counter++;
+$occpncy=($colrpt["occ"] == 0) ? "Nil" : (($colrpt["cnt"] / $colrpt["occ"]) * 100);
+$bg_color = ($occpncy < 20) ? '#ff4445' : (($occpncy < 25) ? 'orange' : 'white');
+// $occpncy=0;
 $oftkt+=$colrpt["cnt"];
 $ttlnet+=$colrpt["net"];
 $ttlgst+=$colrpt["gst"];
 $grttl+=$colrpt["ttl"];
 ?>
-<tr>
+<tr style="background-color: <?php echo $bg_color; ?>">
 <td><?php echo $counter?></td>
 <td><?php echo $colrpt["th_zone"];?></td>
 <td><?php echo $colrpt["th_district"];?></td>
 <!-- <td><?php echo $colrpt["th_user"];?></td> -->
-<td><?php echo $colrpt["th_sname"];?></td>
+<td><a href="#" style="color: #428bca;font-weight: 600;" class='openModal' data-movie="" data-screen="" data-shtm=""  data-id=""> <?php echo $colrpt["th_sname"]?> </a>
+</td>
+<!-- <td><?php //echo $colrpt["th_sname"];?></td> -->
+
 <td><?php echo $colrpt["mv_title"];?></td>
 <td><?php echo $colrpt["cnt"];?></td>
+ <td><?php echo ($occpncy == "Nil") ? $occpncy : number_format($occpncy) . " %"; ?></td>
+ <!-- <td><?php echo $colrpt["occ"];?></td> -->
+
+
 <td><?php echo number_format($colrpt["net"],2);?></td>
 <td><?php echo number_format($colrpt["gst"],2);?></td>
 <td><?php echo number_format($colrpt["ttl"],2);?></td> 
@@ -371,4 +389,64 @@ foreach ($dstar as $key => $dst) {
     <input type="hidden" name="godcrThid" id="godcrThid">
     <input type="hidden" name="godcrmvid" id="godcrmvid">
 </form>
-<?php footer();
+
+
+
+<div class="modal fade " id="mdlShowDetail" data-backdrop="static" data-keyboard="false" tabindex="-1" aria-labelledby="mdlShowDetailLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title pull-left" id="mdlShowDetailLabel"> <b>Previous Collection </b></h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+       
+      <table class="table table-bordered table-hover table-striped">
+  <thead class="thead-dark">
+    <tr style="background-color: #c30001;color: white;">
+      <th scope="col">#</th>
+      <th scope="col">Theatre</th>
+      <th scope="col">Screen</th>
+      <th scope="col">Audience</th>
+      <th scope="col">Net</th>
+      <th scope="col">Gross</th>
+      <th scope="col">Share</th>
+
+    </tr>
+  </thead>
+  <tbody>
+<?php //foreach($dcollrpt as $index=>$row){?>
+  <tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<?php //}?>
+  </tbody>
+</table>
+
+
+<div class="clearfix"></div>
+
+  </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<?php footer();?>
+<script>
+    $(document).on("click",".openModal",function(evt){
+    evt.preventDefault();
+    $("#mdlShowDetail").modal("show");
+    });
+</script>
+

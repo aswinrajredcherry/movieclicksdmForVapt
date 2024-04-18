@@ -33,6 +33,7 @@ $delclas=$_POST["delcls"];
 		$clsnames=$_POST["txtClsname"];
 		$clcnts=$_POST["txtClsCnt"];
 		$clrates=$_POST["txtClsRt"];
+		// print_r($_POST);
 
 
 $thobj->startTransaction();

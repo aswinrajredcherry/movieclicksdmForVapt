@@ -87,10 +87,24 @@ $screen=$_POST["selScreen"];
 //$gstinpt=$_POST["gstinpt"];
 $clsid=$_POST["clsid"];
 $cntar=$_POST["clscnt"];
+$clscap=$_POST["clscap"];
+
 $entax=0;
 $thid=$_POST["selTheatre"];
 $repid=$_SESSION["RPUSER"]?:0;
 $user=$_SESSION["LOGGED"]?:0;
+
+if($clscap)
+
+{
+foreach ($clsid as $key => $currentClsid) {
+  $currentClscap = $clscap[$key];
+
+  $sql = "UPDATE `mv_class` SET `cl_count` = $currentClscap WHERE `cl_id` = $currentClsid";
+  $thobj->rawQuery($sql);
+}
+}
+
 
 $sqlshtm=date("Y-m-d H:i:s",strtotime($txtdt." ".$shtm));
 if(!$repid && !$user){
@@ -114,6 +128,7 @@ $distid=$thobj->getValue("mv_mvtheatre","dist_id");
 $cess=3;
 $sc=2;
 $chkdt=date("Y-m-d",strtotime($txtdt));
+
 if($chkdt>="2022-01-01"){
 $applyentax=true;	
 }
