@@ -7,7 +7,7 @@ define("ADMINROOT",$_SERVER['REQUEST_SCHEME'].'://'.$_SERVER['SERVER_NAME'].'/mo
 define("HOST", "localhost");
 define("USER","root");
 define("DB","movieclicksdm");
-define("PWD","");
+define("PWD","tiger");
 define("DGURL",$_SERVER['REQUEST_SCHEME'].'://'.$_SERVER['SERVER_NAME'].'/movieclicksdm/');
 define("DGHOST", "localhost");
 define("RHOST",$_SERVER['REQUEST_SCHEME'].'://'.$_SERVER['SERVER_NAME'].'/movieclicksdm/');
