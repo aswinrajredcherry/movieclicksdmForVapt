@@ -28,31 +28,8 @@ $('#tblDcm').DataTable({
 "pageLength": 100,
 "aaSorting": []
 });    
-var rptdt="<?php echo date("d-m-Y",strtotime($date));?>";
-/*DATEPAGINATOR*/
-// var options = {
-// highlightToday: true,
-// selectedDate: '<?php echo $date;?>',
-// selectedDateFormat:  'YYYY-MM-DD',
-// "autoclose": true,
-// endDate:'<?php echo $today;?>',
-// onSelectedDateChanged: function(event, date) {
-// var curdate=moment(date).format("YYYY-MM-DD");
-// $("#txtDate").val(curdate);
-// //$("#frmDate").submit();
-// location.href='<?php echo ADMINROOT?>daily-collection/'+encodeURIComponent(curdate);
 
-// }
-// }
-// $('#dtpage').datepaginator(options);
-/*DATEPAGINATOR ENDS*/
-$(document).on("click",".modalImage",function(atg){
-    atg.preventDefault();
-    myimg=$(this).data("image");
-    $("#imgWrpr").html("");
-    $("<img src='"+myimg+"'>").appendTo("#imgWrpr");
-    $("#mdlDcrImg").modal("show");
-});
+
 $(document).on("click","#btnPrint",function(){
     var cnt=$("#tblWrpr").clone();
     
@@ -73,55 +50,6 @@ console.log(head+cnt.html()+foot);
 ifrm.print(); 
 });
 
-$(document).on("click",".modlOpener",function(){
-dmid=$(this).data("id");    
-percent=$(this).data("percent");    
-kfc=$(this).data("kfc");
-bata=$(this).data("bata");
-thid=$(this).data("thid");
-mvid=$(this).data("mvid");
-dist=$(this).data("dist");
-thname=$(this).data("ttl");
-$("#dmid").val(dmid);  
-$("#txtPrcent").val(percent);  
-$("#txtBata").val(bata);  
-$("#txtKFC").val(kfc);  
-$("#mvid").val(mvid);  
-$("#distid").val(dist);  
-$("#thid").val(thid);  
-$("#btnDcr").html("Save").removeAttr("disabled");
-$("#dcrMsg").html("");
-$("#dcrMdlTitle").html((dmid?"Update DCR":"Create DCR")+ " @ "+thname);
-$("#mdlDcr").modal("show");
-});
-$(document).on("submit","#frmDcr",function(evt){
-evt.preventDefault();
-frmdata=$(this).serialize();
-$("#btnDcr").html("Please wait..").attr("disabled","disabled");
-$.ajax({
-    url: '<?php echo ROOT?>ajax/theatre-ajax.php',
-    type: 'POST',
-    data: frmdata,
-})
-.done(function(response) {
-    jsn=$.parseJSON(response);
-    if(jsn.status=="done"){
-        location.reload();
-        $("<div class='alert alert-success'>").html("DCR Saved successfully").appendTo("#dcrMsg");
-    }
-});
-
-});
-$(document).on("click",".goToDcr",function(e){
-e.preventDefault();
-dmid=$(this).data("id");
-mvid=$(this).data("mvid");
-thid=$(this).data("thid");
-$("#godcrId").val(dmid);
-$("#godcrmvid").val(mvid);
-$("#godcrThid").val(thid);
-$("#frmGoDCR").submit();
-});
 });  
 </script>
 <!-- Content Wrapper. Contains page content -->
@@ -172,12 +100,14 @@ if($_SESSION['UTYPE']!=8){
 $collrptarr="SELECT mv.mv_title, SUM(cl.cl_count) AS occ, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS admin,SUM(dm.dm_bata+dm.dm_kfc) as exp,
 COUNT(sh.sh_id) as scnt,SUM(td_cnt*td_total) AS ttl,
 SUM(td_gst*td_cnt) AS gst,MAX(sh.sh_date)AS sh_date,th.th_sname,th.th_user,th.th_district,MAX(td_id) AS td_id,dm.dm_percent,
-dm.dm_bata,dm.dm_kfc,dm.dm_id,dm.dist_id,th.th_id,mv.mv_id,th.th_zone,dp.amount AS amount 
-FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id  
+dm.dm_bata,dm.dm_kfc,dm.dm_id,dm.dist_id,th.th_id,mv.mv_id,th.th_zone,dp.amount 
+FROM mv_ticket td  JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id  
 JOIN mv_class cl ON cl.cl_id=td.cl_id JOIN mv_theatre th ON th.th_id=td.th_id LEFT JOIN 
-  mv_dcrmaster dm on dm.th_id=th.th_id AND mv.mv_id=dm.mv_id LEFT 
-   JOIN mv_dist_payment dp ON dp.th_id = th.th_id AND dp.mv_id = mv.mv_id $joinqry 
-WHERE  mv.mv_id='$_COOKIE[movieid]' GROUP BY th.th_zone,th.th_sname,th.th_district,th.th_id,mv.mv_id ORDER BY td_id DESC";
+  mv_dcrmaster dm on dm.th_id=th.th_id AND mv.mv_id=dm.mv_id  
+   LEFT JOIN (SELECT SUM(amount) as amount,th_id,mv_id FROM mv_dist_payment GROUP BY th_id) as dp ON dp.th_id = th.th_id AND dp.mv_id = mv.mv_id $joinqry 
+WHERE  mv.mv_id='$_COOKIE[movieid]'  GROUP BY th.th_zone,th.th_sname,th.th_district,th.th_id,mv.mv_id ORDER BY td_id DESC";
+//echo $collrptarr;AND th.th_id=187
+//ini_set("display_errors", 1);
 $dcollrpt=$dcobj->rawQuery($collrptarr);
 
  
