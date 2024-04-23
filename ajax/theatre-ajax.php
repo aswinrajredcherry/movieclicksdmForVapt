@@ -187,6 +187,20 @@ $out["data"]=$data;
 $out["status"]="done";
 echo json_encode($out);
 break;
+case "getPaydetail":
+$thid=$_POST["thid"];
+$mvid=$_POST["mvid"];
+
+$thobj=new MysqliDb(HOST,USER,PWD,DB);
+$thobj->where("td.sh_id",$shid);
+$thobj->where("td.sh_id",$shid);
+
+
+$data=$thobj->get("mv_dist_payment dp",null,"td.td_total,td.td_gst,td.td_entax,td.td_admin,td.td_cess,td.td_sc,td.td_cnt,cl.cl_name,cl.cl_id");
+$out["data"]=$data;
+$out["status"]="done";
+echo json_encode($out);
+break;
 case"dcrPercent":
 $dmid=$_POST["dmid"];
 $percent=$_POST["txtPrcent"]?$_POST["txtPrcent"]:0;
@@ -196,6 +210,7 @@ $mvid=$_POST["mvid"];
 $thid=$_POST["thid"];
 $dmdate=$_POST["dmdate"];
 $distid=$_POST["distid"];
+// print_r($_POST);exit;
 $thobj=new MysqliDb(HOST,USER,PWD,DB);
 $data = Array ("th_id" => $thid,"mv_id" => $mvid,"dm_bata"=>$bata,"dm_kfc"=>$kfc,"dm_percent"=>$percent,"dm_date"=>$dmdate,"dist_id"=>$distid,"updated_at" => $thobj->now());
 $updateColumns = Array ("updated_at","dm_date","mv_id","th_id","dm_bata","dm_percent","dm_kfc");
@@ -267,5 +282,20 @@ setcookie("movieid", $movid, time() + (86400 * 30), "/"); // 86400 = 1 day
 $out["status"]="done";
 echo json_encode($out);
 break;
+case"distPayment":
+	
+	$amount=$_POST["txtAmt"]?$_POST["txtAmt"]:0;
+	$note=$_POST["txtNote"]?$_POST["txtNote"]:0;
+	$mvid=$_POST["mvid"];
+	$thid=$_POST["thid"];
+	$distid=$_POST["distid"];
+
+	// print_r($_POST);exit;
+	$thobj=new MysqliDb(HOST,USER,PWD,DB);
+	$data = Array ("amount" => $amount,"note" => $note,"th_id" => $thid,"mv_id" => $mvid,"dist_id"=>$distid,"created_at" => $thobj->now());
+	$dmid = $thobj->insert ('mv_dist_payment', $data);
+	// print_r($thobj->getLastQuery());
+	echo json_encode(Array("status"=>"done"));
+	//    
 endswitch;
 ?>

@@ -1,6 +1,6 @@
 <?php
 include("template.php");
-head("Movieclick - Daily Collection Reoprt");
+head("Movieclick - Daily Collection Report");
 main_nav();
 $date=$_GET["txtDate"]?$_GET["txtDate"]:date("Y-m-d");
 $today=date("Y-m-d");
@@ -53,7 +53,7 @@ $(document).on("click",".modalImage",function(atg){
 $(document).on("click","#btnPrint",function(){
     var cnt=$("#tblWrpr").clone();
     
-    var head="<!DOCTYPE html><html><head><style>.noprint{display:none;}.table{border-collapse:collapse;margin-top:10px; page-break-after:auto}thead { display:table-header-group }th{font-size:10px;}td{font-size:10px;}.table > tbody > tr > td, .table > tbody > tr > th, .table > thead > tr > td, .table > thead > tr > th { padding: 4px;border: solid 1px #d7d7d7;}</style></head><body><div style='text-align: center;'><div style='font-size:15px'>DAILY Collection Reoprt</div></div><div style='' style='font-size:15px;font-weight:bold;'>DATE : "+rptdt+"</div>";
+    var head="<!DOCTYPE html><html><head><style>.noprint{display:none;}.table{border-collapse:collapse;margin-top:10px; page-break-after:auto}thead { display:table-header-group }th{font-size:10px;}td{font-size:10px;}.table > tbody > tr > td, .table > tbody > tr > th, .table > thead > tr > td, .table > thead > tr > th { padding: 4px;border: solid 1px #d7d7d7;}</style></head><body><div style='text-align: center;'><div style='font-size:15px'>DAILY Collection Report</div></div><div style='' style='font-size:15px;font-weight:bold;'>DATE : "+rptdt+"</div>";
 var foot="</body></html>";
 var ifrm = document.createElement('iframe');
 ifrm.width = '0';ifrm.height = '0';
@@ -128,7 +128,7 @@ $("#frmGoDCR").submit();
 <input type="hidden" name="txtDate" id="txtDate" value="<?php echo $date;?>" >
 </form>
 <section class="content-header">
-<h1>Daily Collection Reoprt  On <?php echo date("d-m-Y",strtotime($date));?></h1>
+<h1>Daily Collection Report  On <?php echo date("d-m-Y",strtotime($date));?></h1>
 <ol class="breadcrumb">
 <li><a href="<?php echo ROOT?>"><i class="fa fa-dashboard"></i> Home</a></li>
 <li><a href="#">Daily Revenue</a></li>
@@ -223,18 +223,17 @@ $ttlnet+=$colrpt["net"];
 $ttlgst+=$colrpt["gst"];
 $grttl+=$colrpt["ttl"];
 ?>
-<tr style="background-color: <?php echo $bg_color; ?>">
+<tr>
 <td><?php echo $counter?></td>
 <td><?php echo $colrpt["th_zone"];?></td>
 <td><?php echo $colrpt["th_district"];?></td>
 <!-- <td><?php echo $colrpt["th_user"];?></td> -->
-<td><a href="#" style="color: #428bca;font-weight: 600;" class='openModal' data-movie="" data-screen="" data-shtm=""  data-id=""> <?php echo $colrpt["th_sname"]?> </a>
-</td>
-<!-- <td><?php //echo $colrpt["th_sname"];?></td> -->
+<!-- <td><a href="#" style="color: #428bca;font-weight: 600;" class='openModal'> <?php echo $colrpt["th_sname"]?> </a></td> -->
+<td><?php echo $colrpt["th_sname"];?></td>
 
 <td><?php echo $colrpt["mv_title"];?></td>
 <td><?php echo $colrpt["cnt"];?></td>
- <td><?php echo ($occpncy == "Nil") ? $occpncy : number_format($occpncy) . " %"; ?></td>
+ <td align="center" style="background-color: <?php echo $bg_color; ?>"><?php echo ($occpncy == "Nil") ? "<div style='color:red;font-weight:bolder;text-align:center;'>Nil</div>" : number_format($occpncy) . " %"; ?></td>
  <!-- <td><?php echo $colrpt["occ"];?></td> -->
 
 
@@ -405,28 +404,24 @@ foreach ($dstar as $key => $dst) {
        
       <table class="table table-bordered table-hover table-striped">
   <thead class="thead-dark">
-    <tr style="background-color: #c30001;color: white;">
+    <tr style="background-color: #428bca;color: white;">
       <th scope="col">#</th>
-      <th scope="col">Theatre</th>
-      <th scope="col">Screen</th>
+      <th scope="col">Date</th>
       <th scope="col">Audience</th>
       <th scope="col">Net</th>
       <th scope="col">Gross</th>
-      <th scope="col">Share</th>
+      <!-- <th scope="col">Share</th> -->
 
     </tr>
   </thead>
   <tbody>
-<?php //foreach($dcollrpt as $index=>$row){?>
-  <tr>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
+<tr>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
 </tr>
-<?php //}?>
   </tbody>
 </table>
 
@@ -442,11 +437,13 @@ foreach ($dstar as $key => $dst) {
   </div>
 </div>
 
+
 <?php footer();?>
 <script>
     $(document).on("click",".openModal",function(evt){
     evt.preventDefault();
     $("#mdlShowDetail").modal("show");
+    
     });
 </script>
 

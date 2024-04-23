@@ -266,7 +266,7 @@ fldwrp=$("<div class='col-md-4 col-xs-4 padl5 '>").appendTo(wrpr);
 $("<input type='hidden' name='clsid[]'>").val(index).appendTo(fldwrp);
 $("<input type='number' name='clscnt[]' class='form-control inputsty numeric inptsold' placeholder='No. of Tickets'>").appendTo(fldwrp);
 capwrp=$("<div class='col-md-4 col-xs-4 padl5 '>").appendTo(wrpr);
-$("<input type='number' name='clscap[]' class='form-control inputsty numeric inptsold' placeholder=''>").val(cl.cnt).appendTo(capwrp);
+$("<input type='number' name='clscap[]' class='form-control inputsty numeric inptsold' placeholder='' disabled='disabled'>").val(cl.cnt).appendTo(capwrp);
 
 
 
