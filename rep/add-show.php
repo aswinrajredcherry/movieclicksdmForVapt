@@ -173,9 +173,8 @@ navigator.geolocation.getCurrentPosition(
   errorCallback,
   options
 );*/
-  //defaultDate:"<?php //echo date("Y-m-d")?>",
-	 $(".dp").flatpickr({dateFormat: "Y-m-d",maxDate:"today"});
 
+	$(".dp").flatpickr({dateFormat: "Y-m-d",maxDate:"today"});
   $(".tpckr").flatpickr({enableTime: true,
     noCalendar: true,
     dateFormat: "h:i K",
@@ -236,7 +235,7 @@ if(Object.keys(jsclass).length)
 wrpr=$("<div class='row classrow'>").appendTo("#clsWrpr");
 $("<div class='fontw col-md-12 clsdisp'>").html(cl.name).appendTo(wrpr);
 
-admwrp=$("<div class='col-md-6 col-xs-6 padr5'>").appendTo(wrpr);
+admwrp=$("<div class='col-md-4 col-xs-4 padr5'>").appendTo(wrpr);
 if(cl.rate){
   try{
 actrate=$.parseJSON(cl.rate)[0];
@@ -262,9 +261,14 @@ $(actrate).each(function(ind,itm){
 $("<input type='number' name='clsadmin[]' class='form-control inputsty numeric inptadmin' placeholder='Ticket Charge'>").appendTo(admwrp);
 }
 
-fldwrp=$("<div class='col-md-6 col-xs-6 padl5 '>").appendTo(wrpr);
+fldwrp=$("<div class='col-md-4 col-xs-4 padl5 '>").appendTo(wrpr);
 $("<input type='hidden' name='clsid[]'>").val(index).appendTo(fldwrp);
 $("<input type='number' name='clscnt[]' class='form-control inputsty numeric inptsold' placeholder='No. of Tickets'>").appendTo(fldwrp);
+capwrp=$("<div class='col-md-4 col-xs-4 padl5 '>").appendTo(wrpr);
+$("<input type='number' name='clscap[]' class='form-control inputsty numeric inptsold' placeholder='' disabled='disabled'>").val(cl.cnt).appendTo(capwrp);
+
+
+
   /*});*/
 $("#btnSave").show();
 });}

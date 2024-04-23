@@ -1,11 +1,12 @@
 <?php
 include("template.php");
-head("Movieclick - Daily Collection Reoprt");
+head("Movieclick - Daily Collection Report");
 main_nav();
 $date=$_GET["txtDate"]?$_GET["txtDate"]:date("Y-m-d");
 $today=date("Y-m-d");
 ?>
 <style type="text/css">
+
 .dropleft{right: 100%!important;left: auto!important;top: -10px!important;}
 </style>
 <script src="<?php echo ROOT?>js/bootstrap-datepaginator.js"></script>
@@ -52,7 +53,7 @@ $(document).on("click",".modalImage",function(atg){
 $(document).on("click","#btnPrint",function(){
     var cnt=$("#tblWrpr").clone();
     
-    var head="<!DOCTYPE html><html><head><style>.noprint{display:none;}.table{border-collapse:collapse;margin-top:10px; page-break-after:auto}thead { display:table-header-group }th{font-size:10px;}td{font-size:10px;}.table > tbody > tr > td, .table > tbody > tr > th, .table > thead > tr > td, .table > thead > tr > th { padding: 4px;border: solid 1px #d7d7d7;}</style></head><body><div style='text-align: center;'><div style='font-size:15px'>DAILY Collection Reoprt</div></div><div style='' style='font-size:15px;font-weight:bold;'>DATE : "+rptdt+"</div>";
+    var head="<!DOCTYPE html><html><head><style>.noprint{display:none;}.table{border-collapse:collapse;margin-top:10px; page-break-after:auto}thead { display:table-header-group }th{font-size:10px;}td{font-size:10px;}.table > tbody > tr > td, .table > tbody > tr > th, .table > thead > tr > td, .table > thead > tr > th { padding: 4px;border: solid 1px #d7d7d7;}</style></head><body><div style='text-align: center;'><div style='font-size:15px'>DAILY Collection Report</div></div><div style='' style='font-size:15px;font-weight:bold;'>DATE : "+rptdt+"</div>";
 var foot="</body></html>";
 var ifrm = document.createElement('iframe');
 ifrm.width = '0';ifrm.height = '0';
@@ -127,7 +128,7 @@ $("#frmGoDCR").submit();
 <input type="hidden" name="txtDate" id="txtDate" value="<?php echo $date;?>" >
 </form>
 <section class="content-header">
-<h1>Daily Collection Reoprt  On <?php echo date("d-m-Y",strtotime($date));?></h1>
+<h1>Daily Collection Report  On <?php echo date("d-m-Y",strtotime($date));?></h1>
 <ol class="breadcrumb">
 <li><a href="<?php echo ROOT?>"><i class="fa fa-dashboard"></i> Home</a></li>
 <li><a href="#">Daily Revenue</a></li>
@@ -164,8 +165,11 @@ $dcobj=new MysqliDb(HOST,USER,PWD,DB);
 if($_SESSION['UTYPE']!=8){
     $joinqry=" JOIN mv_usertheatre ut ON ut.th_id=th.th_id AND ut.u_id='$_SESSION[LOGGED]'";
 }
-$collrptarr="SELECT mv.mv_title, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,MAX(sh.sh_date)AS sh_date,th.th_sname,th.th_user,th.th_district,MAX(td_id) AS td_id,dm.dm_percent,dm.dm_file,dm.dm_bata,dm.dm_kfc,dm.dm_id,dm.dist_id,th.th_id,mv.mv_id,th.th_zone FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id  JOIN mv_theatre th ON th.th_id=td.th_id LEFT JOIN  mv_dcrmaster dm on dm.th_id=th.th_id AND mv.mv_id=dm.mv_id AND dm.dm_date LIKE '$date%' $joinqry WHERE  sh.sh_ftime LIKE '$date%'  AND mv.mv_id='$_COOKIE[movieid]' GROUP BY sh.th_id,th.th_zone,th.th_sname,th.th_district,dm.dm_percent,dm.dm_bata,dm.dm_id,th.th_id,mv.mv_id ORDER BY td_id DESC";
+//$collrptarr="SELECT mv.mv_title, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,MAX(sh.sh_date)AS sh_date,th.th_sname,th.th_user,th.th_district,MAX(td_id) AS td_id,dm.dm_percent,dm.dm_file,dm.dm_bata,dm.dm_kfc,dm.dm_id,dm.dist_id,th.th_id,mv.mv_id,th.th_zone FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id  JOIN mv_theatre th ON th.th_id=td.th_id LEFT JOIN  mv_dcrmaster dm on dm.th_id=th.th_id AND mv.mv_id=dm.mv_id AND dm.dm_date LIKE '$date%' $joinqry WHERE  sh.sh_ftime LIKE '$date%'  AND mv.mv_id='$_COOKIE[movieid]' GROUP BY sh.th_id,th.th_zone,th.th_sname,th.th_district,dm.dm_percent,dm.dm_bata,dm.dm_id,th.th_id,mv.mv_id ORDER BY td_id DESC";
+
+$collrptarr="SELECT mv.mv_title, SUM(cl.cl_count) AS occ, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,MAX(sh.sh_date)AS sh_date,th.th_sname,th.th_user,th.th_district,MAX(td_id) AS td_id,dm.dm_percent,dm.dm_file,dm.dm_bata,dm.dm_kfc,dm.dm_id,dm.dist_id,th.th_id,mv.mv_id,th.th_zone FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id  JOIN mv_class cl ON cl.cl_id=td.cl_id JOIN mv_theatre th ON th.th_id=td.th_id LEFT JOIN  mv_dcrmaster dm on dm.th_id=th.th_id AND mv.mv_id=dm.mv_id AND dm.dm_date LIKE '$date%' $joinqry WHERE  sh.sh_ftime LIKE '$date%'  AND mv.mv_id='$_COOKIE[movieid]' GROUP BY sh.th_id,th.th_zone,th.th_sname,th.th_district,dm.dm_percent,dm.dm_bata,dm.dm_id,th.th_id,mv.mv_id ORDER BY td_id DESC";
 $dcollrpt=$dcobj->rawQuery($collrptarr);
+
 //echo $collrptarr;
 ?>
 <div class="row">
@@ -188,6 +192,10 @@ $dcollrpt=$dcobj->rawQuery($collrptarr);
 <th width="15%" >Theatre</th>
 <th width="15%" >Movie</th>
 <th width="10%" >Audience</th>
+<th width="10%" >Occupancy</th>
+<!-- <th width="10%" >Actual seat</th> -->
+
+
 <th width="10%" >Net</th>
 <th width="10%" >GST</th>
 <th width="10%" >Gross</th>
@@ -207,6 +215,9 @@ $grttl=0; $oftkt=0;$ttlnet=0;$ttlgst=0;
 $onttl=0;$ontkt=0;
 foreach($dcollrpt as $colrpt):
 $counter++;
+$occpncy=($colrpt["occ"] == 0) ? "Nil" : (($colrpt["cnt"] / $colrpt["occ"]) * 100);
+$bg_color = ($occpncy < 20) ? '#ff4445' : (($occpncy < 25) ? 'orange' : 'white');
+// $occpncy=0;
 $oftkt+=$colrpt["cnt"];
 $ttlnet+=$colrpt["net"];
 $ttlgst+=$colrpt["gst"];
@@ -217,9 +228,15 @@ $grttl+=$colrpt["ttl"];
 <td><?php echo $colrpt["th_zone"];?></td>
 <td><?php echo $colrpt["th_district"];?></td>
 <!-- <td><?php echo $colrpt["th_user"];?></td> -->
+<!-- <td><a href="#" style="color: #428bca;font-weight: 600;" class='openModal'> <?php echo $colrpt["th_sname"]?> </a></td> -->
 <td><?php echo $colrpt["th_sname"];?></td>
+
 <td><?php echo $colrpt["mv_title"];?></td>
 <td><?php echo $colrpt["cnt"];?></td>
+ <td align="center" style="background-color: <?php echo $bg_color; ?>"><?php echo ($occpncy == "Nil") ? "<div style='color:red;font-weight:bolder;text-align:center;'>Nil</div>" : number_format($occpncy) . " %"; ?></td>
+ <!-- <td><?php echo $colrpt["occ"];?></td> -->
+
+
 <td><?php echo number_format($colrpt["net"],2);?></td>
 <td><?php echo number_format($colrpt["gst"],2);?></td>
 <td><?php echo number_format($colrpt["ttl"],2);?></td> 
@@ -371,4 +388,62 @@ foreach ($dstar as $key => $dst) {
     <input type="hidden" name="godcrThid" id="godcrThid">
     <input type="hidden" name="godcrmvid" id="godcrmvid">
 </form>
-<?php footer();
+
+
+
+<div class="modal fade " id="mdlShowDetail" data-backdrop="static" data-keyboard="false" tabindex="-1" aria-labelledby="mdlShowDetailLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title pull-left" id="mdlShowDetailLabel"> <b>Previous Collection </b></h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+       
+      <table class="table table-bordered table-hover table-striped">
+  <thead class="thead-dark">
+    <tr style="background-color: #428bca;color: white;">
+      <th scope="col">#</th>
+      <th scope="col">Date</th>
+      <th scope="col">Audience</th>
+      <th scope="col">Net</th>
+      <th scope="col">Gross</th>
+      <!-- <th scope="col">Share</th> -->
+
+    </tr>
+  </thead>
+  <tbody>
+<tr>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+</tr>
+  </tbody>
+</table>
+
+
+<div class="clearfix"></div>
+
+  </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<?php footer();?>
+<script>
+    $(document).on("click",".openModal",function(evt){
+    evt.preventDefault();
+    $("#mdlShowDetail").modal("show");
+    
+    });
+</script>
+

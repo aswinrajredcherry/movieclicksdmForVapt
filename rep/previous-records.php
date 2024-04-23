@@ -10,7 +10,7 @@ $yestday=date("Y-m-d",strtotime("- 1 Day"));
 <div class="form-group" style="padding-top: 20px;">
 <div class="col-xs-12 nopad">
 <div class="col-xs-12 padlr5 table-responsive" style="font-size: 14px;">
-  <?php
+<?php
 $disbtn=false; 
 $dcobj=new MysqliDb(HOST,USER,PWD,DB);
 $distqry=$_SESSION['RPUSER']?" WHERE td.r_id =$_SESSION[RPUSER]":"";

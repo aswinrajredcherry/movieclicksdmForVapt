@@ -4,7 +4,7 @@ head("Movieclick - Daily Producer Cash Tally");
 main_nav();
 $date=$_GET["txtDate"]?$_GET["txtDate"]:date("Y-m-d");
 $today=date("Y-m-d");
-ini_set("display_errors",1);
+ini_set("display_errors",0);
 ?>
 <style type="text/css">
     .padbt5{padding-bottom: 5px;
