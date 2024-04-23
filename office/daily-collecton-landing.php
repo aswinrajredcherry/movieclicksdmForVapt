@@ -228,8 +228,8 @@ $grttl+=$colrpt["ttl"];
 <td><?php echo $colrpt["th_zone"];?></td>
 <td><?php echo $colrpt["th_district"];?></td>
 <!-- <td><?php echo $colrpt["th_user"];?></td> -->
-<!-- <td><a href="#" style="color: #428bca;font-weight: 600;" class='openModal'> <?php echo $colrpt["th_sname"]?> </a></td> -->
-<td><?php echo $colrpt["th_sname"];?></td>
+<td><a href="#" style="color: #428bca;font-weight: 600;" class='openModal' data-thid=<?php echo $colrpt["th_id"]?> data-mvid=<?php echo $colrpt["mv_id"]?>> <?php echo $colrpt["th_sname"]?> </a></td>
+<!-- <td><?php echo $colrpt["th_sname"];?></td> -->
 
 <td><?php echo $colrpt["mv_title"];?></td>
 <td><?php echo $colrpt["cnt"];?></td>
@@ -414,25 +414,21 @@ foreach ($dstar as $key => $dst) {
 
     </tr>
   </thead>
-  <tbody>
-<tr>
-    <td></td>
-    <td></td>
-    <td></td>
-    <td></td>
-    <td></td>
-</tr>
+  <tbody id="dispWrp">
   </tbody>
+ 
 </table>
 
 
 <div class="clearfix"></div>
 
   </div>
-      </div>
-      <div class="modal-footer">
+  <div id="pageNot"></div>
+  <div class="modal-footer">
         <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
       </div>
+      </div>
+      
     </div>
   </div>
 </div>
@@ -442,8 +438,56 @@ foreach ($dstar as $key => $dst) {
 <script>
     $(document).on("click",".openModal",function(evt){
     evt.preventDefault();
-    $("#mdlShowDetail").modal("show");
+    $("#dispWrp").html("");  
+    thid=$(this).data("thid");
+    mvid=$(this).data("mvid");
+
     
+    $.ajax({
+      url: '<?php echo ROOT?>ajax/theatre-ajax.php',
+      type: 'POST',
+      data: {"action": 'get7shdetail',"thid":thid,"mvid":mvid},
+    })
+    .done(function(response) {
+      console.log(response);
+          // clicked=false;
+          try{
+          jsnresp=$.parseJSON(response);
+          if(jsnresp.status=="done"){
+           
+          $.each(jsnresp.data,function(index,elm){
+            date=elm.dmdate;
+            cnt=elm.cnt;
+            scnt=elm.scnt;
+
+
+            exp=elm.exp;
+            ttl=elm.exp;
+            admin=elm.admin;
+            net=admin-(exp/scnt);
+            net = parseFloat(net).toFixed(2);
+            admin = parseFloat(admin).toFixed(2)
+            
+            tr=$("<tr>").appendTo("#dispWrp");
+            $("<td>").html(index+1).appendTo(tr);
+            $("<td>").html(date).appendTo(tr);
+            $("<td>").html(cnt).appendTo(tr);
+
+            $("<td>").html(net).appendTo(tr);
+            $("<td>").html(admin).appendTo(tr);
+});
+if(jsnresp.data.length){
+$("#mdlShowDetail").modal("show");
+}
+
+        }else{
+$("<div class='alert alert-danger'>Something went wrong</div>").appendTo("#pageNot");
+}
+          
+}catch(exp){
+$("<div class='alert alert-danger'>Something went wrong</div>").appendTo("#pageNot");
+}      
+    }); 
     });
 </script>
 
