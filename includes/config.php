@@ -4,7 +4,7 @@ ob_start();
 ini_set("display_errors",0);
 define("ROOT",$_SERVER['REQUEST_SCHEME'].'://'.$_SERVER['SERVER_NAME'].'/movieclicksdm/');
 define("ADMINROOT",$_SERVER['REQUEST_SCHEME'].'://'.$_SERVER['SERVER_NAME'].'/movieclicksdm/office/');
-define("HOST", "127.0.0.1");
+define("HOST", "localhost");
 define("USER","root");
 define("DB","movieclicksdm");
 define("PWD","");
