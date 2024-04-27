@@ -100,11 +100,10 @@ if($_SESSION['UTYPE']!=8){
 $collrptarr="SELECT mv.mv_title, SUM(cl.cl_count) AS occ, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS admin,SUM(dm.dm_bata+dm.dm_kfc) as exp,
 COUNT(sh.sh_id) as scnt,SUM(td_cnt*td_total) AS ttl,
 SUM(td_gst*td_cnt) AS gst,MAX(sh.sh_date)AS sh_date,th.th_sname,th.th_user,th.th_district,MAX(td_id) AS td_id,dm.dm_percent,
-dm.dm_bata,dm.dm_kfc,dm.dm_id,dm.dist_id,th.th_id,mv.mv_id,th.th_zone,dp.amount 
-FROM mv_ticket td  JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id  
+dm.dm_bata,dm.dm_kfc,dm.dm_id,dm.dist_id,th.th_id,mv.mv_id,th.th_zone,dp.amount, mz.zn_name FROM mv_ticket td  JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id  
 JOIN mv_class cl ON cl.cl_id=td.cl_id JOIN mv_theatre th ON th.th_id=td.th_id LEFT JOIN 
   mv_dcrmaster dm on dm.th_id=th.th_id AND mv.mv_id=dm.mv_id  
-   LEFT JOIN (SELECT SUM(amount) as amount,th_id,mv_id FROM mv_dist_payment GROUP BY th_id) as dp ON dp.th_id = th.th_id AND dp.mv_id = mv.mv_id $joinqry 
+   LEFT JOIN (SELECT SUM(amount) as amount,th_id,mv_id FROM mv_dist_payment GROUP BY th_id) as dp ON dp.th_id = th.th_id AND dp.mv_id = mv.mv_id $joinqry JOIN mv_zone mz ON mz.zn_id = th.th_zone 
 WHERE  mv.mv_id='$_COOKIE[movieid]'  GROUP BY th.th_zone,th.th_sname,th.th_district,th.th_id,mv.mv_id ORDER BY td_id DESC";
 //echo $collrptarr;AND th.th_id=105
 //ini_set("display_errors", 1);
@@ -161,7 +160,7 @@ $share=$net*$colrpt["dm_percent"]/100;
 ?>
 <tr>
 <td><?php echo $counter?></td>
-<td><?php echo $colrpt["th_zone"];?></td>
+<td><?php echo $colrpt["zn_name"];?></td>
 <td><?php echo $colrpt["th_district"];?></td>
 <td><?php echo $colrpt["th_sname"];?></td>
 <td><?php echo $colrpt["mv_title"];?></td>

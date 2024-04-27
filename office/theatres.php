@@ -67,8 +67,9 @@ echo check_access("create_theatre",'<a class="btn btn-primary" href="'.ADMINROOT
               $delperm=check_access("delete_theatre");
               $thobj=new MysqliDb(HOST,USER,PWD,DB); 
               $thobj->where("th_status",0);
-              $thobj->orderBy("th_id");
-              $tharray=$thobj->get("mv_theatre",null,"th_id,th_sname,th_zone,th_district,th_town,th_mobile,th_email,th_gst,th_pan");
+              $thobj->orderBy("th_zone");
+              $thobj->join("mv_zone mz","mz.zn_id=mv_theatre.th_zone");
+              $tharray=$thobj->get("mv_theatre",null,"th_id,th_sname,th_zone,th_district,th_town,th_mobile,th_email,th_gst,th_pan,mz.zn_name");
               if($thobj->count){
               ?>
               <table id="tblMov" class="table table-bordered table-hover">
@@ -89,7 +90,7 @@ echo check_access("create_theatre",'<a class="btn btn-primary" href="'.ADMINROOT
                 <tr>
                   <td><?php echo $key+1;?></td>
                   <td><?php echo $thtr["th_sname"]?></td>
-                  <td><?php echo $thtr["th_zone"]?></td>
+                  <td><?php echo $thtr["zn_name"]?></td>
                   <td><?php echo $thtr["th_district"]?></td>
                   <td><?php echo $thtr["th_town"]?></td>
                   <td>

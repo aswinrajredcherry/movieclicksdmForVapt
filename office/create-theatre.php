@@ -7,7 +7,8 @@ $thobj=new MysqliDb(HOST,USER,PWD,DB);
 if($thid){
 $thobj->where("th_id",$thid);
 $thobj->where("th_status",9,"!=");
-$single=$thobj->getOne("mv_theatre",null,"th_email,th_mobile,th_gst,th_pan,th_sname,th_address,th_town,th_zone,th_district,");  
+$thobj->join("mv_zone mz","mz.zn_id=mv_theatre.th_zone");
+$single=$thobj->getOne("mv_theatre",null,"th_email,th_mobile,th_gst,th_pan,th_sname,th_address,th_town,th_zone,th_district,mz.zn_name");  
 }
 ?>
 <link rel="stylesheet" href="<?php echo ROOT?>plugins/select2/select2.min.css">
@@ -320,8 +321,8 @@ $("#thMsg").html("<div class='text-danger'>Please check all required inputs</div
 $thobj->where("zn_status",0);
 $zons=$thobj->get("mv_zone",null,"zn_name,zn_id");
 foreach($zons as $zone){
-$selected=$single["th_zone"]==$zone["zn_name"]?"selected='selected'":"";
-echo "<option data-id='$zone[zn_id]' $selected value='$zone[zn_name]'>$zone[zn_name]</option>"; 
+$selected=$single["zn_name"]==$zone["zn_name"]?"selected='selected'":"";
+echo "<option data-id='$zone[zn_id]' $selected value='$zone[zn_id]'>$zone[zn_name]</option>"; 
 }
 ?>
 </select> 

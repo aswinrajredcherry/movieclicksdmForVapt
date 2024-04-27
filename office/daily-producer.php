@@ -324,13 +324,13 @@ $maxcnt=$maxshows["cnt"];
 if($_SESSION['UTYPE']!=8){
     $joinqry=" JOIN mv_usertheatre ut ON ut.th_id=th.th_id AND ut.u_id='$_SESSION[LOGGED]'";
 }
-$collrptarr="SELECT mv.mv_id,mv.mv_title,sh.sh_ftime, SUM(td_cnt) AS cnt,ROUND(SUM(td_cnt*td_admin),2) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,sc.sc_id,sc.sc_name,sh.sh_date,th.th_id,th.th_sname,th.th_district,th.th_town,th.th_zone,sh.sh_id,DATE_FORMAT(sh.sh_ftime,'%b %d,%Y %h:%i %p') as shtime FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id  JOIN mv_movie mv ON mv.mv_id=sh.mv_id AND td.mv_id=mv.mv_id JOIN mv_screen sc ON sc.sc_id=sh.sc_id JOIN mv_theatre th ON  td.th_id=th.th_id $joinqry WHERE  sh.sh_date LIKE '$date' AND mv.mv_id='$_COOKIE[movieid]'   GROUP BY sh.sh_id,th.th_id ORDER BY sh.sh_ftime ASC";
+$collrptarr="SELECT mv.mv_id,mv.mv_title,sh.sh_ftime, SUM(td_cnt) AS cnt,ROUND(SUM(td_cnt*td_admin),2) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,sc.sc_id,sc.sc_name,sh.sh_date,th.th_id,th.th_sname,th.th_district,th.th_town,th.th_zone,sh.sh_id,DATE_FORMAT(sh.sh_ftime,'%b %d,%Y %h:%i %p') as shtime,mz.zn_name FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id  JOIN mv_movie mv ON mv.mv_id=sh.mv_id AND td.mv_id=mv.mv_id JOIN mv_screen sc ON sc.sc_id=sh.sc_id JOIN mv_theatre th ON  td.th_id=th.th_id $joinqry JOIN mv_zone mz ON mz.zn_id = th.th_zone WHERE  sh.sh_date LIKE '$date' AND mv.mv_id='$_COOKIE[movieid]'   GROUP BY sh.sh_id,th.th_id ORDER BY sh.sh_ftime ASC";
 //echo $collrptarr;
 //and td.th_id=196
 $dcollrpt=$dcobj->rawQuery($collrptarr);
 foreach($dcollrpt as $tdcl){
 $scar[$tdcl["sc_id"]]=1;    
-$curdayar[$tdcl["sc_id"]]=Array("th"=>$tdcl["th_id"],"thname"=>$tdcl["th_sname"],"town"=>$tdcl["th_town"],"dist"=>$tdcl["th_district"],"zone"=>$tdcl["th_zone"],"screen"=>$tdcl["sc_name"],"movie"=>$tdcl["mv_title"],"mvid"=>$tdcl["mv_id"]);
+$curdayar[$tdcl["sc_id"]]=Array("th"=>$tdcl["th_id"],"thname"=>$tdcl["th_sname"],"town"=>$tdcl["th_town"],"dist"=>$tdcl["th_district"],"zone"=>$tdcl["zn_name"],"screen"=>$tdcl["sc_name"],"movie"=>$tdcl["mv_title"],"mvid"=>$tdcl["mv_id"]);
 $grossar[$tdcl["sc_id"]]+=$tdcl["ttl"];
 $netar[$tdcl["sc_id"]]+=$tdcl["net"];
 $cntar[$tdcl["sc_id"]]+=$tdcl["cnt"];
