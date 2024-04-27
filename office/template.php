@@ -5,10 +5,12 @@ include("../includes/MysqliDb.php");
 $menuobj=new MysqliDb(HOST,USER,PWD,DB);
 $menuobj->where("up.u_type",$_SESSION["UTYPE"]);
 $menuobj->groupBy("mm.mm_id,md.md_id");
+$menuobj->orderBy("mm.mm_order,md.md_order","ASC");
 $menuobj->orderBy("mm.mm_id","ASC");
 $menuobj->join("mv_menumaster mm","up.mm_id=mm.mm_id");
 $menuobj->join("mv_menudetail md","md.mm_id=mm.mm_id AND md.md_id=up.md_id","LEFT");
 $menuar=$menuobj->get("mv_upermit up",null,"mm.mm_id,mm.mm_title,mm.mm_url,mm.mm_icon,mm.mm_display,mm.mm_order,md.md_icon,md.md_slug,md_titile,md_url,md_menu");
+
 //echo $menuobj->getLastQuery();
 $acess=Array();  
 $module=Array();

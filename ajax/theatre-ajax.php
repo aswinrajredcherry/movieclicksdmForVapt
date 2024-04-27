@@ -311,6 +311,7 @@ switch ($action):
 		WHERE  sh.mv_id=$mvid and td.th_id=$thid  GROUP BY dm.dm_date ORDER BY td_id DESC LIMIT 7";
 		//  echo$collrptarr;
 		$data = $dcobj->rawQuery($collrptarr);
+		$out["dataq"] = $dcobj->getLastQuery();
 		
 		$out["data"] = $data;
 		$out["status"] = "done";

@@ -85,8 +85,8 @@ $(function () {
   
 function share(opt=0)
   {
-    let lbl=["Over All : ","Today : "];
-    let elm=["#toshare","#curdayshre"];
+    let lbl=["Cummulative : ","Today : "];
+    let elm=["#curdayshre","#toshare"];
     $.ajax({
        url: ROOT+'ajax/chart-ajax.php',
        type: 'POST',
@@ -94,6 +94,7 @@ function share(opt=0)
        success: function(response){
         try
         {
+          // console.log(response)
           let jsnresp=$.parseJSON(response);
           $(elm[opt]).html(lbl[opt]+jsnresp.share);
         }catch(exp){}

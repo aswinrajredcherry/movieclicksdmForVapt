@@ -5,7 +5,7 @@ include("../includes/functions.php");
 if (!isset($_SERVER['HTTP_X_REQUESTED_WITH'])){
 		//die("cheating");
 	}
-//	ini_set("display_errors", 1);
+	// ini_set("display_errors", 1);
 $action=$_REQUEST['action'];
 switch($action):
 case "auience":
@@ -28,9 +28,7 @@ break;
 
 case "shows":
 $chartobj=new MysqliDb(HOST,USER,PWD,DB);
-if($_SESSION['UTYPE']!=8){
-$chartobj->join("mv_usertheatre ut","ut.th_id=tm.th_id AND ut.u_id='$_SESSION[LOGGED]'");
-}
+
 if($_COOKIE["movieid"]){
 $chartobj->where("sh.mv_id",$_COOKIE["movieid"]);
 }
@@ -38,6 +36,9 @@ $chartobj->orderBy("d.dst_id","ASC");
 $chartobj->groupBy("label,d.dst_id");
 $chartobj->join("mv_theatre th","th.th_id=sh.th_id");
 $chartobj->join("mv_district d","d.dst_name=th.th_district");
+if($_SESSION['UTYPE']!=8){
+	$chartobj->join("mv_usertheatre ut","ut.th_id=th.th_id AND ut.u_id='$_SESSION[LOGGED]'");
+	}
 $res["data"]=$chartobj->get("mv_show sh",null,"th.th_district as label,COUNT(sh_id) AS value");
 $res["status"]="done";
 echo json_encode($res,JSON_NUMERIC_CHECK);
