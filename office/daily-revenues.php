@@ -71,7 +71,9 @@ otable=$('#tblCollection').DataTable({
                 .column( 7,{search:'applied', order:'applied'})
                 .data()
                 .reduce( function (a, b) {
-                    return rupee.format(intVal(a) + intVal(b));
+                  return (intVal(a) + intVal(b)).toFixed(0);
+
+                    // return rupee.format(intVal(a) + intVal(b));
                 }, 0 );
             pagenet = api
                 .column( 8 ,{search:'applied', order:'applied'})
@@ -79,20 +81,20 @@ otable=$('#tblCollection').DataTable({
                 .reduce( function (a, b) {
                     return rupee.format(intVal(a) + intVal(b))
                 }, 0 );
-            pagegst = api
-                .column( 9 ,{search:'applied', order:'applied'})
-                .data()
-                .reduce( function (a, b) {
-                    return rupee.format(intVal(a) + intVal(b))
-                }, 0 );
-            pageent = api
-                .column( 10 ,{search:'applied', order:'applied'})
-                .data()
-                .reduce( function (a, b) {
-                    return rupee.format(intVal(a) + intVal(b))
-                }, 0 ); 
+            // pagegst = api
+            //     .column( 9 ,{search:'applied', order:'applied'})
+            //     .data()
+            //     .reduce( function (a, b) {
+            //         return rupee.format(intVal(a) + intVal(b))
+            //     }, 0 );
+            // pageent = api
+            //     .column( 10 ,{search:'applied', order:'applied'})
+            //     .data()
+            //     .reduce( function (a, b) {
+            //         return rupee.format(intVal(a) + intVal(b))
+            //     }, 0 ); 
             pagegross = api
-                .column( 11 ,{search:'applied', order:'applied'})
+                .column( 9 ,{search:'applied', order:'applied'})
                 .data()
                 .reduce( function (a, b) {
                     return rupee.format(intVal(a) + intVal(b))
@@ -104,9 +106,9 @@ otable=$('#tblCollection').DataTable({
             // Update footer
             $( api.column( 7 ).footer()).html(pageCnt);
             $( api.column( 8 ).footer()).html(pagenet);
-            $( api.column( 9 ).footer()).html(pagegst);
-            $( api.column( 10 ).footer()).html(pageent);
-            $( api.column( 11 ).footer()).html(pagegross);
+            // $( api.column( 9 ).footer()).html(pagegst);
+            // $( api.column( 10 ).footer()).html(pageent);
+            $( api.column( 9 ).footer()).html(pagegross);
         }
 });    
 var rptdt="<?php echo date("d-m-Y",strtotime($date));?>";
@@ -357,11 +359,11 @@ $delperm=check_access("delete_show_detail");
 <th width="15%" >Theatre</th>
 <th width="10%" >Screen</th>
 <th width="10%" >Show</th>
-<th width="15%" >Movie</th>
+<!-- <th width="15%" >Movie</th> -->
 <th width="10%" >Audience</th>
 <th width="10%" >Net</th>
-<th width="10%" >GST</th>
-<th width="10%" >Ent. Tax</th>
+<!-- <th width="10%" >GST</th> -->
+<!-- <th width="10%" >Ent. Tax</th> -->
 <th width="10%" >Gross</th>
 <th width="5%" class="no-print" >Action</th>
 </tr>
@@ -386,11 +388,11 @@ $grttl+=$colrpt["ttl"];
 <td><?php echo $colrpt["th_sname"];?></td>
 <td><?php echo $colrpt["sc_name"];?></td>
 <td><?php echo  date("h:i a",strtotime($colrpt["sh_ftime"]));?></td>
-<td><?php echo $colrpt["mv_title"];?></td>
+<!-- <td><?php echo $colrpt["mv_title"];?></td> -->
 <td><?php echo $colrpt["cnt"];?></td>
 <td><?php echo number_format($colrpt["net"],2);?></td>
-<td><?php echo number_format($colrpt["gst"],2);?></td>
-<td><?php echo number_format($colrpt["entax"],2);?></td>
+<!-- <td><?php echo number_format($colrpt["gst"],2);?></td> -->
+<!-- <td><?php echo number_format($colrpt["entax"],2);?></td> -->
 <td><?php echo number_format($colrpt["ttl"],2);?></td>
 <td class="no-print">
  <div class="btn-group">
@@ -409,12 +411,13 @@ $grttl+=$colrpt["ttl"];
 </tbody>
 <tfoot>
 <tr style="font-weight: bold;font-size: 15px;">
-    <td colspan="7" style="text-align: right;">Total</td>
+    <td colspan="6" style="text-align: right;">Total</td>
     <td></td>
     <td></td>
+    <!-- <td></td>-->
+    <!-- <td></td> -->
     <td></td>
-    <td></td>
-    <td></td>
+
     <td></td>
 </tr>
 </tfoot>

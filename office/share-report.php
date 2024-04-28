@@ -79,26 +79,36 @@ otable=$('#tblCollection').DataTable({
                     return (intVal(a) + intVal(b)).toFixed(0);
                 }, 0 ); 
             net = api
-                .column( 4 ,{search:'applied', order:'applied'})
+                .column( 5 ,{search:'applied', order:'applied'})
                 .data()
                 .reduce( function (a, b) {
                     return  rupee.format(intVal(a?a.replace("L",""):0) + intVal(b?b.replace("L",""):0))+" L";
                 }, 0 ); 
             shar = api
-                .column( 4 ,{search:'applied', order:'applied'})
+                .column( 6 ,{search:'applied', order:'applied'})
                 .data()
                 .reduce( function (a, b) {
                     return rupee.format(intVal(a?a.replace("L",""):0) + intVal(b?b.replace("L",""):0))+" L";
-                }, 0 );            
+                }, 0 );   
+            aud = api
+                .column( 4 ,{search:'applied', order:'applied'})
+                .data()
+                .reduce( function (a, b) {
+                    return (intVal(a) + intVal(b)).toFixed(0);
+
+                }, 0 );         
 
             
             
             
             $( api.column( 2 ).footer()).html(theatres);
             $( api.column( 3 ).footer()).html(screens);
+            $( api.column( 4 ).footer()).html(aud);
+
             // $( api.column( 4 ).footer()).html(shows);
-            $( api.column( 4 ).footer()).html(net);
-            $( api.column( 5 ).footer()).html(shar);
+            $( api.column( 5 ).footer()).html(net);
+            $( api.column( 6 ).footer()).html(shar);
+
         }
 });    
 
@@ -198,8 +208,10 @@ $chartobj->join("mv_usertheatre ut","ut.th_id=td.th_id AND ut.u_id='$_SESSION[LO
 $chartobj->orderBy("dm.dm_date");
 $chartobj->groupBy("dm.dm_date,dm.dm_percent,dm.dm_bata");
 $chartobj->join("mv_show sh","sh.sh_id = td.sh_id");
+$chartobj->join("mv_class cl","cl.cl_id = td.cl_id");
+
 $chartobj->join("mv_dcrmaster dm","dm.dist_id = td.dist_id AND td.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date AND sh.th_id=dm.th_id");
-$shreslt=$chartobj->get("mv_ticket td",null,"COUNT(sh.sh_id) as scnt,COUNT(DISTINCT sh.sc_id) as sccnt,COUNT(DISTINCT sh.th_id) as thcnt,SUM(td.td_cnt) AS cnt,SUM(td.td_total*td.td_cnt) AS gross,SUM((td.td_admin*td.td_cnt)) AS net,SUM(dm.dm_bata+dm.dm_kfc) AS totot,dm.dm_percent,dm.dm_date");
+$shreslt=$chartobj->get("mv_ticket td",null,"COUNT(DISTINCT sh.sh_id) as scnt,COUNT(DISTINCT sh.sc_id) as sccnt,SUM(cl.cl_count) as cnt,COUNT(DISTINCT sh.th_id) as thcnt,SUM(td.td_cnt) AS aud,SUM(td.td_total*td.td_cnt) AS gross,SUM((td.td_admin*td.td_cnt)) AS net,SUM(dm.dm_bata+dm.dm_kfc) AS totot,dm.dm_percent,dm.dm_date");
 $out["qry"]=$chartobj->getLastQuery();
 //$share=0;
 foreach($shreslt as $shr){
@@ -210,6 +222,10 @@ $prc=$shr["dm_percent"];
 $dtsc[$shr["dm_date"]]+=($shr["sccnt"]);
 $dtth[$shr["dm_date"]]+=($shr["thcnt"]);
 $dtshow[$shr["dm_date"]]+=($shr["scnt"]);
+$dtcnt[$shr["dm_date"]]+=($shr["cnt"]);
+$dtaud[$shr["dm_date"]]+=($shr["aud"]);
+
+
 $dtnet[$shr["dm_date"]]+=($net-$otamt);
 $share[$shr["dm_date"]]+=(($net-$otamt)*($prc/100));
 }
@@ -232,11 +248,18 @@ $share[$shr["dm_date"]]+=(($net-$otamt)*($prc/100));
 <tr>
 <th width="2%" >Si NO</th>
 <th width="10%" >Date</th>
-<th width="10%" >Theatres</th>
-<th width="10%" >Screens</th>
+<th width="8%" >Theatres</th>
+<th width="8%" >Screens</th>
+<th width="10%">Audience</th>
+
 <!-- <th width="10%" >Shows</th> -->
 <th width="10%" >Net</th>
-<th width="5%">Share</th>
+<th width="10%">Share</th>
+
+<th width="10%">Occupancy</th>
+
+
+
 </tr>
 
 </thead>
@@ -247,15 +270,20 @@ foreach($share as $index=>$sh):
 $counter++;
 $net=$dtnet[$index]/100000;
 $shr=$sh/100000;
+$occ=($dtcnt[$index] == 0) ? "Nil" : ($dtaud[$index]/$dtcnt[$index])*100;
+
 ?>
 <tr>
 <td><?php echo $counter?></td>
 <td><?php echo date("d-M, Y",strtotime($index))?></td>
 <td><?php echo $dtth[$index]?></td>
 <td><?php echo $dtsc[$index]?></td>
+<td><?php echo $dtaud[$index]?></td>
+
 <!-- <td><?php echo $dtshow[$index]?></td> -->
 <td><?php echo IND_money_format(round($net,2))." L";?></td>
 <td><?php echo IND_money_format(round($shr,2))." L";?></td>
+<td><?php echo ($occ == "Nil") ? "<div style='color:red;font-weight:bolder;text-align:center;'>Nil</div>" : number_format($occ) . " %"; ?></td>
 </tr>
 <?php endforeach;?>
 </tbody>
@@ -264,8 +292,10 @@ $shr=$sh/100000;
 <th></th>
 <th></th>
 <th></th>
-<!-- <th></th> -->
 <th></th>
+<th></th>
+<th></th>
+
 </tfoot>
 
 </table>

@@ -221,10 +221,10 @@ $("#exprtTag").get(0).click();
 <input type="hidden" name="txtDate" id="txtDate" value="<?php echo $date;?>" >
 </form>
 <section class="content-header">
-<h1>Daily Show Report  On <?php echo date("d-m-Y",strtotime($date));?></h1>
+<h1>Daily Pending Theatres  On <?php echo date("d-m-Y",strtotime($date));?></h1>
 <ol class="breadcrumb">
 <li><a href="<?php echo ROOT?>"><i class="fa fa-dashboard"></i> Home</a></li>
-<li><a href="#">Daily Show Report</a></li>
+<li><a href="#">Daily Pending Theatres</a></li>
 
 </ol>
 </section>
