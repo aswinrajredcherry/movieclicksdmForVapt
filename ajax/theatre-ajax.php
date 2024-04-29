@@ -305,8 +305,8 @@ switch ($action):
 		if($_SESSION['UTYPE']!=8){
     	$joinqry=" JOIN mv_usertheatre ut ON ut.th_id=td.th_id AND ut.u_id='$_SESSION[LOGGED]'";
 		}
-		$collrptarr = "SELECT  DATE_FORMAT(dm.dm_date,'%b %d,%Y') as dmdate ,SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS admin,SUM(dm.dm_bata+dm.dm_kfc) as exp,COUNT(sh.sh_id) as scnt,SUM(td_cnt*td_total) AS ttl,dm.dm_percent,dm.dm_bata,dm.dm_kfc,dm.dm_id,dm.dist_id FROM mv_ticket td  JOIN mv_show sh ON sh.sh_id=td.sh_id LEFT JOIN mv_dcrmaster dm on dm.th_id=td.th_id  
-		LEFT JOIN (SELECT SUM(amount) as amount,th_id,mv_id FROM mv_dist_payment GROUP BY th_id) as dp ON dp.th_id = sh.th_id AND dp.mv_id =$mvid $joinqry 
+		$collrptarr = "SELECT  DATE_FORMAT(dm.dm_date,'%b %d,%Y') as dmdate ,th_sname,SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS admin,SUM(dm.dm_bata+dm.dm_kfc) as exp,COUNT(sh.sh_id) as scnt,SUM(td_cnt*td_total) AS ttl,dm.dm_percent,dm.dm_bata,dm.dm_kfc,dm.dm_id,dm.dist_id FROM mv_ticket td  JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_theatre th ON th.th_id=td.th_id JOIN mv_dcrmaster dm on dm.th_id=td.th_id AND dm.dm_date=sh.sh_date
+		 $joinqry 
 		WHERE  sh.mv_id=$mvid and td.th_id=$thid  GROUP BY dm.dm_date ORDER BY td_id DESC LIMIT 7";
 		//  echo$collrptarr;
 		$data = $dcobj->rawQuery($collrptarr);

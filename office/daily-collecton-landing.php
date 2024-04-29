@@ -29,6 +29,7 @@ var rptdt="<?php echo date("d-m-Y",strtotime($date));?>";
 /*DATEPAGINATOR*/
 var options = {
 highlightToday: true,
+
 selectedDate: '<?php echo $date;?>',
 selectedDateFormat:  'YYYY-MM-DD',
 "autoclose": true,
@@ -79,6 +80,7 @@ thid=$(this).data("thid");
 mvid=$(this).data("mvid");
 dist=$(this).data("dist");
 thname=$(this).data("ttl");
+console.log(thname);
 $("#dmid").val(dmid);  
 $("#txtPrcent").val(percent);  
 $("#txtBata").val(bata);  
@@ -168,7 +170,7 @@ if($_SESSION['UTYPE']!=8){
 $collrptarr="SELECT mv.mv_title, SUM(cl.cl_count) AS occ, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,MAX(sh.sh_date)AS sh_date,th.th_sname,th.th_user,ds.dst_name as th_district,MAX(td_id) AS td_id,dm.dm_percent,dm.dm_file,dm.dm_bata,dm.dm_kfc,dm.dm_id,dm.dist_id,th.th_id,mv.mv_id,th.th_zone,mz.zn_name FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id  JOIN mv_class cl ON cl.cl_id=td.cl_id JOIN mv_theatre th ON th.th_id=td.th_id LEFT JOIN  mv_dcrmaster dm on dm.th_id=th.th_id AND mv.mv_id=dm.mv_id AND dm.dm_date LIKE '$date%' $joinqry JOIN mv_zone mz ON mz.zn_id = th.th_zone JOIN  mv_district ds ON ds.dst_id = th.th_district WHERE  sh.sh_ftime LIKE '$date%'  AND mv.mv_id='$_COOKIE[movieid]' GROUP BY sh.th_id,th.th_zone,th.th_sname,th.th_district,dm.dm_percent,dm.dm_bata,dm.dm_id,th.th_id,mv.mv_id ORDER BY  mz.zn_id ASC";
 $dcollrpt=$dcobj->rawQuery($collrptarr);
 
-//echo $collrptarr;
+// echo $collrptarr;
 ?>
 <div class="row">
 <div class="col-xs-12">
@@ -226,7 +228,8 @@ $grttl+=$colrpt["ttl"];
 <td><?php echo $colrpt["zn_name"];?></td>
 <td><?php echo $colrpt["th_district"];?></td>
 <!-- <td><?php echo $colrpt["th_user"];?></td> -->
-<td><a href="#" style="color: #428bca;font-weight: 600;" class='openModal' data-thid=<?php echo $colrpt["th_id"]?> data-mvid=<?php echo $colrpt["mv_id"]?>> <?php echo $colrpt["th_sname"]?> </a></td>
+
+<td><a href="#" style="color: black;font-weight: 600;text-decoration: underline;text-decoration-color: #c30001;" class='openModal' data-thid=<?php echo $colrpt["th_id"]?> data-mvid=<?php echo $colrpt["mv_id"]?>> <?php echo $colrpt["th_sname"]?> </a></td>
 <!-- <td><?php echo $colrpt["th_sname"];?></td> -->
 
 <!-- <td><?php echo $colrpt["mv_title"];?></td> -->
@@ -393,7 +396,7 @@ foreach ($dstar as $key => $dst) {
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title pull-left" id="mdlShowDetailLabel"> <b>Previous Collection </b></h5>
+        <h5 class="modal-title pull-left" id="mdlShowDetailLabel"><b>Previous Collection</b></h5>
         <button type="button" class="close" data-dismiss="modal" aria-label="Close">
           <span aria-hidden="true">&times;</span>
         </button>
@@ -402,7 +405,7 @@ foreach ($dstar as $key => $dst) {
        
       <table class="table table-bordered table-hover table-striped">
   <thead class="thead-dark">
-    <tr style="background-color: #428bca;color: white;">
+    <tr style="background-color: #c30001;color: white;">
       <th scope="col">#</th>
       <th scope="col">Date</th>
       <th scope="col">Audience</th>
@@ -439,7 +442,7 @@ foreach ($dstar as $key => $dst) {
     $("#dispWrp").html("");  
     thid=$(this).data("thid");
     mvid=$(this).data("mvid");
-
+   
     
     $.ajax({
       url: '<?php echo ROOT?>ajax/theatre-ajax.php',
@@ -447,18 +450,18 @@ foreach ($dstar as $key => $dst) {
       data: {"action": 'get7shdetail',"thid":thid,"mvid":mvid},
     })
     .done(function(response) {
-      console.log(response);
+      // console.log(response);
           // clicked=false;
           try{
           jsnresp=$.parseJSON(response);
           if(jsnresp.status=="done"){
+
+
            
           $.each(jsnresp.data,function(index,elm){
             date=elm.dmdate;
             cnt=elm.cnt;
             scnt=elm.scnt;
-
-
             exp=elm.exp;
             ttl=elm.exp;
             admin=elm.admin;
