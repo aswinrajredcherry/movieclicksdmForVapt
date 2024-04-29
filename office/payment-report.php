@@ -161,7 +161,7 @@ $counter++;?>
 <td><?php echo number_format($grsar[$id],2);?></td>
 <td><?php echo IND_money_format(round($share[$id],2));?></td>
 <td><?php echo IND_money_format(round($th["amount"],2));?></td>
-<td><?php echo IND_money_format(round($share[$id]-$th["amount"]),2):"";?></td> 
+<td><?php echo IND_money_format(round($share[$id]-$th["amount"]),2);?></td> 
 </tr>
 <?php endforeach;?>
 
