@@ -222,10 +222,8 @@ $prc=$shr["dm_percent"];
 $dtsc[$shr["dm_date"]]+=($shr["sccnt"]);
 $dtth[$shr["dm_date"]]+=($shr["thcnt"]);
 $dtshow[$shr["dm_date"]]+=($shr["scnt"]);
-$dtcnt[$shr["dm_date"]]+=($shr["cnt"]);
+$dtcnt[$shr["dm_date"]]+=($shr["cnt"]*$shr["scnt"]);
 $dtaud[$shr["dm_date"]]+=($shr["aud"]);
-
-
 $dtnet[$shr["dm_date"]]+=($net-$otamt);
 $share[$shr["dm_date"]]+=(($net-$otamt)*($prc/100));
 }
@@ -251,15 +249,9 @@ $share[$shr["dm_date"]]+=(($net-$otamt)*($prc/100));
 <th width="8%" >Theatres</th>
 <th width="8%" >Screens</th>
 <th width="10%">Audience</th>
-
-<!-- <th width="10%" >Shows</th> -->
 <th width="10%" >Net</th>
 <th width="10%">Share</th>
-
 <th width="10%">Occupancy</th>
-
-
-
 </tr>
 
 </thead>
@@ -279,8 +271,6 @@ $occ=($dtcnt[$index] == 0) ? "Nil" : ($dtaud[$index]/$dtcnt[$index])*100;
 <td><?php echo $dtth[$index]?></td>
 <td><?php echo $dtsc[$index]?></td>
 <td><?php echo $dtaud[$index]?></td>
-
-<!-- <td><?php echo $dtshow[$index]?></td> -->
 <td><?php echo IND_money_format(round($net,2))." L";?></td>
 <td><?php echo IND_money_format(round($shr,2))." L";?></td>
 <td><?php echo ($occ == "Nil") ? "<div style='color:red;font-weight:bolder;text-align:center;'>Nil</div>" : number_format($occ) . " %"; ?></td>
