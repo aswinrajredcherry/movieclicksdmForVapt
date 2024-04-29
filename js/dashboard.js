@@ -85,7 +85,7 @@ $(function () {
   
 function share(opt=0)
   {
-    let lbl=["Cummulative : ","Today : "];
+    let lbl=["Overall : ","Today : "];
     let elm=["#curdayshre","#toshare"];
     $.ajax({
        url: ROOT+'ajax/chart-ajax.php',

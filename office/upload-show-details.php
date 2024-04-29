@@ -293,8 +293,9 @@ $dcobj->where("ut.u_id",$_SESSION["LOGGED"]);
 
 $dcobj->join("mv_mvtheatre mt","th.th_id=mt.th_id AND mt.dist_id='$_SESSION[DIST]' AND mt.mv_id='$_COOKIE[movieid]'");
 $dcobj->join("mv_show sh","sh.mv_id=mt.mv_id AND sh.sc_id=sc.sc_id AND sh.sh_date LIKE '$date%'","LEFT");
+$dcobj->join("mv_district ds","ds.dst_id=th.th_district","LEFT");
 $dcobj->orderBy("th.th_sname,sh.sh_ftime","ASC");
-$res=$dcobj->get("mv_screen sc",null,"sc.sc_id,sc.sc_name,th.th_sname,th.th_id,th.th_district,th.th_town,DATE_FORMAT(sh.sh_ftime,'%h:%i %p') as shtime,sh.sh_id");
+$res=$dcobj->get("mv_screen sc",null,"sc.sc_id,sc.sc_name,th.th_sname,th.th_id,ds.dst_name as th_district,th.th_town,DATE_FORMAT(sh.sh_ftime,'%h:%i %p') as shtime,sh.sh_id");
 //echo $dcobj->getLastQuery();
 foreach($res as $data){
 $screens[$data["sc_id"]]=Array("thid"=>$data["th_id"],"sc_name"=>$data["sc_name"],"th_sname"=>$data["th_sname"],"th_district"=>$data["th_district"],"th_town"=>$data["th_town"]);

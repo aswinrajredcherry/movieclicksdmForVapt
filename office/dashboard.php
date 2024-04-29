@@ -66,7 +66,7 @@ $dashbj->join("mv_mvdistributor md","sh.mv_id=md.mv_id");
 $shcnt=$dashbj->getValue("mv_show sh","COUNT(sh.sh_id)");
 echo $shcnt?$shcnt:"--";
             ?></h4>
-              <h4>Cummulative : <?php 
+              <h4>Overall : <?php 
 if($_SESSION['UTYPE']!=8){
 $dashbj->join("mv_usertheatre ut","ut.th_id=sh.th_id AND ut.u_id='$_SESSION[LOGGED]'");
 }
@@ -99,7 +99,7 @@ $dashbj->where("sh.mv_id",$_COOKIE["movieid"]);
 $dashbj->join("mv_show sh","td.sh_id=sh.sh_id");
 $audience=$dashbj->getValue("mv_ticket td","SUM(td.td_cnt)");
 echo $audience?IND_money_format($audience):"--";?></h4>
-       <h4 id="wid2">Cummulative : <?php 
+       <h4 id="wid2">Overall : <?php 
 if($_SESSION['UTYPE']!=8){
 $dashbj->join("mv_usertheatre ut","ut.th_id=td.th_id AND ut.u_id='$_SESSION[LOGGED]'");
 }
@@ -134,7 +134,7 @@ $res=$dashbj->getOne("mv_ticket td","SUM(td.td_cnt*td.td_total) AS gross,SUM(td.
 $grs=$res["gross"]?$res["gross"]/100000:0;
 echo $grs?IND_money_format($grs)." L":"--";
             ?></h4>
-            <h4>Cummulative : <?php 
+            <h4>Overall : <?php 
 if($_SESSION['UTYPE']!=8){
 $dashbj->join("mv_usertheatre ut","ut.th_id=td.th_id AND ut.u_id='$_SESSION[LOGGED]'");
 }
@@ -160,7 +160,7 @@ echo $tgrs?IND_money_format($tgrs)." L":"--";
             $net=$res["net"]?$res["net"]/100000:0;
             echo $net?IND_money_format($net)." L":"--";
             ?></h4>
-            <h4>Cummulative : <?php 
+            <h4>Overall : <?php 
             $tnet=$tres["net"]?$tres["net"]/100000:0;
             echo $tnet?IND_money_format($tnet)." L":"--";
             ?></h4>
