@@ -142,11 +142,11 @@ $onttl=0;$ontkt=0;
 foreach($dcollrpt as $colrpt):
 
 $net=$colrpt["admin"]-($colrpt["exp"]/$colrpt["scnt"]);
-$countar[$colrpt["th_id"]]+=$th["cnt"];
+$countar[$colrpt["th_id"]]+=$colrpt["cnt"];
 $netar[$colrpt["th_id"]]+=$net;
 $grsar[$colrpt["th_id"]]+=$colrpt["ttl"];
 $share[$colrpt["th_id"]]+=$net*$colrpt["dm_percent"]/100;
-$theatres[$colrpt["th_id"]]=Array("zone"=>$colrpt["zn_name"],"dist"=>$colrpt["th_district"],"name"=>$colrpt["th_sname"]);
+$theatres[$colrpt["th_id"]]=Array("zone"=>$colrpt["zn_name"],"dist"=>$colrpt["th_district"],"name"=>$colrpt["th_sname"],"amount"=>$colrpt["amount"]);
 endforeach;
 //print_r($theatres);exit;
 foreach($theatres as $id=>$th):
@@ -157,14 +157,11 @@ $counter++;?>
 <td><?php echo $th["dist"];?></td>
 <td><?php echo $th["name"];?></td>
 <td><?php echo IND_money_format($countar[$id]);?></td>
-<!-- <td><?php echo $occpncy?number_format($occpncy,2) . " %":"Nill"; ?></td> -->
 <td><?php echo number_format($netar[$id],2);?></td>
 <td><?php echo number_format($grsar[$id],2);?></td>
-<!-- share -->
 <td><?php echo IND_money_format(round($share[$id],2));?></td>
-<!-- share -->
-<td><?php /*echo IND_money_format(round($colrpt["amount"],2));*/?></td>
-<td><?php /*echo $colrpt["dm_percent"]?IND_money_format(round($share-$colrpt["amount"]),2):"";*/?></td> 
+<td><?php echo IND_money_format(round($th["amount"],2));?></td>
+<td><?php echo IND_money_format(round($share[$id]-$th["amount"]),2):"";?></td> 
 </tr>
 <?php endforeach;?>
 
