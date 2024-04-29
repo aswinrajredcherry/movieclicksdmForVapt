@@ -165,9 +165,7 @@ $dcobj=new MysqliDb(HOST,USER,PWD,DB);
 if($_SESSION['UTYPE']!=8){
     $joinqry=" JOIN mv_usertheatre ut ON ut.th_id=th.th_id AND ut.u_id='$_SESSION[LOGGED]'";
 }
-//$collrptarr="SELECT mv.mv_title, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,MAX(sh.sh_date)AS sh_date,th.th_sname,th.th_user,th.th_district,MAX(td_id) AS td_id,dm.dm_percent,dm.dm_file,dm.dm_bata,dm.dm_kfc,dm.dm_id,dm.dist_id,th.th_id,mv.mv_id,th.th_zone FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id  JOIN mv_theatre th ON th.th_id=td.th_id LEFT JOIN  mv_dcrmaster dm on dm.th_id=th.th_id AND mv.mv_id=dm.mv_id AND dm.dm_date LIKE '$date%' $joinqry WHERE  sh.sh_ftime LIKE '$date%'  AND mv.mv_id='$_COOKIE[movieid]' GROUP BY sh.th_id,th.th_zone,th.th_sname,th.th_district,dm.dm_percent,dm.dm_bata,dm.dm_id,th.th_id,mv.mv_id ORDER BY td_id DESC";
-
-$collrptarr="SELECT mv.mv_title, SUM(cl.cl_count) AS occ, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,MAX(sh.sh_date)AS sh_date,th.th_sname,th.th_user,ds.dst_name as th_district,MAX(td_id) AS td_id,dm.dm_percent,dm.dm_file,dm.dm_bata,dm.dm_kfc,dm.dm_id,dm.dist_id,th.th_id,mv.mv_id,th.th_zone,mz.zn_name FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id  JOIN mv_class cl ON cl.cl_id=td.cl_id JOIN mv_theatre th ON th.th_id=td.th_id LEFT JOIN  mv_dcrmaster dm on dm.th_id=th.th_id AND mv.mv_id=dm.mv_id AND dm.dm_date LIKE '$date%' $joinqry JOIN mv_zone mz ON mz.zn_id = th.th_zone JOIN  mv_district ds ON ds.dst_id = th.th_district WHERE  sh.sh_ftime LIKE '$date%'  AND mv.mv_id='$_COOKIE[movieid]' GROUP BY sh.th_id,th.th_zone,th.th_sname,th.th_district,dm.dm_percent,dm.dm_bata,dm.dm_id,th.th_id,mv.mv_id ORDER BY mz.zn_id,td_id DESC";
+$collrptarr="SELECT mv.mv_title, SUM(cl.cl_count) AS occ, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,MAX(sh.sh_date)AS sh_date,th.th_sname,th.th_user,ds.dst_name as th_district,MAX(td_id) AS td_id,dm.dm_percent,dm.dm_file,dm.dm_bata,dm.dm_kfc,dm.dm_id,dm.dist_id,th.th_id,mv.mv_id,th.th_zone,mz.zn_name FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id  JOIN mv_class cl ON cl.cl_id=td.cl_id JOIN mv_theatre th ON th.th_id=td.th_id LEFT JOIN  mv_dcrmaster dm on dm.th_id=th.th_id AND mv.mv_id=dm.mv_id AND dm.dm_date LIKE '$date%' $joinqry JOIN mv_zone mz ON mz.zn_id = th.th_zone JOIN  mv_district ds ON ds.dst_id = th.th_district WHERE  sh.sh_ftime LIKE '$date%'  AND mv.mv_id='$_COOKIE[movieid]' GROUP BY sh.th_id,th.th_zone,th.th_sname,th.th_district,dm.dm_percent,dm.dm_bata,dm.dm_id,th.th_id,mv.mv_id ORDER BY  mz.zn_id ASC";
 $dcollrpt=$dcobj->rawQuery($collrptarr);
 
 //echo $collrptarr;
@@ -185,23 +183,23 @@ $dcollrpt=$dcobj->rawQuery($collrptarr);
 <table id="tblDcm" class="table table-bordered table-hover">
 <thead>
 <tr>
-<th width="8%" >Si NO</th>
+<th width="5%" >Si NO</th>
 <th width="10%" >Zone</th>
 <th width="10%" >District</th>
-<!-- <th width="10%" >Username</th> -->
 <th width="15%" >Theatre</th>
-<th width="15%" >Movie</th>
+<!-- <th width="15%" >Movie</th> -->
 <th width="10%" >Audience</th>
-<th width="10%" >Occupancy</th>
 <!-- <th width="10%" >Actual seat</th> -->
 
 
 <th width="10%" >Net</th>
-<th width="10%" >GST</th>
 <th width="10%" >Gross</th>
+<th width="10%" >Occupancy</th>
+<th width="10%" >GST</th>
+
 <th width="10%" >Bata</th>
 <th width="10%" >KFC</th>
-<th width="20%" class='noprint'>Action</th>
+<th width="10%" class='noprint'>Action</th>
 </tr>
 
 </thead>
@@ -231,15 +229,15 @@ $grttl+=$colrpt["ttl"];
 <td><a href="#" style="color: #428bca;font-weight: 600;" class='openModal' data-thid=<?php echo $colrpt["th_id"]?> data-mvid=<?php echo $colrpt["mv_id"]?>> <?php echo $colrpt["th_sname"]?> </a></td>
 <!-- <td><?php echo $colrpt["th_sname"];?></td> -->
 
-<td><?php echo $colrpt["mv_title"];?></td>
+<!-- <td><?php echo $colrpt["mv_title"];?></td> -->
 <td><?php echo $colrpt["cnt"];?></td>
- <td align="center" style="background-color: <?php echo $bg_color; ?>"><?php echo ($occpncy == "Nil") ? "<div style='color:red;font-weight:bolder;text-align:center;'>Nil</div>" : number_format($occpncy) . " %"; ?></td>
  <!-- <td><?php echo $colrpt["occ"];?></td> -->
 
 
 <td><?php echo number_format($colrpt["net"],2);?></td>
-<td><?php echo number_format($colrpt["gst"],2);?></td>
 <td><?php echo number_format($colrpt["ttl"],2);?></td> 
+<td align="center" style="background-color: <?php echo $bg_color; ?>"><?php echo ($occpncy == "Nil") ? "<div style='color:red;font-weight:bolder;text-align:center;'>Nil</div>" : number_format($occpncy) . " %"; ?></td>
+<td><?php echo number_format($colrpt["gst"],2);?></td>
 <td><?php echo number_format($colrpt["dm_bata"],2);?></td>
 <td><?php echo number_format($colrpt["dm_kfc"],2);?></td>
 <td class='noprint'>

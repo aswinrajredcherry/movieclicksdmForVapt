@@ -33,7 +33,7 @@ $curdist=$_SESSION["DIST"]?$_SESSION["DIST"]:$dist;
   $(function () {
 var saving=false;    
 $(".dp").flatpickr({dateFormat: "Y-m-d",maxDate:"today"});
-$('.selRep').selectpicker({"width":"200px","liveSearch":true});
+$('.selRep').selectpicker({"width":"280px","liveSearch":true});
 $('#tblRep').DataTable({
 "paging": true,
 "lengthChange": false,
@@ -103,7 +103,7 @@ $(btn).removeAttr("disabled").html("Update");
               
               <?php
               $movobj->where("r_status",9,"!=");
-              $reps=$movobj->get("mv_rep",null,"r_id,r_name");
+              $reps=$movobj->get("mv_rep",null,"r_id,r_name,r_mobile");
               $movobj->orderBy("th.th_sname","ASC");
               $movobj->groupBy("mt.mt_id,th.th_id");
               $movobj->join("mv_mvtheatre mt","th.th_id=mt.th_id AND mt.dist_id=$curdist AND mt.mv_id=$mvid");
@@ -135,7 +135,7 @@ $(btn).removeAttr("disabled").html("Update");
                       <input type="hidden" name="mtId" value="<?php echo $threp["mt_id"]?>">
 
                   <div class="input-group">
-                      <select class="form-control selRep" name="selRep[]" multiple="multiple"><?php foreach($reps as $rep){$selected=in_array($rep["r_id"], $curep)?"selected='selected'":"";echo  "<option $selected value='$rep[r_id]'>$rep[r_name]</option>";}?></select>
+                      <select class="form-control selRep" name="selRep[]" multiple="multiple"><?php foreach($reps as $rep){$selected=in_array($rep["r_id"], $curep)?"selected='selected'":"";echo  "<option $selected value='$rep[r_id]'>$rep[r_name] ($rep[r_mobile])</option>";}?></select>
                       <span class="input-group-btn">
                         <button class="btn btn-danger btnSubmit">Update</button>
                       </span>

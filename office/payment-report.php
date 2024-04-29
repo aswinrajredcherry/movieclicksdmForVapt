@@ -104,7 +104,7 @@ dm.dm_bata,dm.dm_kfc,dm.dm_id,dm.dist_id,th.th_id,mv.mv_id,th.th_zone,dp.amount,
 JOIN mv_class cl ON cl.cl_id=td.cl_id JOIN mv_theatre th ON th.th_id=td.th_id LEFT JOIN 
   mv_dcrmaster dm on dm.th_id=th.th_id AND mv.mv_id=dm.mv_id  
    LEFT JOIN (SELECT SUM(amount) as amount,th_id,mv_id FROM mv_dist_payment GROUP BY th_id) as dp ON dp.th_id = th.th_id AND dp.mv_id = mv.mv_id $joinqry JOIN mv_zone mz ON mz.zn_id = th.th_zone 
-WHERE  mv.mv_id='$_COOKIE[movieid]'  GROUP BY th.th_zone,th.th_sname,th.th_district,th.th_id,mv.mv_id ORDER BY td_id DESC";
+WHERE  mv.mv_id='$_COOKIE[movieid]'  GROUP BY th.th_zone,th.th_sname,th.th_district,th.th_id,mv.mv_id ORDER BY mz.zn_id ASC";
 //echo $collrptarr;AND th.th_id=105
 //ini_set("display_errors", 1);
 $dcollrpt=$dcobj->rawQuery($collrptarr);
@@ -130,9 +130,9 @@ $dcollrpt=$dcobj->rawQuery($collrptarr);
 <th width="10%" >Zone</th>
 <th width="10%" >District</th>
 <th width="15%" >Theatre</th>
-<th width="15%" >Movie</th>
+<!-- <th width="15%" >Movie</th> -->
 <th width="10%" >Audience</th>
-<th width="10%" >Occupancy(%)</th>
+<!-- <th width="10%" >Occupancy(%)</th> -->
 <th width="10%" >Net</th>
 <th width="10%" >Gross</th>
 <th width="10%" >Share</th>
@@ -163,9 +163,9 @@ $share=$net*$colrpt["dm_percent"]/100;
 <td><?php echo $colrpt["zn_name"];?></td>
 <td><?php echo $colrpt["th_district"];?></td>
 <td><?php echo $colrpt["th_sname"];?></td>
-<td><?php echo $colrpt["mv_title"];?></td>
+<!-- <td><?php echo $colrpt["mv_title"];?></td> -->
 <td><?php echo $colrpt["cnt"];?></td>
-<td><?php echo $occpncy?number_format($occpncy,2) . " %":"Nill"; ?></td>
+<!-- <td><?php echo $occpncy?number_format($occpncy,2) . " %":"Nill"; ?></td> -->
 <td><?php echo number_format($net,2);?></td>
 <td><?php echo number_format($colrpt["ttl"],2);?></td>
 <!-- share -->
