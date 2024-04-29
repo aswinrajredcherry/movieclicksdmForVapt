@@ -99,8 +99,9 @@ if($_SESSION['UTYPE']!=8){
 
 $collrptarr="SELECT mv.mv_title, SUM(cl.cl_count) AS occ, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS admin,SUM(dm.dm_bata+dm.dm_kfc) as exp,
 COUNT(sh.sh_id) as scnt,SUM(td_cnt*td_total) AS ttl,
-SUM(td_gst*td_cnt) AS gst,MAX(sh.sh_date)AS sh_date,th.th_sname,th.th_user,ds.dst_name as th_district,MAX(td_id) AS td_id,dm.dm_percent,dm.dm_bata,dm.dm_kfc,dm.dm_id,dm.dist_id,th.th_id,mv.mv_id,th.th_zone,dp.amount, mz.zn_name FROM mv_ticket td  JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id JOIN mv_class cl ON cl.cl_id=td.cl_id JOIN mv_theatre th ON th.th_id=td.th_id LEFT JOIN mv_dcrmaster dm on dm.th_id=th.th_id AND mv.mv_id=dm.mv_id AND dm.dm_date =sh.sh_date JOIN mv_zone mz ON mz.zn_id = th.th_zone JOIN  mv_district ds ON ds.dst_id = th.th_district LEFT JOIN (SELECT SUM(amount) as amount,th_id,mv_id FROM mv_dist_payment GROUP BY th_id) as dp ON dp.th_id = th.th_id AND dp.mv_id = mv.mv_id $joinqry   WHERE  mv.mv_id='$_COOKIE[movieid]'  GROUP BY th.th_zone,th.th_sname,th.th_district,th.th_id,mv.mv_id ORDER BY mz.zn_id,ds.dst_id ASC";
-//echo $collrptarr;AND th.th_id=105
+SUM(td_gst*td_cnt) AS gst,MAX(sh.sh_date)AS sh_date,th.th_sname,th.th_user,ds.dst_name as th_district,MAX(td_id) AS td_id,dm.dm_percent,dm.dm_bata,dm.dm_kfc,dm.dm_id,dm.dist_id,th.th_id,mv.mv_id,th.th_zone,dp.amount, mz.zn_name FROM mv_ticket td  JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id JOIN mv_class cl ON cl.cl_id=td.cl_id JOIN mv_theatre th ON th.th_id=td.th_id LEFT JOIN mv_dcrmaster dm on dm.th_id=th.th_id AND mv.mv_id=dm.mv_id AND dm.dm_date =sh.sh_date JOIN mv_zone mz ON mz.zn_id = th.th_zone JOIN  mv_district ds ON ds.dst_id = th.th_district LEFT JOIN (SELECT SUM(amount) as amount,th_id,mv_id FROM mv_dist_payment GROUP BY th_id) as dp ON dp.th_id = th.th_id AND dp.mv_id = mv.mv_id $joinqry   WHERE  mv.mv_id='$_COOKIE[movieid]'  GROUP BY th.th_zone,th.th_sname,th.th_district,dm.dm_percent,th.th_id,mv.mv_id ORDER BY mz.zn_id,ds.dst_id ASC";
+//echo $collrptarr;
+//AND th.th_id=105
 //ini_set("display_errors", 1);
 $dcollrpt=$dcobj->rawQuery($collrptarr);
 // testing
@@ -122,7 +123,6 @@ $dcollrpt=$dcobj->rawQuery($collrptarr);
 <th width="10%" >Zone</th>
 <th width="10%" >District</th>
 <th width="15%" >Theatre</th>
-<!-- <th width="15%" >Movie</th> -->
 <th width="10%" >Audience</th>
 <!-- <th width="10%" >Occupancy(%)</th> -->
 <th width="10%" >Net</th>
@@ -136,38 +136,35 @@ $dcollrpt=$dcobj->rawQuery($collrptarr);
 </thead>
 <tbody>
 <?php
-$editperm=check_access("dcr_edit");
-$delperm=check_access("dcr_delete");
 $counter=0;$ongttl=0;
 $grttl=0; $oftkt=0;$ttlnet=0;$ttlgst=0;
 $onttl=0;$ontkt=0;
 foreach($dcollrpt as $colrpt):
-$counter++;
-$occpncy=$colrpt["occ"] ? (($colrpt["cnt"] / $colrpt["occ"]) * 100): 0 ;
-$bg_color = ($occpncy < 20) ? '#ff4445' : (($occpncy < 25) ? 'orange' : 'white');
+
 $net=$colrpt["admin"]-($colrpt["exp"]/$colrpt["scnt"]);
-$share=$net*$colrpt["dm_percent"]/100;
-?>
+$countar[$colrpt["th_id"]]+=$th["cnt"];
+$netar[$colrpt["th_id"]]+=$net;
+$grsar[$colrpt["th_id"]]+=$colrpt["ttl"];
+$share[$colrpt["th_id"]]+=$net*$colrpt["dm_percent"]/100;
+$theatres[$colrpt["th_id"]]=Array("zone"=>$colrpt["zn_name"],"dist"=>$colrpt["th_district"],"name"=>$colrpt["th_sname"]);
+endforeach;
+//print_r($theatres);exit;
+foreach($theatres as $id=>$th):
+$counter++;?>
 <tr>
 <td><?php echo $counter?></td>
-<td><?php echo $colrpt["zn_name"];?></td>
-<td><?php echo $colrpt["th_district"];?></td>
-<td><?php echo $colrpt["th_sname"];?></td>
-<!-- <td><?php echo $colrpt["mv_title"];?></td> -->
-<td><?php echo IND_money_format($colrpt["cnt"]);?></td>
+<td><?php echo $th["zone"];?></td>
+<td><?php echo $th["dist"];?></td>
+<td><?php echo $th["name"];?></td>
+<td><?php echo IND_money_format($countar[$id]);?></td>
 <!-- <td><?php echo $occpncy?number_format($occpncy,2) . " %":"Nill"; ?></td> -->
-<td><?php echo number_format($net,2);?></td>
-<td><?php echo number_format($colrpt["ttl"],2);?></td>
+<td><?php echo number_format($netar[$id],2);?></td>
+<td><?php echo number_format($grsar[$id],2);?></td>
 <!-- share -->
-<td><?php echo $colrpt["dm_percent"]?IND_money_format(round($share,2)):"Nil";?></td>
+<td><?php echo IND_money_format(round($share[$id],2));?></td>
 <!-- share -->
-
-<td><?php echo IND_money_format(round($colrpt["amount"],2));?></td>
-<td><?php echo $colrpt["dm_percent"]?IND_money_format(round($share-$colrpt["amount"]),2):"";?></td> 
-
-
-
-
+<td><?php /*echo IND_money_format(round($colrpt["amount"],2));*/?></td>
+<td><?php /*echo $colrpt["dm_percent"]?IND_money_format(round($share-$colrpt["amount"]),2):"";*/?></td> 
 </tr>
 <?php endforeach;?>
 
