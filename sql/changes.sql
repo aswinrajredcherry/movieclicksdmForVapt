@@ -10,3 +10,19 @@ UPDATE `mv_theatre` SET th_zone=2 WHERE th_zone="Kottayam Zone";
 UPDATE `mv_theatre` SET th_zone=3 WHERE th_zone="Ernakulam Zone"; 
 UPDATE `mv_theatre` SET th_zone=4 WHERE th_zone="Palakkad Zone"; 
 UPDATE `mv_theatre` SET th_zone=5 WHERE th_zone="Malabar Zone"; 
+
+
+UPDATE `mv_theatre` SET th_district=1 WHERE th_district="Thiruvananthapuram";
+UPDATE `mv_theatre` SET th_district=2 WHERE th_district="Kollam"; 
+UPDATE `mv_theatre` SET th_district=3 WHERE th_district="Pathanamthitta"; 
+UPDATE `mv_theatre` SET th_district=4 WHERE th_district="Alapuzha"; 
+UPDATE `mv_theatre` SET th_district=5 WHERE th_district="Kottayam"; 
+UPDATE `mv_theatre` SET th_district=6 WHERE th_district="Idukki"; 
+UPDATE `mv_theatre` SET th_district=7 WHERE th_district="Ernakulam"; 
+UPDATE `mv_theatre` SET th_district=8 WHERE th_district="Thrissur"; 
+UPDATE `mv_theatre` SET th_district=9 WHERE th_district="Palakkad"; 
+UPDATE `mv_theatre` SET th_district=10 WHERE th_district="Malappuram"; 
+UPDATE `mv_theatre` SET th_district=11 WHERE th_district="Kozhikode"; 
+UPDATE `mv_theatre` SET th_district=12 WHERE th_district="Wayanad"; 
+UPDATE `mv_theatre` SET th_district=13 WHERE th_district="Kannur"; 
+UPDATE `mv_theatre` SET th_district=14 WHERE th_district="Kasaragod"; 

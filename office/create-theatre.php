@@ -338,8 +338,8 @@ echo "<option data-id='$zone[zn_id]' $selected value='$zone[zn_id]'>$zone[zn_nam
 $thobj->where("dst_status",0);
 $districts=$thobj->get("mv_district",null,"zn_id,dst_name,dst_id");
 foreach($districts as $dst){
-$selected=$single["th_district"]==$dst["dst_name"]?"selected='selected'":"";
-echo "<option data-zone='$dst[zn_id]' data-id='$dst[dst_id]' $selected value='$dst[dst_name]'>$dst[dst_name]</option>"; 
+$selected=$single["th_district"]==$dst["dst_id"]?"selected='selected'":"";
+echo "<option data-zone='$dst[zn_id]' data-id='$dst[dst_id]' $selected value='$dst[dst_id]'>$dst[dst_name]</option>"; 
 }
 ?></select> 
 </div>

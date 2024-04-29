@@ -19,8 +19,8 @@ $chartobj->where("tm.mv_id",$_COOKIE["movieid"]);
 $chartobj->orderBy("d.dst_id","ASC");              
 $chartobj->groupBy("label,d.dst_id");
 $chartobj->join("mv_theatre th","th.th_id=tm.th_id");
-$chartobj->join("mv_district d","d.dst_name=th.th_district");
-$res["data"]=$chartobj->get("mv_ticket tm",null,"th.th_district as label,SUM(td_cnt) AS value");
+$chartobj->join("mv_district d","d.dst_id=th.th_district");
+$res["data"]=$chartobj->get("mv_ticket tm",null,"d.dst_name as label,SUM(td_cnt) AS value");
 $res["status"]="done";
 echo json_encode($res,JSON_NUMERIC_CHECK);
 break;
@@ -35,11 +35,11 @@ $chartobj->where("sh.mv_id",$_COOKIE["movieid"]);
 $chartobj->orderBy("d.dst_id","ASC");              
 $chartobj->groupBy("label,d.dst_id");
 $chartobj->join("mv_theatre th","th.th_id=sh.th_id");
-$chartobj->join("mv_district d","d.dst_name=th.th_district");
+$chartobj->join("mv_district d","d.dst_id=th.th_district");
 if($_SESSION['UTYPE']!=8){
 	$chartobj->join("mv_usertheatre ut","ut.th_id=th.th_id AND ut.u_id='$_SESSION[LOGGED]'");
 	}
-$res["data"]=$chartobj->get("mv_show sh",null,"th.th_district as label,COUNT(sh_id) AS value");
+$res["data"]=$chartobj->get("mv_show sh",null,"d.dst_name as label,COUNT(sh_id) AS value");
 $res["status"]="done";
 echo json_encode($res,JSON_NUMERIC_CHECK);
 break;
@@ -54,8 +54,8 @@ $chartobj->where("tm.mv_id",$_COOKIE["movieid"]);
 $chartobj->orderBy("d.dst_id","ASC");              
 $chartobj->groupBy("label,d.dst_id");
 $chartobj->join("mv_theatre th","th.th_id=tm.th_id");
-$chartobj->join("mv_district d","d.dst_name=th.th_district");
-$res["data"]=$chartobj->get("mv_ticket tm",null,"th.th_district as label,ROUND(SUM(td_cnt*td_total),2) AS value");
+$chartobj->join("mv_district d","d.dst_id=th.th_district");
+$res["data"]=$chartobj->get("mv_ticket tm",null,"d.dst_name as label,ROUND(SUM(td_cnt*td_total),2) AS value");
 $res["status"]="done";
 echo json_encode($res,JSON_NUMERIC_CHECK);
 break;
@@ -70,8 +70,8 @@ $chartobj->where("tm.mv_id",$_COOKIE["movieid"]);
 $chartobj->orderBy("d.dst_id","ASC");              
 $chartobj->groupBy("label,d.dst_id");
 $chartobj->join("mv_theatre th","th.th_id=tm.th_id");
-$chartobj->join("mv_district d","d.dst_name=th.th_district");
-$res["data"]=$chartobj->get("mv_ticket tm",null,"th.th_district as label,ROUND(SUM(td_cnt*td_admin),2) AS value");
+$chartobj->join("mv_district d","d.dst_id=th.th_district");
+$res["data"]=$chartobj->get("mv_ticket tm",null,"d.dst_name as label,ROUND(SUM(td_cnt*td_admin),2) AS value");
 $res["status"]="done";
 echo json_encode($res,JSON_NUMERIC_CHECK);
 break;
@@ -89,8 +89,8 @@ $chartobj->join("mv_theatre th","th.th_id=sh.th_id");
 if($_SESSION['UTYPE']!=8){
 $chartobj->join("mv_usertheatre ut","ut.th_id=th.th_id AND ut.u_id='$_SESSION[LOGGED]'");
 }
-$chartobj->join("mv_district d","d.dst_name=th.th_district");
-$res["data"]=$chartobj->get("mv_show sh",null,"th.th_district as label,COUNT(DISTINCT sh.th_id) AS value");
+$chartobj->join("mv_district d","d.dst_id=th.th_district");
+$res["data"]=$chartobj->get("mv_show sh",null,"d.dst_name as label,COUNT(DISTINCT sh.th_id) AS value");
 $res["status"]="done";
 echo json_encode($res,JSON_NUMERIC_CHECK);
 break;
@@ -107,8 +107,8 @@ $chartobj->join("mv_theatre th","th.th_id=sh.th_id");
 if($_SESSION['UTYPE']!=8){
 $chartobj->join("mv_usertheatre ut","ut.th_id=th.th_id AND ut.u_id='$_SESSION[LOGGED]'");
 }
-$chartobj->join("mv_district d","d.dst_name=th.th_district");
-$res["data"]=$chartobj->get("mv_show sh",null,"th.th_district as label,COUNT(DISTINCT sh.sc_id) AS value");
+$chartobj->join("mv_district d","d.dst_id=th.th_district");
+$res["data"]=$chartobj->get("mv_show sh",null,"d.dst_name as label,COUNT(DISTINCT sh.sc_id) AS value");
 $res["status"]="done";
 echo json_encode($res,JSON_NUMERIC_CHECK);
 break;

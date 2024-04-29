@@ -67,9 +67,10 @@ echo check_access("create_theatre",'<a class="btn btn-primary" href="'.ADMINROOT
               $delperm=check_access("delete_theatre");
               $thobj=new MysqliDb(HOST,USER,PWD,DB); 
               $thobj->where("th_status",0);
-              $thobj->orderBy("th_zone");
-              $thobj->join("mv_zone mz","mz.zn_id=mv_theatre.th_zone");
-              $tharray=$thobj->get("mv_theatre",null,"th_id,th_sname,th_zone,th_district,th_town,th_mobile,th_email,th_gst,th_pan,mz.zn_name");
+              $thobj->orderBy("th_zone","ASC");
+              $thobj->join("mv_zone mz","mz.zn_id=th.th_zone");
+              $thobj->join("mv_district ds ","ds.dst_id = th.th_district");
+              $tharray=$thobj->get("mv_theatre th",null,"th.th_id,th.th_sname,th.th_zone,ds.dst_name as th_district,th_town,th_mobile,th_email,th_gst,th_pan,mz.zn_name");
               if($thobj->count){
               ?>
               <table id="tblMov" class="table table-bordered table-hover">
