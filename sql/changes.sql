@@ -26,3 +26,6 @@ UPDATE `mv_theatre` SET th_district=11 WHERE th_district="Kozhikode";
 UPDATE `mv_theatre` SET th_district=12 WHERE th_district="Wayanad"; 
 UPDATE `mv_theatre` SET th_district=13 WHERE th_district="Kannur"; 
 UPDATE `mv_theatre` SET th_district=14 WHERE th_district="Kasaragod"; 
+
+INSERT INTO `mv_menumaster` (`mm_id`, `mm_title`, `mm_url`, `mm_icon`, `mm_display`, `mm_utype`, `mm_order`) VALUES (NULL, 'Performance Reports', NULL, 'fa fa-file-text-o', '1', '0', '8') ;
+INSERT INTO `mv_menudetail` (`md_id`, `md_icon`, `mm_id`, `md_slug`, `md_titile`, `md_url`, `md_menu`, `md_order`) VALUES (NULL, 'fa fa-file-text', '8', 'district_report', 'District Report', 'district-report', '1', '0') ;
