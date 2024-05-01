@@ -1,1 +1,325 @@
-<?php echo "district report";?>
+<?php
+include("template.php");
+
+head("Movieclick - Day Wise District Report");
+main_nav();
+ini_set("display_errors",0);
+
+// $date=$_GET["txtDate"]?$_GET["txtDate"]:date("Y-m-d");
+// $today=date("Y-m-d");
+$dtarr=explode("to",$_GET["txtDate"]);
+// print_r($dtarr);
+
+$tdt=$dtarr[1]?$dtarr[1]:date('d-m-Y');
+$fdt = $dtarr[0]?$dtarr[0]:date("d-m-Y",strtotime("-7 day". $tdt));
+
+?>
+<style type="text/css">
+
+.dropleft{right: 100%!important;left: auto!important;top: -10px!important;}
+</style>
+<script src="<?php echo ROOT?>js/bootstrap-datepaginator.js"></script>
+<link rel="stylesheet" href="<?php echo ROOT?>plugins/datatables/dataTables.bootstrap.css">
+<script src="<?php echo ROOT?>plugins/datatables/jquery.dataTables.min.js"></script>
+<script src="<?php echo ROOT?>plugins/datatables/dataTables.bootstrap.min.js"></script>
+
+<link rel="stylesheet" href="<?php echo ROOT?>css/flatpickr.min.css">
+<script src="<?php echo ROOT?>js/flatpickr.min.js"></script>
+<script>
+$(document).ready(function(){
+$('#tblDcm').DataTable({
+"paging": true,
+"lengthChange": false,
+"searching": false,
+"ordering": true,
+"info": true,
+"autoWidth": false,
+"pageLength": 100,
+"aaSorting": [],
+"footerCallback": function ( row, data, start, end, display ) {
+            var api = this.api(), data;
+            // Remove the formatting to get integer data for summation
+            var intVal = function ( i ) {
+                return typeof i === 'string' ?
+                    i.replace(/[\$,]/g, '')*1 :
+                    typeof i === 'number' ?
+                        i : 0;
+            };
+           
+            gross = api
+            .column( 6,{search:'applied', order:'applied'})
+                .data()
+                .reduce( function (a, b) {
+                  return (intVal(a) + intVal(b)).toFixed(0);
+               
+                }, 0 ); 
+            thr = api
+            .column( 2,{search:'applied', order:'applied'})
+                .data()
+                .reduce( function (a, b) {
+                  return (intVal(a) + intVal(b)).toFixed(0);
+               
+                }, 0 );
+            shws = api
+            .column( 3,{search:'applied', order:'applied'})
+                .data()
+                .reduce( function (a, b) {
+                  return (intVal(a) + intVal(b)).toFixed(0);
+               
+                }, 0 );
+            aud = api
+            .column( 4,{search:'applied', order:'applied'})
+                .data()
+                .reduce( function (a, b) {
+                  return (intVal(a) + intVal(b)).toFixed(0);
+               
+                }, 0 );
+            net = api
+            .column( 5,{search:'applied', order:'applied'})
+                .data()
+                .reduce( function (a, b) {
+                  
+                  return (intVal(a) + intVal(b)).toFixed(0);
+               
+                }, 0 );
+
+                $( api.column(6).footer()).html(gross);
+                $( api.column(2).footer()).html(thr);
+                $( api.column(3).footer()).html(shws);
+                $( api.column(4).footer()).html(aud);
+                $( api.column(5).footer()).html(net);
+
+
+              
+            
+            }
+});    
+// Date Range Selector
+
+var rptdt="<?php echo date("d-m-Y",strtotime($date));?>";
+wekdt="<?php echo $wekdt?>";
+fdt="<?php echo $fdt?>";
+tdt="<?php echo $tdt?>";
+flatpickr("#txtdt", { mode: "range",
+maxDate: "today",
+dateFormat: "d-m-Y",
+defaultDate: [fdt, tdt],
+// defaultDate: "today",
+
+onChange: function(selectedDates, dateStr, instance){
+var fdt=selectedDates[0]?convert(selectedDates[0]):"";
+var tdt=selectedDates[1]?convert(selectedDates[1]):"";
+if(fdt && tdt){
+
+
+//getreport();
+// window.location="<?php echo ROOT?>district-report/"+dateStr.replaceAll(" ",'');
+// window.location="<?php echo ROOT?>district-report/"+fdt+"to"+tdt;
+location.href = '<?php echo ADMINROOT ?>district-report?txtDate=' + encodeURIComponent(fdt + 'to' + tdt);
+
+
+}
+},
+});
+function convert(str) {
+var date = new Date(str),
+mnth = ("0" + (date.getMonth()+1)).slice(-2),
+day  = ("0" + date.getDate()).slice(-2);
+console.log( [ date.getFullYear(), mnth,day  ].join("-"));
+return [ day, mnth, date.getFullYear()  ].join("-");
+}
+/*DATEPAGINATOR*/
+// var options = {
+// highlightToday: true,
+
+// selectedDate: '<?php echo $date;?>',
+// selectedDateFormat:  'YYYY-MM-DD',
+// "autoclose": true,
+// endDate:'<?php echo $today;?>',
+// onSelectedDateChanged: function(event, date) {
+// var curdate=moment(date).format("YYYY-MM-DD");
+// $("#txtDate").val(curdate);
+// //$("#frmDate").submit();
+// location.href='<?php echo ADMINROOT?>district-report?txtDate='+encodeURIComponent(curdate);
+
+// }
+// }
+// $('#dtpage').datepaginator(options);
+/*DATEPAGINATOR ENDS*/
+
+
+
+
+});  
+</script>
+<!-- Content Wrapper. Contains page content -->
+<div class="content-wrapper">
+<!-- Content Header (Page header) -->
+<form id="frmDate" method="post" action="">
+<input type="hidden" name="txtDate" id="txtDate" value="<?php echo $date;?>" >
+</form>
+<section class="content-header">
+<h1>District Wise Report</h1>
+<ol class="breadcrumb">
+<li><a href="<?php echo ROOT?>"><i class="fa fa-dashboard"></i> Home</a></li>
+<li><a href="#">Report</a></li>
+
+</ol>
+</section>
+<!-- Main content -->
+<?php if(!$_COOKIE['movieid']){?>
+    <div  style="width: 400px; margin:auto;">
+        <strong>Please Select Movie first</strong>
+<div class="mt20">
+        <?php $movobj=new MysqliDb(HOST,USER,PWD,DB); 
+              $movobj->where("mv.mv_status",0);
+              $movobj->orderBy("mv.mv_id");
+              if($_SESSION["DIST"]){
+              $movobj->where("dst.dist_id",$_SESSION["DIST"]);  
+              }
+              $movobj->join("mv_distributor dst","dst.dist_id=mv.dist_id");
+              $mvarray=$movobj->get("mv_movie mv",null,"mv.mv_id,mv.mv_title");?>
+        <select class="form-control selCookMov" >
+          <option value="">Select Movie</option>
+          <?php foreach($mvarray as $mov){
+            $selected=$_COOKIE['movieid']==$mov["mv_id"]?'selected="selected"':"";
+            echo "<option value='$mov[mv_id]' $selected>$mov[mv_title]</option>";
+             }?>
+        </select>
+      </div>
+  </div>
+<?php }else{?> 
+<section class="content">
+<?php
+$disbtn=false; 
+$dcobj=new MysqliDb(HOST,USER,PWD,DB);
+if($_SESSION['UTYPE']!=8){
+    $joinqry=" JOIN mv_usertheatre ut ON ut.th_id=th.th_id AND ut.u_id='$_SESSION[LOGGED]'";
+}
+
+// $collrptarr="SELECT SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS admin,SUM(dm.dm_bata+dm.dm_kfc) as exp,COUNT(DISTINCT td.th_id) as thcnt,COUNT(sh.sh_id) as scnt,COUNT(DISTINCT sh.sh_id) as shcnt,SUM(td_cnt*td_total) AS ttl,MAX(sh.sh_date)AS sh_date,ds.dst_name as th_district,MAX(td_id) AS td_id,dm.dm_bata,dm.dm_kfc,dm.dm_id,dm.dist_id,th.th_id,mv.mv_id FROM mv_ticket td  JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id JOIN mv_theatre th ON th.th_id=td.th_id LEFT JOIN mv_dcrmaster dm on dm.th_id=th.th_id AND mv.mv_id=dm.mv_id AND dm.dm_date =sh.sh_date JOIN  mv_district ds ON ds.dst_id = th.th_district $joinqry WHERE sh.sh_ftime LIKE '$date%' AND mv.mv_id='$_COOKIE[movieid]' GROUP BY th.th_district ORDER BY ds.dst_id ASC";
+
+//ini_set("display_errors", 1);
+// echo$fdt;
+
+$fdt_cnvt = date('Y-m-d', strtotime($fdt));
+$tdt_cnvt = date('Y-m-d', strtotime($tdt));
+
+$collrptarr="SELECT SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS admin,SUM(dm.dm_bata+dm.dm_kfc) as exp,COUNT(DISTINCT td.th_id) as thcnt,COUNT(sh.sh_id) as scnt,
+COUNT(DISTINCT sh.sh_id) as shcnt,SUM(td_cnt*td_total) AS ttl,MAX(sh.sh_date)AS sh_date,ds.dst_name as th_district,MAX(td_id) AS td_id,
+dm.dm_bata,dm.dm_kfc,dm.dm_id,dm.dist_id,th.th_id,ds.dst_id  FROM mv_district ds  LEFT JOIN  mv_theatre th ON ds.dst_id = th.th_district 
+LEFT JOIN mv_show sh ON sh.th_id=th.th_id AND sh.sh_date  >= '$fdt_cnvt' AND sh.sh_date  <= '$tdt_cnvt' AND sh.mv_id='$_COOKIE[movieid]' LEFT JOIN  mv_ticket td  ON th.th_id=td.th_id AND td.sh_id=sh.sh_id 
+AND td.mv_id='$_COOKIE[movieid]' LEFT JOIN mv_dcrmaster dm on dm.th_id=th.th_id AND td.mv_id=dm.mv_id AND dm.dm_date =sh.sh_date 
+$joinqry GROUP BY th.th_district ORDER BY ds.dst_id ASC";
+
+
+//  echo $collrptarr;
+//AND th.th_id=105
+$dcollrpt=$dcobj->rawQuery($collrptarr);
+
+  ?>
+<div class="row">
+<div class="col-xs-12">
+<div class="box">
+<div class="box-body">
+<div class=" col-md-4" >
+<div id="dtpage"><input type="text" class="form-control" name="txtdt" id="txtdt"></div>
+<br>    
+</div>
+
+<!-- <div id="dtpage"></div> -->
+<br>    
+
+<?php if($dcobj->count){?>
+<div id="tblWrpr" class="table-responsive col-md-12"> 
+<table id="tblDcm" class="table table-bordered table-hover">
+<thead>
+<tr>
+<th width="8%" >Si NO</th>
+<th width="15%" >District</th>
+<th width="10%" >Theatres</th>
+<th width="10%" >Shows</th>
+<th width="15%" >Audience</th>
+<th width="15%" >Net</th>
+<th width="15%" >Gross</th>
+<th width="10%" >%</th>
+
+</tr>
+
+</thead>
+<tbody>
+<?php
+$counter=0;$ongttl=0;
+$grttl=0; $oftkt=0;$ttlnet=0;$ttlgst=0;
+$onttl=0;$ontkt=0;
+//print_r($dcollrpt);
+foreach($dcollrpt as $colrpt):
+$net=$colrpt["scnt"]?$colrpt["admin"]-($colrpt["exp"]/$colrpt["scnt"]):0;
+$countar[$colrpt["dst_id"]]+=$colrpt["cnt"];
+$netar[$colrpt["dst_id"]]+=$net;
+$grsar[$colrpt["dst_id"]]+=$colrpt["ttl"];
+$theatres[$colrpt["dst_id"]]=Array("dist"=>$colrpt["th_district"],"thcount"=>$colrpt["thcnt"],"showcnt"=>$colrpt["shcnt"]);
+$grttl+=$colrpt["ttl"];
+endforeach;
+//print_r($theatres);exit;
+foreach($theatres as $id=>$th):
+$counter++;?>
+<tr>
+<td><?php echo $counter?></td>
+<td><?php echo $th["dist"];?></td>
+<td><?php echo $th["thcount"];?></td>
+<td><?php echo $th["showcnt"];?></td>
+<td><?php echo IND_money_format($countar[$id]);?></td>
+<td><?php echo IND_money_format($netar[$id]);?></td>
+<td><?php echo IND_money_format($grsar[$id]);?></td>
+<td id="percent">
+<?php echo $grttl?IND_money_format(($grsar[$id]/$grttl)*100):"0.00";?>
+</td>
+</tr>
+<?php endforeach;?>
+
+</tbody>
+<tfoot>
+    <th colspan="2" style="text-align: right;">Total</th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+
+
+</tfoot>
+</table>
+</div>
+<?php }  else { 
+$disbtn=true; 
+?>
+<div class="clearfix"></div>
+<div class="callout callout-danger row">
+<h4><i class="icon fa fa-warning"></i> Alert!</h4>
+Oops No Report on <?php echo date("d-m-Y",strtotime($date))?>.
+</div><br>
+<?php } 
+//echo $disbtn?"":"<button type='button' id='btnPrint' class='btn btn-success pull-right'><i class='fa fa-print'></i>&nbsp;Print</button>";
+?>
+
+
+</div>
+<!-- /.box-body -->
+
+</div>
+<!-- /.box -->
+</div>
+<!-- /.col -->
+</div>
+<!-- /.row -->
+</section>
+<!-- /.content -->
+<?php }?>
+</div>
+<!-- /.content-wrapper -->
+
+<?php footer();?>
+
+

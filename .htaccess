@@ -16,6 +16,10 @@ RewriteCond %{REQUEST_URI} !^daily-collection [NC]
 RewriteRule ^office/daily-collection/(.*)$ office/daily-collecton-landing.php?txtDate=$1
 RewriteRule ^office/daily-collection$ office/daily-collecton-landing.php
 
+RewriteCond %{REQUEST_URI} !^daily-collection [NC]
+RewriteRule ^office/daily-collection/(.*)$ office/daily-collecton-landing.php?txtDate=$1
+RewriteRule ^office/daily-collection$ office/daily-collecton-landing.php
+
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME}\.php -f
