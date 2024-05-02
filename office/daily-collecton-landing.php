@@ -15,7 +15,7 @@ $today=date("Y-m-d");
 <script src="<?php echo ROOT?>plugins/datatables/dataTables.bootstrap.min.js"></script>
 <script>
 $(document).ready(function(){
-$('#tblDcm').DataTable({
+otable=$('#tblDcm').DataTable({
 "paging": true,
 "lengthChange": false,
 "searching": true,
@@ -69,6 +69,37 @@ console.log(head+cnt.html()+foot);
 //console.log(cnt.html());
 ifrm.print(); 
 });
+
+
+/*EXPORT TO EXCEL*/
+$(document).on("click","#btnExcel",function(){
+
+exsinum=0;ttlamnt=0;sbttl=0;taxttl=0;grttl=0;pdttl=0;
+totsgst=0;totcgst=0;totcess=0;
+dtrw=otable.rows();
+grttl=sbttl+taxttl;
+
+tmpColDelim = String.fromCharCode(11), 
+tmpRowDelim = String.fromCharCode(0),
+colDelim = '","',
+rowDelim = '"\r\n"';
+exrow="";
+exrow='"Si.No","Zone","District","Theatre","Audience","Net","Gross","Occupancy","GST","BATA","KFC"\r\n';
+dtrw.every( function ( rowIdx, tableLoop, rowLoop ) {
+var data = this.data();
+/*expdttl=parseFloat(data.sd_qty)*parseFloat(data.kpm_uprice);
+extaxable=expdttl-(data.sgst+data.cgst+data.cess);*/
+exsinum++;
+thname=data[3].replace(/(&amp;|<([^>]+)>)/ig, " ");
+audienc=data[7].replace(/(&amp;|<([^>]+)>)/ig, " ");
+exrow+='"'+exsinum+'","'+data[1]+'","'+data[2]+'","'+thname+'","'+data[4]+'","'+data[5]+'","'+data[6]+'","'+audienc+'","'+data[8]+'","'+data[9]+'","'+data[10]+'"\r\n';
+});
+csvData = 'data:application/vnd.ms-excel;charset=utf-8,' + encodeURIComponent(exrow);
+var a=$("#exprtTag").attr({"href":csvData,"download":('daily-show-details-on-<?php echo date("d-m-Y",strtotime($date));?>').replace(/ /g, '-') + '.csv'});
+$("#exprtTag").get(0).click();
+
+});
+/*EXPORT TO EXCEL ENDS*/ 
 
 $(document).on("click",".modlOpener",function(){
 dmid=$(this).data("id");    
@@ -269,8 +300,9 @@ $disbtn=true;
 Oops No Report on <?php echo date("d-m-Y",strtotime($date))?>.
 </div><br>
 <?php } 
-echo $disbtn?"":"<button type='button' id='btnPrint' class='btn btn-success pull-right'><i class='fa fa-print'></i>&nbsp;Print</button>";
-?>
+echo $disbtn?"":"<button type='button' id='btnPrint' class='btn btn-success pull-right'><i class='fa fa-print'></i>&nbsp;Print</button><button type='button' id='btnExcel' class='btn btn-success pull-right' style='margin:0Px 10px'>Export to excel</button>";
+?>.
+
 
 
 </div>
@@ -431,6 +463,7 @@ foreach ($dstar as $key => $dst) {
   </div>
 </div>
 
+<a id="exprtTag" class="hide"></a>
 
 <?php footer();?>
 <script>
