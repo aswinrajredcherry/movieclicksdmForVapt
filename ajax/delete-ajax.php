@@ -85,6 +85,7 @@ $delid=$_POST["delid"];
 if($delid)
 {
 $chobj=new MysqliDb(HOST,USER,PWD,DB);
+$chobj->where("dm_id",$delid);
 $chobj->delete("mv_dcrmaster");
 if($chobj->getLastError())
 {

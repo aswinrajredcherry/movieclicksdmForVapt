@@ -59,16 +59,9 @@ otable=$('#tblCollection').DataTable({
                         i : 0;
             };
  
-            // Total over all pages
-            /*total = api
-                .column( 4 )
-                .data()
-                .reduce( function (a, b) {
-                    return intVal(a) + intVal(b);
-                }, 0 );*/
-           //, { page: 'current'} 
+         
             pageCnt = api
-                .column( 7,{search:'applied', order:'applied'})
+                .column( 6,{search:'applied', order:'applied'})
                 .data()
                 .reduce( function (a, b) {
                   return (intVal(a) + intVal(b)).toFixed(0);
@@ -76,25 +69,14 @@ otable=$('#tblCollection').DataTable({
                     // return rupee.format(intVal(a) + intVal(b));
                 }, 0 );
             pagenet = api
-                .column( 8 ,{search:'applied', order:'applied'})
+                .column( 7 ,{search:'applied', order:'applied'})
                 .data()
                 .reduce( function (a, b) {
                     return rupee.format(intVal(a) + intVal(b))
                 }, 0 );
-            // pagegst = api
-            //     .column( 9 ,{search:'applied', order:'applied'})
-            //     .data()
-            //     .reduce( function (a, b) {
-            //         return rupee.format(intVal(a) + intVal(b))
-            //     }, 0 );
-            // pageent = api
-            //     .column( 10 ,{search:'applied', order:'applied'})
-            //     .data()
-            //     .reduce( function (a, b) {
-            //         return rupee.format(intVal(a) + intVal(b))
-            //     }, 0 ); 
+            
             pagegross = api
-                .column( 9 ,{search:'applied', order:'applied'})
+                .column( 8 ,{search:'applied', order:'applied'})
                 .data()
                 .reduce( function (a, b) {
                     return rupee.format(intVal(a) + intVal(b))
@@ -104,11 +86,10 @@ otable=$('#tblCollection').DataTable({
             var sumCol4Filtered = display.map(el => data[el][4]).reduce((a, b) => intVal(a) + intVal(b), 0 );
           
             // Update footer
-            $( api.column( 7 ).footer()).html(pageCnt);
-            $( api.column( 8 ).footer()).html(pagenet);
-            // $( api.column( 9 ).footer()).html(pagegst);
-            // $( api.column( 10 ).footer()).html(pageent);
-            $( api.column( 9 ).footer()).html(pagegross);
+            $( api.column( 6 ).footer()).html(pageCnt);
+            $( api.column( 7 ).footer()).html(pagenet);
+            
+            $( api.column( 8 ).footer()).html(pagegross);
         }
 });    
 var rptdt="<?php echo date("d-m-Y",strtotime($date));?>";
@@ -333,7 +314,7 @@ if($_SESSION['UTYPE']!=8){
     $joinqry=" JOIN mv_usertheatre ut ON ut.th_id=th.th_id AND ut.u_id='$_SESSION[LOGGED]'";
 }
  //mv_usertheatre
-$collrptarr="SELECT mv.mv_title,sh.sh_ftime, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,SUM(td_entax*td_cnt) AS entax,sc.sc_name,sh.sh_date,th.th_sname,ds.dst_name as th_district,th.th_town,th.th_zone,MAX(td_id) AS td_id,sh.sh_id,DATE_FORMAT(sh.sh_ftime,'%b %d,%Y %h:%i %p') as shtime,mz.zn_name FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id JOIN mv_screen sc ON sc.sc_id=sh.sc_id JOIN mv_theatre th ON th.th_id=sc.th_id $joinqry JOIN mv_zone mz ON mz.zn_id = th.th_zone JOIN  mv_district ds ON ds.dst_id = th.th_district WHERE  sh.sh_ftime LIKE '$date%' AND mv.mv_id='$_COOKIE[movieid]'  GROUP BY sh.sh_id ORDER BY mz.zn_id ASC";
+$collrptarr="SELECT mv.mv_title,sh.sh_ftime, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,SUM(td_entax*td_cnt) AS entax,sc.sc_name,sh.sh_date,th.th_sname,ds.dst_name as th_district,th.th_town,th.th_zone,MAX(td_id) AS td_id,sh.sh_id,DATE_FORMAT(sh.sh_ftime,'%b %d,%Y %h:%i %p') as shtime,mz.zn_name FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id JOIN mv_screen sc ON sc.sc_id=sh.sc_id JOIN mv_theatre th ON th.th_id=sc.th_id $joinqry JOIN mv_zone mz ON mz.zn_id = th.th_zone JOIN  mv_district ds ON ds.dst_id = th.th_district WHERE  sh.sh_ftime LIKE '$date%' AND mv.mv_id='$_COOKIE[movieid]'  GROUP BY sh.sh_id ORDER BY mz.zn_id,th.th_district ASC";
 $dcollrpt=$dcobj->rawQuery($collrptarr);
 
 $editperm=check_access("edit_show_detail");

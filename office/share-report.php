@@ -214,6 +214,7 @@ $chartobj->join("mv_dcrmaster dm","dm.dist_id = td.dist_id AND td.mv_id=dm.mv_id
 $shreslt=$chartobj->get("mv_ticket td",null,"COUNT(DISTINCT sh.sh_id) as scnt,COUNT(DISTINCT sh.sc_id) as sccnt,SUM(cl.cl_count) as cnt,COUNT(DISTINCT sh.th_id) as thcnt,SUM(td.td_cnt) AS aud,SUM(td.td_total*td.td_cnt) AS gross,SUM((td.td_admin*td.td_cnt)) AS net,SUM(dm.dm_bata+dm.dm_kfc) AS totot,dm.dm_percent,dm.dm_date");
 $out["qry"]=$chartobj->getLastQuery();
 //$share=0;
+$showocc=true;
 foreach($shreslt as $shr){
 $net=$shr["net"];
 $scnt=$shr["scnt"];
@@ -224,11 +225,13 @@ $dtth[$shr["dm_date"]]+=($shr["thcnt"]);
 $dtshow[$shr["dm_date"]]+=($shr["scnt"]);
 $dtcnt[$shr["dm_date"]]+=($shr["cnt"]);
 $dtaud[$shr["dm_date"]]+=($shr["aud"]);
-
-
 $dtnet[$shr["dm_date"]]+=($net-$otamt);
 $share[$shr["dm_date"]]+=(($net-$otamt)*($prc/100));
+if($shr["cnt"]<=0){
+ $showocc=false;   
 }
+}
+
 //$share=$share?$share/100000:0;
 //$out["share"]=IND_money_format(round($share,2))." L";
 ?>
@@ -251,27 +254,18 @@ $share[$shr["dm_date"]]+=(($net-$otamt)*($prc/100));
 <th width="8%" >Theatres</th>
 <th width="8%" >Screens</th>
 <th width="10%">Audience</th>
-
-<!-- <th width="10%" >Shows</th> -->
 <th width="10%" >Net</th>
 <th width="10%">Share</th>
-
 <th width="10%">Occupancy</th>
-
-
-
 </tr>
 
 </thead>
 <tbody>
 <?php
-
 foreach($share as $index=>$sh):
 $counter++;
 $net=$dtnet[$index]/100000;
 $shr=$sh/100000;
-$occ=($dtcnt[$index] == 0) ? "Nil" : ($dtaud[$index]/$dtcnt[$index])*100;
-
 ?>
 <tr>
 <td><?php echo $counter?></td>
@@ -279,11 +273,9 @@ $occ=($dtcnt[$index] == 0) ? "Nil" : ($dtaud[$index]/$dtcnt[$index])*100;
 <td><?php echo $dtth[$index]?></td>
 <td><?php echo $dtsc[$index]?></td>
 <td><?php echo $dtaud[$index]?></td>
-
-<!-- <td><?php echo $dtshow[$index]?></td> -->
 <td><?php echo IND_money_format(round($net,2))." L";?></td>
 <td><?php echo IND_money_format(round($shr,2))." L";?></td>
-<td><?php echo ($occ == "Nil") ? "<div style='color:red;font-weight:bolder;text-align:center;'>Nil</div>" : number_format($occ) . " %"; ?></td>
+<td><?php echo  $showocc ?  number_format(($dtaud[$index]/$dtcnt[$index])*100) . " %":"<div style='color:red;font-weight:bolder;text-align:center;'>Nil</div>"; ?></td>
 </tr>
 <?php endforeach;?>
 </tbody>
