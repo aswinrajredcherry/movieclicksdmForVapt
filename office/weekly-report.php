@@ -128,7 +128,7 @@ $dmdt=date("d-m-Y");
 // $dmdt="30-04-2024";
 
 $throbj=new MysqliDb(HOST,USER,PWD,DB);
-$throbj->where("mv_id",1);
+$throbj->where("mv_id",$_COOKIE["movieid"]);
 $throbj->where("sh_status",9,"!=");
 $fshdt=$throbj->getValue("mv_show","MIN(sh_date)",1);
 $fstfrdy= date("w",strtotime($fshdt))==5?$fshdt:date("d-m-Y",strtotime('last Friday', strtotime($fshdt)));
@@ -334,7 +334,7 @@ $wkshare[$shr["sh_date"]]+=(($wnet-$wkotamt)*($wkprc/100));
 $wshcnt=0;	
 $wtnet=0;
 $wkhsnet=0;
-$curwk=0;
+$curwk=-1;
 $lstftim=strtotime($latfdrday);	
 $looptime=strtotime($latfdrday);
 $fshtm=strtotime($fshdt);
