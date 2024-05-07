@@ -1,1 +1,0 @@
-ALTER TABLE `mv_class` CHANGE `cl_rate` `cl_rate` VARCHAR(800) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL; 
