@@ -15,6 +15,8 @@ $today=date("Y-m-d");
 <script src="<?php echo ROOT?>plugins/datatables/dataTables.bootstrap.min.js"></script>
 <script>
 $(document).ready(function(){
+  let rupee = new Intl.NumberFormat('en-IN');
+
 $('#tblDcm').DataTable({
 "paging": true,
 "lengthChange": false,
@@ -52,22 +54,23 @@ $('#tblDcm').DataTable({
             .column( 6,{search:'applied', order:'applied'})
                 .data()
                 .reduce( function (a, b) {
-                  return (intVal(a) + intVal(b)).toFixed(0);
+                  return rupee.format(intVal(a) + intVal(b));
+
                
                 }, 0 ); 
             grs = api
             .column( 7,{search:'applied', order:'applied'})
                 .data()
                 .reduce( function (a, b) {
-                  return (intVal(a) + intVal(b)).toFixed(0);
+                  return rupee.format(intVal(a) + intVal(b));
+
                
                 }, 0 );
             share = api
             .column( 9,{search:'applied', order:'applied'})
                 .data()
                 .reduce( function (a, b) {
-                  return (intVal(a) + intVal(b)).toFixed(0);
-                    // return rupee.format(intVal(a) + intVal(b));
+                    return rupee.format(intVal(a) + intVal(b));
                
                 }, 0 );
             $( api.column( 4 ).footer()).html(shows);

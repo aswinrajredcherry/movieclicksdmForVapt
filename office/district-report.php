@@ -27,6 +27,8 @@ $fdt = $dtarr[0]?$dtarr[0]:date("d-m-Y",strtotime("-7 day". $tdt));
 <script src="<?php echo ROOT?>js/flatpickr.min.js"></script>
 <script>
 $(document).ready(function(){
+  let rupee = new Intl.NumberFormat('en-IN');
+
 $('#tblDcm').DataTable({
 "paging": true,
 "lengthChange": false,
@@ -50,7 +52,8 @@ $('#tblDcm').DataTable({
             .column( 6,{search:'applied', order:'applied'})
                 .data()
                 .reduce( function (a, b) {
-                  return (intVal(a) + intVal(b)).toFixed(0);
+                  return rupee.format(intVal(a) + intVal(b));
+
                
                 }, 0 ); 
             thr = api
@@ -71,7 +74,8 @@ $('#tblDcm').DataTable({
             .column( 4,{search:'applied', order:'applied'})
                 .data()
                 .reduce( function (a, b) {
-                  return (intVal(a) + intVal(b)).toFixed(0);
+                  return rupee.format(intVal(a) + intVal(b));
+
                
                 }, 0 );
             net = api
@@ -79,7 +83,8 @@ $('#tblDcm').DataTable({
                 .data()
                 .reduce( function (a, b) {
                   
-                  return (intVal(a) + intVal(b)).toFixed(0);
+                  return rupee.format(intVal(a) + intVal(b));
+
                
                 }, 0 );
 
