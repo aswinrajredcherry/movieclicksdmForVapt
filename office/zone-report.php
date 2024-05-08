@@ -1,7 +1,7 @@
 <?php
 include("template.php");
 
-head("Movieclick - Zone Wise Report");
+head("Movieclick - Date Wise Zone Report");
 main_nav();
 ini_set("display_errors",0);
 
@@ -59,7 +59,7 @@ return [ day, mnth, date.getFullYear()  ].join("-");
 <input type="hidden" name="txtDate" id="txtDate" value="<?php echo $date;?>" >
 </form>
 <section class="content-header">
-<h1>Zone Wise Report</h1>
+<h1> Date Wise Zone Report</h1>
 <ol class="breadcrumb">
 <li><a href="<?php echo ROOT?>"><i class="fa fa-dashboard"></i> Home</a></li>
 <li><a href="#">Report</a></li>
@@ -149,10 +149,10 @@ endforeach;
 <thead>
 <tr>
 <th width="5%" rowspan="2">Si NO</th>
-<th width="10%" rowspan="2">Zone</th>
+<th width="15%" rowspan="2">Zone</th>
  
 <?php foreach($shdatear as $dt=>$sh){?>
-<th width="15%" colspan="3" style="text-align: center;"><?php echo $dt;?></th>
+<th colspan="3" style="text-align: center;"><?php echo $dt;?></th>
 <?php }?>
 <th width="15%" colspan="3" style="text-align: center;">Total</th>
 <th width="10%" rowspan="2" style="text-align: center;">%</th>
@@ -162,13 +162,13 @@ endforeach;
 <?php
 $Limit = count($shdatear);
 for($i=1;$i<=$Limit;$i++){?>
-<th width="5%" style="text-align: right;" >Audience</th>
-<th width="8%" style="text-align: right;">Net</th>
-<th width="8%" style="text-align: right;">Gross</th>
+<th style="text-align: right;" >Audience</th>
+<th style="text-align: right;">Net</th>
+<th style="text-align: right;">Gross</th>
 <?php }?>
-<th width="5%" style="text-align: right;" >Audience</th>
-<th width="8%" style="text-align: right;">Net</th>
-<th width="8%" style="text-align: right;">Gross</th>
+<th style="text-align: right;" >Audience</th>
+<th style="text-align: right;">Net</th>
+<th style="text-align: right;">Gross</th>
 </tr>
 </thead>
 <tbody>
@@ -193,19 +193,19 @@ $counter++;
   $dateSums[$dt]['ttlcnt'] +=$valuesar[$id][$dt]["cnt"];
   $dateSums[$dt]['ttlnet'] +=$valuesar[$id][$dt]["net"];
   $dateSums[$dt]['ttlgrs'] +=$valuesar[$id][$dt]["gross"];
- 
 
 ?>
 
 <td style="text-align: right;"><?php echo $valuesar[$id][$dt]?IND_money_format($valuesar[$id][$dt]["cnt"]):"0" ;?></td>
-<td style="text-align: right;"><?php echo $valuesar[$id][$dt]?IND_money_format($valuesar[$id][$dt]["net"]):"0" ;?></td>
-<td style="text-align: right;"><?php echo $valuesar[$id][$dt]?IND_money_format($valuesar[$id][$dt]["gross"]):"0" ;?></td>
+<td style="text-align: right;"><?php echo $valuesar[$id][$dt]?IND_money_format($valuesar[$id][$dt]["net"]/100000)."L":"0" ;?></td>
+<td style="text-align: right;"><?php echo $valuesar[$id][$dt]?IND_money_format($valuesar[$id][$dt]["gross"]/100000)."L":"0" ;?></td>
 
 <?php }?>
+
 <td style="text-align: right;"><?php echo $valuesar[$id][$dt]?IND_money_format($rowttlcnt):"0" ;?></td>
-<td style="text-align: right;"><?php echo $valuesar[$id][$dt]?IND_money_format($rowttlnet):"0" ;?></td>
-<td style="text-align: right;"><?php echo $valuesar[$id][$dt]?IND_money_format($rowttlgrs):"0" ;?></td>
-<td style="text-align: right;"><?php echo  $grdttlgrs?IND_money_format(($rowttlgrs/$grdttlgrs)*100):"--" ?></td>
+<td style="text-align: right;"><?php echo $valuesar[$id][$dt]?IND_money_format($rowttlnet/100000)."L":"0" ;?></td>
+<td style="text-align: right;"><?php echo $valuesar[$id][$dt]?IND_money_format($rowttlgrs/100000)."L":"0"; ?></td>
+<td style="text-align: right;"><?php echo  $grdttlgrs?IND_money_format(($rowttlgrs/$grdttlgrs)*100):"--" ;?></td>
 
 
 
@@ -225,15 +225,15 @@ $counter++;
 
 ?>
  
-<th style="text-align: right;"><?php echo IND_money_format($colttlcnt) ?></th>
-<th style="text-align: right;"><?php echo IND_money_format($colttlnet) ?></th>
-<th style="text-align: right;"><?php echo IND_money_format($colttlgrs) ?></th>
+<th style="text-align: right;"><?php echo $colttlcnt?IND_money_format($colttlcnt):"0" ?></th>
+<th style="text-align: right;"><?php echo $colttlnet?IND_money_format($colttlnet/100000)."L":"0"; ?></th>
+<th style="text-align: right;"><?php echo $colttlgrs?IND_money_format($colttlgrs/100000)."L":"0"; ?></th>
 
 <?php } ?>
 <th style="text-align: right;"><?php echo IND_money_format($grdttlcnt) ?></th>
-<th style="text-align: right;"><?php echo IND_money_format($grdttlnet) ?></th>
+<th style="text-align: right;"><?php echo $grdttlnet?IND_money_format($grdttlnet/100000)."L":"0"; ?></th>
 
-<th style="text-align: right;"><?php echo IND_money_format($grdttlgrs) ?></th>
+<th style="text-align: right;"><?php echo $grdttlgrs?IND_money_format($grdttlgrs/100000)."L":"0"; ?></th>
 
 
 

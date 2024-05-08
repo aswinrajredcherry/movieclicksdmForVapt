@@ -1,0 +1,1 @@
+SELECT th.th_id AS ID,th.th_district AS District, CONCAT(th.th_sname,' ',th.th_town) AS Theatre,th.th_user AS Username FROM mv_theatre th JOIN mv_mvtheatre mt ON mt.th_id=th.th_id WHERE mt.mv_id=4 ORDER BY th.th_district ASC
