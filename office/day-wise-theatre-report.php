@@ -179,7 +179,7 @@ endforeach;
 ?>
 <thead>
 <tr>
-<th colspan='5' rowspan=<?php echo count($admn);?>><?php echo$mvname['mv_title']?></th>
+<th colspan='5' rowspan=<?php echo count($admn);?> style="vertical-align: middle;text-align: center;font-size: 20px;"><?php echo$mvname['mv_title']?></th>
 <?php
 
 foreach ($admn as $zone => $dates) {
@@ -190,13 +190,15 @@ $lffdt=strtotime($fdt);
 $lptdt=strtotime($tdt); 
 while($lffdt<=$lptdt){
 $yfmt=date("Y-m-d",$lffdt);
-$dthead.="<th colspan='4'>".date("d-m-Y",$lffdt)."</th>";
+$dthead.="<th colspan='4' style='text-align: center;'>".date("d-m-Y",$lffdt)."</th>";
         $dtcnt++;
         $values=$admn[$zone][$yfmt]?:"--";
         echo "<td colspan='4'>{$values}</td>";
 
 $lffdt=    strtotime($yfmt." + 1 Day");
 }
+$dthead.="<th colspan='4'></th>";
+        echo "<td colspan='4'></td>";
     
     echo "</tr>";
 }
@@ -215,11 +217,15 @@ $lffdt=    strtotime($yfmt." + 1 Day");
               <tr>
                  <?php for ($i=0;$i<$dtcnt;$i++) {
         ?>
-                <td >Shows</td>
-                <td >Aud</td>
-                <td >Nett</td>
-                <td >Gross</td>
+                <th >Shows</th>
+                <th >Aud</th>
+                <th >Nett</th>
+                <th >Gross</th>
 <?php }?>
+<th >Total Shows</th>
+                <th >Total Aud</th>
+                <th >Total Nett</th>
+                <th >Total Gross</th>
           </tr>
          
 
@@ -227,6 +233,10 @@ $lffdt=    strtotime($yfmt." + 1 Day");
 </thead>
 <tbody>
 <?php
+$gshow=0;
+$gaud=0;
+$gnet=0;
+$ggrs=0;
 foreach($theatres as $id=>$th):
 $counter++;?>
 <tr>
@@ -238,21 +248,62 @@ $counter++;?>
 <td><?php echo $th["shtime"];?></td>
 <?php
 $lptdt=strtotime($tdt); 
+$rowtotnet=0; 
+$rowtotgrs=0;   
+$rowtotaud=0;   
+$rowtotshw=0;   
 for ($i=0;$i<$dtcnt;$i++) {
 $resdt=date("Y-m-d",strtotime($fdt." + $i Day"));
+$rownet=$thdtres[$id][$resdt]?round($thdtres[$id][$resdt]["net"],2):0;
+$rowgrs=$thdtres[$id][$resdt]?round($thdtres[$id][$resdt]["gross"],2):0;
+$rowshow=$thdtres[$id][$resdt]?round($thdtres[$id][$resdt]["showcnt"],2):0;
+$rowaud=$thdtres[$id][$resdt]?round($thdtres[$id][$resdt]["aud"],2):0;
+$rowtotnet+=$rownet;
+$rowtotgrs+=$rowgrs;
+$rowtotaud+=$rowaud;
+$rowtotshw+=$rowshow;
+$dttotnet[$resdt]+=$rownet;
+$dttotaud[$resdt]+=$rowtotaud;
+$dttotshw[$resdt]+=$rowtotshw;
+$dttotgrs[$resdt]+=$rowtotgrs;
 
-//Array("net"=>$colrpt["net"],"aud"=>$colrpt["cnt"],"gross"=>$colrpt["ttl"],"showcnt"=>$colrpt["shcnt"]);
+$gshow+=$rowtotshw;
+$gaud+=$rowtotaud;
+$gnet+=$rowtotnet;
+$ggrs+=$rowtotgrs;
 ?>
-    <td><?php echo $thdtres[$id][$resdt]?$thdtres[$id][$resdt]["showcnt"]:"0"?></td>
-    <td><?php echo $thdtres[$id][$resdt]?$thdtres[$id][$resdt]["aud"]:"0"?></td>
-    <td><?php echo $thdtres[$id][$resdt]?$thdtres[$id][$resdt]["net"]:"0"?></td>
-    <td><?php echo $thdtres[$id][$resdt]?$thdtres[$id][$resdt]["gross"]:"0"?></td>
+    <td><?php echo $rowshow;?></td>
+    <td><?php echo $rowaud?></td>
+    <td><?php echo $rownet?></td>
+    <td><?php echo $rowgrs;?></td>
 <?php }?>
+<th><?php echo $rowtotshw;?></th>
+    <th><?php echo $rowtotaud?></th>
+    <th><?php echo $rowtotnet?></th>
+    <th><?php echo $rowtotgrs;?></th>
 </tr> 
-<?php endforeach;?>
+<?php 
+endforeach;?>
 
 </tbody>
-
+<tfoot>
+    <tr>
+        <th colspan="6">Total</th>
+        <?php for ($i=0;$i<$dtcnt;$i++) {
+$resdt=date("Y-m-d",strtotime($fdt." + $i Day"));
+?>
+<th><?php echo $dttotshw[$resdt]?></th>
+<th><?php echo $dttotaud[$resdt]?></th>
+<th><?php echo $dttotnet[$resdt]?></th>
+<th><?php echo $dttotgrs[$resdt]?></th>
+<?php 
+}?>
+<th><?php echo $gshow?></th>
+<th><?php echo $gaud?></th>
+<th><?php echo $gnet?></th>
+<th><?php echo $ggrs?></th>
+    </tr>
+</tfoot>
 </table>
 </div>
 <?php }  else { 
