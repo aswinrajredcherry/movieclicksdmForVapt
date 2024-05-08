@@ -31,4 +31,6 @@ INSERT INTO `mv_menumaster` (`mm_id`, `mm_title`, `mm_url`, `mm_icon`, `mm_displ
 INSERT INTO `mv_menudetail` (`md_id`, `md_icon`, `mm_id`, `md_slug`, `md_titile`, `md_url`, `md_menu`, `md_order`) VALUES (NULL, 'fa fa-file-text', '12', 'district_report', 'District Report', 'district-report', '1', '0') ;
 INSERT INTO `mv_menudetail` (`md_id`, `md_icon`, `mm_id`, `md_slug`, `md_titile`, `md_url`, `md_menu`, `md_order`) VALUES (NULL, 'fa fa-file-text', '12', 'weekly_report', 'Weekly Report', 'weekly-report', '1', '1');
 INSERT INTO `mv_menudetail` (`md_id`, `md_icon`, `mm_id`, `md_slug`, `md_titile`, `md_url`, `md_menu`, `md_order`) VALUES (NULL, 'fa fa-file-text', '12', 'zone_report', 'Zone Report', 'zone-report', '1', '2');
-INSERT INTO `mv_menudetail` (`md_id`, `md_icon`, `mm_id`, `md_slug`, `md_titile`, `md_url`, `md_menu`, `md_order`) VALUES (NULL, 'fa fa-file-text', '12', 'day-wise-report', 'Day Wise Thetare Report', 'day-wise-theatre-report', '1', '2') ;
+INSERT INTO `mv_menudetail` (`md_id`, `md_icon`, `mm_id`, `md_slug`, `md_titile`, `md_url`, `md_menu`, `md_order`) VALUES (NULL, 'fa fa-file-text', '12', 'day-wise-report', 'Day Wise Thetare Report', 'day-wise-theatre-report', '1', '3') ;
+INSERT INTO `mv_menudetail` (`md_id`, `md_icon`, `mm_id`, `md_slug`, `md_titile`, `md_url`, `md_menu`, `md_order`) VALUES (NULL, 'fa fa-file-text', '12', 'time_zone_report', 'Time Wise Zone Report', 'time-zone-report', '1', '4') ;
+
