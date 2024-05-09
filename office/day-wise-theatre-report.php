@@ -258,10 +258,10 @@ $dttotnet[$resdt]+=$rownet;
 $dttotaud[$resdt]+=$rowaud;
 $dttotshw[$resdt]+=$rowshow;
 $dttotgrs[$resdt]+=$rowgrs;
-$gshow+=$rowtotshw;
-$gaud+=$rowtotaud;
-$gnet+=$rowtotnet;
-$ggrs+=$rowtotgrs;
+$gshow+=$rowshow;
+$gaud+=$rowaud;
+$gnet+=$rownet;
+$ggrs+=$rowgrs;
 ?>
     <td class='text-right'><?php echo $rowshow;?></td>
     <td class='text-right'><?php echo $rowaud?></td>
