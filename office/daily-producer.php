@@ -14,6 +14,24 @@ $today=date("Y-m-d");
 <script src="<?php echo ROOT?>plugins/datatables/jquery.dataTables.min.js"></script>
 <script src="<?php echo ROOT?>plugins/datatables/dataTables.bootstrap.min.js"></script>
 <script>
+  /*EXPORT TO EXCEL*/ 
+$(document).on("click","#btnExcel",function () { });
+var exportThis = (function () {  
+            var uri = 'data:application/vnd.ms-excel;base64,',  
+                template = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"  xmlns="http://www.w3.org/TR/REC-html40"><head> <!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets> <x:ExcelWorksheet><x:Name>{worksheet}</x:Name> <x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions> </x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook> </xml><![endif]--></head><body> <table>{table}</table></body></html>',  
+                base64 = function (s) {  
+                    return window.btoa(unescape(encodeURIComponent(s)))  
+                },  
+                format = function (s, c) {  
+                    return s.replace(/{(\w+)}/g, function (m, p) { return c[p]; })  
+                }  
+            return function () {  
+                var ctx = { worksheet:'producer-report'|| 'Worksheet', table: document.getElementById("tblDcm").innerHTML }  
+                window.location.href = uri + base64(format(template, ctx))  
+            }  
+        })();
+
+/*EXPORT TO EXCEL ENDS*/
 $(document).ready(function(){
   let rupee = new Intl.NumberFormat('en-IN');
 
@@ -101,47 +119,6 @@ location.href='<?php echo ADMINROOT?>daily-producer?txtDate='+encodeURIComponent
 }
 $('#dtpage').datepaginator(options);
 /*DATEPAGINATOR ENDS*/
-
-/*EXPORT TO EXCEL*/
-
-$(document).on("click","#btnExcel",function(){
-
-exsinum=0;ttlamnt=0;sbttl=0;taxttl=0;grttl=0;pdttl=0;
-totsgst=0;totcgst=0;totcess=0;
-dtrw=otable.rows();
-console.log(dtrw);
-grttl=sbttl+taxttl;
-
-tmpColDelim = String.fromCharCode(11), 
-tmpRowDelim = String.fromCharCode(0),
-colDelim = '","',
-rowDelim = '"\r\n"';
-exrow="";
-excelhead='';
-exclbdy='';
-counter=1;
-for(var i in shcnt){
-excelhead+='"Show '+counter+'",';
-counter++;
- }
-exrow='"Si.No","Zone","District","Town","Theatre","Screen","Movie",'+excelhead+'"Audience","Gross","Net","Term","Share","Upto date Net","Upto date Share"\r\n';
-dtrw.every( function ( rowIdx, tableLoop, rowLoop ) {
-var data = this.data();
-exsinum++;
-thname=data[4].replace(/(&amp;|<([^>]+)>)/ig, " ");
-exclbdy='';
-for(var i in shcnt){
-exclbdy+='"'+data[i]+'",';
- }
-exrow+='"'+exsinum+'","'+data[1]+'","'+data[2]+'","'+data[3]+'","'+thname+'","'+data[5]+'","'+data[6]+'",'+exclbdy+'"'+data[maxcnt+8]+'","'+data[maxcnt+9]+'","'+data[maxcnt+10]+'","'+data[maxcnt+11]+'","'+data[maxcnt+12]+'","'+data[maxcnt+13]+'","'+data[maxcnt+14]+'"\r\n';
-});
-csvData = 'data:application/vnd.ms-excel;charset=utf-8,' + encodeURIComponent(exrow);
-var a=$("#exprtTag").attr({"href":csvData,"download":('producer-cash-tally-on-<?php echo date("d-m-Y",strtotime($date));?>').replace(/ /g, '-') + '.csv'});
-$("#exprtTag").get(0).click();
-
-});
-
-/*EXPORT TO EXCEL ENDS*/ 
 
 });  
 </script>
@@ -282,7 +259,9 @@ $disbtn=true;
 Oops No Report on <?php echo date("d-m-Y",strtotime($date))?>.
 </div><br>
 <?php } 
-echo $disbtn?"":"<button type='button' id='btnExcel' class='btn btn-success pull-right'>Export to excel</button>";
+// echo $disbtn?"":"<button type='button' id='btnExcel' class='btn btn-success pull-right'>Export to excel</button>";
+echo $disbtn?"":"<button type='button' id='btnExcel' onclick='exportThis()' class='btn btn-success pull-right'>Export to Excel</button>";
+
 
 ?>
 

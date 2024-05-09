@@ -29,6 +29,21 @@ $fdt = $dtarr[0]?$dtarr[0]:date("d-m-Y",strtotime("-7 day". $tdt));
 <link rel="stylesheet" href="<?php echo ROOT?>css/flatpickr.min.css">
 <script src="<?php echo ROOT?>js/flatpickr.min.js"></script>
 <script>
+  $(document).on("click","#btnExcel",function () { });
+var exportThis = (function () {  
+            var uri = 'data:application/vnd.ms-excel;base64,',  
+                template = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"  xmlns="http://www.w3.org/TR/REC-html40"><head> <!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets> <x:ExcelWorksheet><x:Name>{worksheet}</x:Name> <x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions> </x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook> </xml><![endif]--></head><body> <table>{table}</table><div><h2>Powered by <span style="color:red;"> MovieClicks</span></div></body></html>',  
+                base64 = function (s) {  
+                    return window.btoa(unescape(encodeURIComponent(s)))  
+                },  
+                format = function (s, c) {  
+                    return s.replace(/{(\w+)}/g, function (m, p) { return c[p]; })  
+                }  
+            return function () {  
+                var ctx = { worksheet:'district-report'|| 'Worksheet', table: document.getElementById("tblDcm").innerHTML }  
+                window.location.href = uri + base64(format(template, ctx))  
+            }  
+        })();
 $(document).ready(function(){
   let rupee = new Intl.NumberFormat('en-IN');
 
@@ -95,10 +110,7 @@ $('#tblDcm').DataTable({
                 $( api.column(2).footer()).html(thr);
                 $( api.column(3).footer()).html(shws);
                 $( api.column(4).footer()).html(aud);
-                $( api.column(5).footer()).html(net);
-
-
-              
+                $( api.column(5).footer()).html(net);   
             
             }
 });    
@@ -136,26 +148,6 @@ day  = ("0" + date.getDate()).slice(-2);
 console.log( [ date.getFullYear(), mnth,day  ].join("-"));
 return [ day, mnth, date.getFullYear()  ].join("-");
 }
-/*DATEPAGINATOR*/
-// var options = {
-// highlightToday: true,
-
-// selectedDate: '<?php echo $date;?>',
-// selectedDateFormat:  'YYYY-MM-DD',
-// "autoclose": true,
-// endDate:'<?php echo $today;?>',
-// onSelectedDateChanged: function(event, date) {
-// var curdate=moment(date).format("YYYY-MM-DD");
-// $("#txtDate").val(curdate);
-// //$("#frmDate").submit();
-// location.href='<?php echo ADMINROOT?>district-report?txtDate='+encodeURIComponent(curdate);
-
-// }
-// }
-// $('#dtpage').datepaginator(options);
-/*DATEPAGINATOR ENDS*/
-
-
 
 
 });  
@@ -309,7 +301,8 @@ $disbtn=true;
 Oops No Report on <?php echo date("d-m-Y",strtotime($date))?>.
 </div><br>
 <?php } 
-//echo $disbtn?"":"<button type='button' id='btnPrint' class='btn btn-success pull-right'><i class='fa fa-print'></i>&nbsp;Print</button>";
+echo $disbtn?"":"<button type='button' id='btnExcel' onclick='exportThis()' class='btn btn-success pull-right'>Export to Excel</button>";
+
 ?>
 
 
