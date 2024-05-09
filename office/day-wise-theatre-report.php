@@ -14,15 +14,20 @@ $fdt = $dtarr[0]?$dtarr[0]:date("d-m-Y",strtotime("-7 day". $tdt));
 
 ?>
 <style type="text/css">
-  .table-bordered thead {
+  /* .table-bordered thead {
   
   color: #b62a2b !important;
-}
+} */
 .table-bordered th,td{
   border: 1px solid #83838359  !important;
 
 }
-
+.tblhd{
+  color: #b62a2b !important;
+}
+.table-bordered thead .color-head:nth-child(odd),.bgcell {
+  background-color: #c3000114 !important;
+}
 .dropleft{right: 100%!important;left: auto!important;top: -10px!important;}
 </style>
 <script src="<?php echo ROOT?>js/bootstrap-datepaginator.js"></script>
@@ -172,60 +177,68 @@ endforeach;
               $mvname=$movobj->getOne("mv_movie mv","mv.mv_title");
 ?>
 <thead>
-<tr>
-<th colspan='5' rowspan=<?php echo count($admn);?> style="vertical-align: middle;text-align: center;font-size: 20px;"><?php echo$mvname['mv_title']?></th>
+    <tr>
+    <th colspan='6' class='tblhd' style="vertical-align: middle;text-align: center;font-size: 20px;"></th>
 <?php
-
+// foreach ($admn as $zone => $dates) {
+$lffdt=strtotime($fdt);
+$lptdt=strtotime($tdt); 
+while($lffdt<=$lptdt){
+$yfmt=date("d-m-Y",$lffdt);
+echo "<th colspan='4' class='text-right tblhd' style='text-align: center;'>$yfmt</th>";
+$lffdt=    strtotime($yfmt." + 1 Day");
+}
+    echo "</tr>";
+?>
+</tr>
+<tr>
+<th colspan='5' rowspan=<?php echo count($admn);?> class='tblhd' style="vertical-align: middle;text-align: center;font-size: 20px;"><?php echo$mvname['mv_title']?></th>
+<?php
 foreach ($admn as $zone => $dates) {
-    echo "<td>$zone</td>";
+    echo "<td class='tblhd'>$zone</td>";
 $dthead="";
 $dtcnt=0;
 $lffdt=strtotime($fdt);
 $lptdt=strtotime($tdt); 
-$zonettl;
-
 while($lffdt<=$lptdt){
 $yfmt=date("Y-m-d",$lffdt);
-$dthead.="<th colspan='4' style='text-align: center;'>".date("d-m-Y",$lffdt)."</th>";
+$cls=$dtcnt%2?"bgcell":"";
+$dthead.="<th colspan='4' style='text-align: center;'  class='tblhd $cls'>".date("d-m-Y",$lffdt)."</th>";
         $dtcnt++;
         $values=round($admn[$zone][$yfmt],2)?:"--";
         $zonettl[$zone]+=round($admn[$zone][$yfmt],2);
         echo "<td colspan='4' class='text-right'>{$values}</td>";
-
 $lffdt=    strtotime($yfmt." + 1 Day");
 }
-
         echo "<td colspan='4' class='text-right'>$zonettl[$zone]</td>";
-
 $dthead.="<th colspan='4'></th>";
-        echo "<td colspan='4'></td>";
-    
     echo "</tr>";
 }
 ?>
 
 <tr>
-<th width="8%" rowspan="2">Si NO</th>
-<th width="10%" rowspan="2">Theatre</th>
-<th width="10%" rowspan="2">Location</th>
-<th width="10%" rowspan="2">Integrator</th>
-<th width="10%" rowspan="2">Sub Circuit</th>
-<th width="7%" rowspan="2">Shows Timing</th> 
+<th width="8%" rowspan="2" class='tblhd'>Si NO</th>
+<th width="10%" rowspan="2" class='tblhd'>Theatre</th>
+<th width="10%" rowspan="2" class='tblhd'>Location</th>
+<th width="10%" rowspan="2" class='tblhd'>Integrator</th>
+<th width="10%" rowspan="2" class='tblhd'>Sub Circuit</th>
+<th width="7%" rowspan="2" class='tblhd'>Shows Timing</th> 
 
     <?php echo $dthead; ?>
               </tr>
               <tr>
                  <?php for ($i=0;$i<$dtcnt;$i++) {
+                  $cls=$i%2?"bgcell":"";
         ?>
-                <th >Shows</th>
-                <th >Aud</th>
-                <th >Nett</th>
-                <th >Gross</th>
+                <th class='tblhd <?php echo $cls?>'>Shows</th>
+                <th class='tblhd <?php echo $cls?>'>Aud</th>
+                <th class='tblhd <?php echo $cls?>' >Nett</th>
+                <th class='tblhd <?php echo $cls?>'>Gross</th>
 <?php }?>
-<th >Total Shows</th>
-                <th >Total Aud</th>
-                <th >Total Nett</th>
-                <th >Total Gross</th>
+<th class='tblhd'>Total Shows</th>
+                <th class='tblhd'>Total Aud</th>
+                <th class='tblhd'>Total Nett</th>
+                <th class='tblhd'>Total Gross</th>
           </tr>
          
 
@@ -253,6 +266,7 @@ $rowtotgrs=0;
 $rowtotaud=0;   
 $rowtotshw=0;   
 for ($i=0;$i<$dtcnt;$i++) {
+    $cls=$i%2?"bgcell":"";
 $resdt=date("Y-m-d",strtotime($fdt." + $i Day"));
 $rownet=$thdtres[$id][$resdt]?round($thdtres[$id][$resdt]["net"],2):0;
 $rowgrs=$thdtres[$id][$resdt]?round($thdtres[$id][$resdt]["gross"],2):0;
@@ -266,15 +280,15 @@ $dttotnet[$resdt]+=$rownet;
 $dttotaud[$resdt]+=$rowaud;
 $dttotshw[$resdt]+=$rowshow;
 $dttotgrs[$resdt]+=$rowgrs;
-$gshow+=$rowtotshw;
-$gaud+=$rowtotaud;
-$gnet+=$rowtotnet;
-$ggrs+=$rowtotgrs;
+$gshow+=$rowshow;
+$gaud+=$rowaud;
+$gnet+=$rownet;
+$ggrs+=$rowgrs;
 ?>
-    <td class='text-right'><?php echo $rowshow;?></td>
-    <td class='text-right'><?php echo $rowaud?></td>
-    <td class='text-right'><?php echo $rownet?></td>
-    <td class='text-right'><?php echo $rowgrs;?></td>
+    <td class='text-right <?php echo $cls?>'><?php echo $rowshow;?></td>
+    <td class='text-right <?php echo $cls?>'><?php echo $rowaud?></td>
+    <td class='text-right <?php echo $cls?>'><?php echo $rownet?></td>
+    <td class='text-right <?php echo $cls?>'><?php echo $rowgrs;?></td>
 <?php }?>
 <th class='text-right'><?php echo $rowtotshw;?></th>
     <th class='text-right'><?php echo $rowtotaud?></th>
@@ -289,12 +303,13 @@ endforeach;?>
     <tr>
         <th colspan="6">Total</th>
         <?php for ($i=0;$i<$dtcnt;$i++) {
+    $cls=$i%2?"bgcell":"";
 $resdt=date("Y-m-d",strtotime($fdt." + $i Day"));
 ?>
-<th class='text-right'><?php echo $dttotshw[$resdt]?></th>
-<th class='text-right'><?php echo $dttotaud[$resdt]?></th>
-<th class='text-right'><?php echo $dttotnet[$resdt]?></th>
-<th class='text-right'><?php echo $dttotgrs[$resdt]?></th>
+<th class='text-right <?php echo $cls?>'><?php echo $dttotshw[$resdt]?></th>
+<th class='text-right <?php echo $cls?>'><?php echo $dttotaud[$resdt]?></th>
+<th class='text-right <?php echo $cls?>'><?php echo $dttotnet[$resdt]?></th>
+<th class='text-right <?php echo $cls?>'><?php echo $dttotgrs[$resdt]?></th>
 <?php 
 }?>
 <th class='text-right'><?php echo $gshow?></th>
