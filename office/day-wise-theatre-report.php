@@ -33,38 +33,24 @@ $fdt = $dtarr[0]?$dtarr[0]:date("d-m-Y",strtotime("-7 day". $tdt));
 <script src="<?php echo ROOT?>js/flatpickr.min.js"></script>
 
 <script>
-$(document).ready(function(){
-// $('#tblDcm').DataTable({
-// "paging": true,
-// "lengthChange": false,
-// "searching": true,
-// "ordering": true,
-// "info": true,
-// "autoWidth": false,
-// "pageLength": 100,
-// "aaSorting": []
-// });    
 
 
-// $(document).on("click","#btnPrint",function(){
-//     var cnt=$("#tblWrpr").clone();
-    
-//     var head="<!DOCTYPE html><html><head><style>.noprint{display:none;}.table{border-collapse:collapse;margin-top:10px; page-break-after:auto}thead { display:table-header-group }th{font-size:10px;}td{font-size:10px;}.table > tbody > tr > td, .table > tbody > tr > th, .table > thead > tr > td, .table > thead > tr > th { padding: 4px;border: solid 1px #d7d7d7;}</style></head><body><div style='text-align: center;'><div style='font-size:15px'>DAILY Collection Report</div></div><div style='' style='font-size:15px;font-weight:bold;'>DATE : "+rptdt+"</div>";
-// var foot="</body></html>";
-// var ifrm = document.createElement('iframe');
-// ifrm.width = '0';ifrm.height = '0';
-// ifrm.src = 'about:blank';
-// document.body.appendChild(ifrm);
-// //var ifrm = document.getElementById('prtFrame');
-// ifrm = (ifrm.contentWindow) ? ifrm.contentWindow : (ifrm.contentDocument.document) ? ifrm.contentDocument.document : ifrm.contentDocument;
-// ifrm.document.open();
-// ifrm.document.write(head+cnt.html()+foot);
-// ifrm.document.close();
-// ifrm.focus();
-// console.log(head+cnt.html()+foot);
-// //console.log(cnt.html());
-// ifrm.print(); 
-// });
+$(document).on("click","#btnExcel",function () { });
+var exportThis = (function () {  
+            var uri = 'data:application/vnd.ms-excel;base64,',  
+                template = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"  xmlns="http://www.w3.org/TR/REC-html40"><head> <!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets> <x:ExcelWorksheet><x:Name>{worksheet}</x:Name> <x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions> </x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook> </xml><![endif]--></head><body> <table>{table}</table></body></html>',  
+                base64 = function (s) {  
+                    return window.btoa(unescape(encodeURIComponent(s)))  
+                },  
+                format = function (s, c) {  
+                    return s.replace(/{(\w+)}/g, function (m, p) { return c[p]; })  
+                }  
+            return function () {  
+                var ctx = { worksheet:'day-wise-theatre-report'|| 'Worksheet', table: document.getElementById("tblDcm").innerHTML }  
+                window.location.href = uri + base64(format(template, ctx))  
+            }  
+        })();
+$(document).ready(function(){        
 var selecteddt;
 var rptdt="<?php echo date("d-m-Y",strtotime($date));?>";
 wekdt="<?php echo $wekdt?>";
@@ -187,7 +173,7 @@ endforeach;
 ?>
 <thead>
 <tr>
-<th colspan='5' rowspan=<?php echo count($admn);?>><?php echo$mvname['mv_title']?></th>
+<th colspan='5' rowspan=<?php echo count($admn);?> style="vertical-align: middle;text-align: center;font-size: 20px;"><?php echo$mvname['mv_title']?></th>
 <?php
 
 foreach ($admn as $zone => $dates) {
@@ -196,15 +182,23 @@ $dthead="";
 $dtcnt=0;
 $lffdt=strtotime($fdt);
 $lptdt=strtotime($tdt); 
+$zonettl;
+
 while($lffdt<=$lptdt){
 $yfmt=date("Y-m-d",$lffdt);
-$dthead.="<th colspan='4'>".date("d-m-Y",$lffdt)."</th>";
+$dthead.="<th colspan='4' style='text-align: center;'>".date("d-m-Y",$lffdt)."</th>";
         $dtcnt++;
-        $values=$admn[$zone][$yfmt]?:"--";
-        echo "<td colspan='4'>{$values}</td>";
+        $values=round($admn[$zone][$yfmt],2)?:"--";
+        $zonettl[$zone]+=round($admn[$zone][$yfmt],2);
+        echo "<td colspan='4' class='text-right'>{$values}</td>";
 
 $lffdt=    strtotime($yfmt." + 1 Day");
 }
+
+        echo "<td colspan='4' class='text-right'>$zonettl[$zone]</td>";
+
+$dthead.="<th colspan='4'></th>";
+        echo "<td colspan='4'></td>";
     
     echo "</tr>";
 }
@@ -223,11 +217,15 @@ $lffdt=    strtotime($yfmt." + 1 Day");
               <tr>
                  <?php for ($i=0;$i<$dtcnt;$i++) {
         ?>
-                <td >Shows</td>
-                <td >Aud</td>
-                <td >Nett</td>
-                <td >Gross</td>
+                <th >Shows</th>
+                <th >Aud</th>
+                <th >Nett</th>
+                <th >Gross</th>
 <?php }?>
+<th >Total Shows</th>
+                <th >Total Aud</th>
+                <th >Total Nett</th>
+                <th >Total Gross</th>
           </tr>
          
 
@@ -235,6 +233,10 @@ $lffdt=    strtotime($yfmt." + 1 Day");
 </thead>
 <tbody>
 <?php
+$gshow=0;
+$gaud=0;
+$gnet=0;
+$ggrs=0;
 foreach($theatres as $id=>$th):
 $counter++;?>
 <tr>
@@ -246,24 +248,66 @@ $counter++;?>
 <td><?php echo $th["shtime"];?></td>
 <?php
 $lptdt=strtotime($tdt); 
+$rowtotnet=0; 
+$rowtotgrs=0;   
+$rowtotaud=0;   
+$rowtotshw=0;   
 for ($i=0;$i<$dtcnt;$i++) {
 $resdt=date("Y-m-d",strtotime($fdt." + $i Day"));
-
-//Array("net"=>$colrpt["net"],"aud"=>$colrpt["cnt"],"gross"=>$colrpt["ttl"],"showcnt"=>$colrpt["shcnt"]);
+$rownet=$thdtres[$id][$resdt]?round($thdtres[$id][$resdt]["net"],2):0;
+$rowgrs=$thdtres[$id][$resdt]?round($thdtres[$id][$resdt]["gross"],2):0;
+$rowshow=$thdtres[$id][$resdt]?round($thdtres[$id][$resdt]["showcnt"],2):0;
+$rowaud=$thdtres[$id][$resdt]?round($thdtres[$id][$resdt]["aud"],2):0;
+$rowtotnet+=$rownet;
+$rowtotgrs+=$rowgrs;
+$rowtotaud+=$rowaud;
+$rowtotshw+=$rowshow;
+$dttotnet[$resdt]+=$rownet;
+$dttotaud[$resdt]+=$rowaud;
+$dttotshw[$resdt]+=$rowshow;
+$dttotgrs[$resdt]+=$rowgrs;
+$gshow+=$rowtotshw;
+$gaud+=$rowtotaud;
+$gnet+=$rowtotnet;
+$ggrs+=$rowtotgrs;
 ?>
-    <td><?php echo $thdtres[$id][$resdt]?$thdtres[$id][$resdt]["showcnt"]:"0"?></td>
-    <td><?php echo $thdtres[$id][$resdt]?$thdtres[$id][$resdt]["aud"]:"0"?></td>
-    <td><?php echo $thdtres[$id][$resdt]?$thdtres[$id][$resdt]["net"]:"0"?></td>
-    <td><?php echo $thdtres[$id][$resdt]?$thdtres[$id][$resdt]["gross"]:"0"?></td>
+    <td class='text-right'><?php echo $rowshow;?></td>
+    <td class='text-right'><?php echo $rowaud?></td>
+    <td class='text-right'><?php echo $rownet?></td>
+    <td class='text-right'><?php echo $rowgrs;?></td>
 <?php }?>
+<th class='text-right'><?php echo $rowtotshw;?></th>
+    <th class='text-right'><?php echo $rowtotaud?></th>
+    <th class='text-right'><?php echo $rowtotnet?></th>
+    <th class='text-right'><?php echo $rowtotgrs;?></th>
 </tr> 
-<?php endforeach;?>
+<?php 
+endforeach;?>
 
 </tbody>
-
+<tfoot>
+    <tr>
+        <th colspan="6">Total</th>
+        <?php for ($i=0;$i<$dtcnt;$i++) {
+$resdt=date("Y-m-d",strtotime($fdt." + $i Day"));
+?>
+<th class='text-right'><?php echo $dttotshw[$resdt]?></th>
+<th class='text-right'><?php echo $dttotaud[$resdt]?></th>
+<th class='text-right'><?php echo $dttotnet[$resdt]?></th>
+<th class='text-right'><?php echo $dttotgrs[$resdt]?></th>
+<?php 
+}?>
+<th class='text-right'><?php echo $gshow?></th>
+<th class='text-right'><?php echo $gaud?></th>
+<th class='text-right'><?php echo $gnet?></th>
+<th class='text-right'><?php echo $ggrs?></th>
+    </tr>
+</tfoot>
 </table>
 </div>
-<?php }  else { 
+<?php 
+} 
+ else { 
 $disbtn=true; 
 ?>
 <div class="clearfix"></div>
@@ -272,7 +316,7 @@ $disbtn=true;
 Oops No Report.
 </div><br>
 <?php } 
-echo $disbtn?"":"<button type='button' id='btnPrint' class='btn btn-success pull-right'><i class='fa fa-print'></i>&nbsp;Print</button>";
+echo $disbtn?"":"<button type='button' id='btnExcelold' onclick='exportThis()' class='btn btn-success pull-right'>Export to Excel</button>";
 ?>
 
 
@@ -290,154 +334,13 @@ echo $disbtn?"":"<button type='button' id='btnPrint' class='btn btn-success pull
 <?php }?>
 </div>
 <!-- /.content-wrapper -->
-<div id="mdlDcr" class="modal fade">
 
-    <div class="modal-dialog">
-
-        <div class="modal-content">
-            <form name="frmDcr" id="frmDcr">
-                    <input type="hidden" value="dcrPercent" name="action">
-                    <input type="hidden" value="" name="dmid" id="dmid">
-                    <input type="hidden" value="" name="mvid" id="mvid">
-                    <input type="hidden" value="" name="thid" id="thid">
-                    <input type="hidden" value="<?php echo $date?>" name="dmdate" id="dmdate">
-
-            <div class="modal-header">
-
-                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
-                <h4 class="modal-title" id="dcrMdlTitle">Confirm Payments</h4>
-            </div>
-
-            <div class="modal-body">
-                
-                    <div class="box-body">
-                        <?php if($_SESSION['UTYPE']==8){?>
-<div class="form-group row">
-<label for="distid" class="col-sm-4 control-label">Distributor</label>
-<div class="col-sm-8">
-<select class="form-control" name="distid" id="distid">
-<option value="">Select</option>
-<?php 
-$dstar=$dcobj->get("mv_distributor",null,"dist_id,dist_name");
-foreach ($dstar as $key => $dst) {
-    echo "<option value='$dst[dist_id]'>$dst[dist_name]</option>";
-}
-?>  
-</select>
-</div>
-</div>
-<?php }else {echo "<input type='hidden' name='distid' value='".$_SESSION["DIST"]."'>"; }?> 
-                    <div class="form-group row">
-                    <label for="distid" class="col-sm-4 control-label">Percent</label>
-                    <div class="col-sm-8">
-                    <input class="form-control numeric" data-msg="Enter the percent" id="txtPrcent" name="txtPrcent" >
-                    </div>
-                    </div>
-                    <div class="form-group row">
-                    <label for="distid" class="col-sm-4 control-label">Rep. Bata</label>
-                    <div class="col-sm-8">
-                    <input class="form-control numeric" data-msg="Enter the Rep. Bata" id="txtBata" name="txtBata" >
-                    </div>
-                    </div>
-                    <div class="form-group row">
-                    <label for="txtKFC" class="col-sm-4 control-label">KFC.</label>
-                    <div class="col-sm-8">
-                    <input class="form-control numeric" data-msg="Enter the KFC" id="txtKFC" name="txtKFC" >
-                    </div>
-                    </div>
-                    </div>
-                    <div id="dcrMsg"></div>
-                
-            </div>
-
-            <div class="modal-footer">
-<button type="submit" id="btnDcr" class="btn btn-danger">Save</button>
-<button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
-                
-
-            </div>
-</form>
-        </div>
-
-    </div>
-
-</div>
 <!-- IMAGE MODAL -->
-<div id="mdlDcrImg" class="modal fade">
 
-<div class="modal-dialog" style="width:auto;">
-
-<div class="modal-content">
-<div class="modal-header">
-
-<button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
-<h4 class="modal-title" >Uploaded DCR</h4>
-</div>
-
-<div class="modal-body">
-
-<div class="box-body" id="imgWrpr">
-
-</div>
-</div>
-</div>
-</div>
-</div>
 <!-- IMAGE MODAL ENDS -->
-<form name="frmGoDCR" id="frmGoDCR" target="_blank" method="post" action="<?php echo ADMINROOT?>dcr-detail" style="display:none;">
-    <input type="hidden" name="godcrId" id="godcrId">
-    <input type="hidden" name="godcrThid" id="godcrThid">
-    <input type="hidden" name="godcrmvid" id="godcrmvid">
-</form>
 
-
-
-<div class="modal fade " id="mdlShowDetail" data-backdrop="static" data-keyboard="false" tabindex="-1" aria-labelledby="mdlShowDetailLabel" aria-hidden="true">
-  <div class="modal-dialog modal-lg">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title pull-left" id="mdlShowDetailLabel"> <b>Previous Collection </b></h5>
-        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-          <span aria-hidden="true">&times;</span>
-        </button>
-      </div>
-      <div class="modal-body">
-       
-      <table class="table table-bordered table-hover table-striped">
-  <thead class="thead-dark">
-    <tr style="background-color: #428bca;color: white;">
-      <th scope="col">#</th>
-      <th scope="col">Date</th>
-      <th scope="col">Audience</th>
-      <th scope="col">Net</th>
-      <th scope="col">Gross</th>
-      <!-- <th scope="col">Share</th> -->
-
-    </tr>
-  </thead>
-  <tbody>
-<tr>
-    <td></td>
-    <td></td>
-    <td></td>
-    <td></td>
-    <td></td>
-</tr>
-  </tbody>
-</table>
-
-
-<div class="clearfix"></div>
-
-  </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
-      </div>
-    </div>
-  </div>
 </div>
-
+    
 
 <?php footer();?>
 <script>
