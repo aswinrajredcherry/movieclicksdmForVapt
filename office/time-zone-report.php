@@ -1,0 +1,280 @@
+<?php
+include("template.php");
+
+head("Movieclick - Zone Wise Report");
+main_nav();
+ini_set("display_errors",0);
+$date=$_GET["txtDate"]?$_GET["txtDate"]:date("Y-m-d");
+$today=date("Y-m-d");
+
+?>
+<style type="text/css">
+
+.dropleft{right: 100%!important;left: auto!important;top: -10px!important;}
+</style>
+<script src="<?php echo ROOT?>js/bootstrap-datepaginator.js"></script>
+<link rel="stylesheet" href="<?php echo ROOT?>plugins/datatables/dataTables.bootstrap.css">
+<script src="<?php echo ROOT?>plugins/datatables/jquery.dataTables.min.js"></script>
+<script src="<?php echo ROOT?>plugins/datatables/dataTables.bootstrap.min.js"></script>
+
+<link rel="stylesheet" href="<?php echo ROOT?>css/flatpickr.min.css">
+<script src="<?php echo ROOT?>js/flatpickr.min.js"></script>
+<script>
+$(document).ready(function(){
+    /*DATEPAGINATOR*/
+var options = {
+highlightToday: true,
+selectedDate: '<?php echo $date;?>',
+selectedDateFormat:  'YYYY-MM-DD',
+"autoclose": true,
+endDate:'<?php echo $today;?>',
+onSelectedDateChanged: function(event, date) {
+var curdate=moment(date).format("YYYY-MM-DD");
+$("#txtDate").val(curdate);
+//$("#frmDate").submit();
+location.href='<?php echo ADMINROOT?>time-zone-report?txtDate='+encodeURIComponent(curdate);
+
+}
+}
+$('#dtpage').datepaginator(options);
+/*DATEPAGINATOR ENDS*/
+
+
+});  
+</script>
+<!-- Content Wrapper. Contains page content -->
+<div class="content-wrapper">
+<!-- Content Header (Page header) -->
+<form id="frmDate" method="post" action="">
+<input type="hidden" name="txtDate" id="txtDate" value="<?php echo $date;?>" >
+</form>
+<section class="content-header">
+<h1>Time Wise Zone Report</h1>
+<ol class="breadcrumb">
+<li><a href="<?php echo ROOT?>"><i class="fa fa-dashboard"></i> Home</a></li>
+<li><a href="#">Time Wise Zone Report</a></li>
+
+</ol>
+</section>
+<!-- Main content -->
+<?php if(!$_COOKIE['movieid']){?>
+    <div  style="width: 400px; margin:auto;">
+        <strong>Please Select Movie first</strong>
+<div class="mt20">
+        <?php $movobj=new MysqliDb(HOST,USER,PWD,DB); 
+              $movobj->where("mv.mv_status",0);
+              $movobj->orderBy("mv.mv_id");
+              if($_SESSION["DIST"]){
+              $movobj->where("dst.dist_id",$_SESSION["DIST"]);  
+              }
+              $movobj->join("mv_distributor dst","dst.dist_id=mv.dist_id");
+              $mvarray=$movobj->get("mv_movie mv",null,"mv.mv_id,mv.mv_title");?>
+        <select class="form-control selCookMov" >
+          <option value="">Select Movie</option>
+          <?php foreach($mvarray as $mov){
+            $selected=$_COOKIE['movieid']==$mov["mv_id"]?'selected="selected"':"";
+            echo "<option value='$mov[mv_id]' $selected>$mov[mv_title]</option>";
+             }?>
+        </select>
+      </div>
+  </div>
+<?php }else{?> 
+<section class="content">
+<?php
+$disbtn=false; 
+$dcobj=new MysqliDb(HOST,USER,PWD,DB);
+if($_SESSION['UTYPE']!=8){
+    $joinqry=" JOIN mv_usertheatre ut ON ut.th_id=th.th_id AND ut.u_id='$_SESSION[LOGGED]'";
+}
+//ini_set("display_errors", 1);
+$collrptarr="SELECT CASE 
+WHEN TIME(sh.sh_ftime) BETWEEN '00:00:00' AND '9:59:00' THEN 'Morning' WHEN TIME(sh.sh_ftime) BETWEEN '10:00:00' AND '13:59:00' THEN 'Noon'
+WHEN TIME(sh.sh_ftime) BETWEEN '14:00:00' AND '15:59:00' THEN 'Matinee' WHEN TIME(sh.sh_ftime) BETWEEN '16:00:00' AND '18:59:00' THEN 'Evening'  
+WHEN TIME(sh.sh_ftime) BETWEEN '19:00:00' AND '22:30:00' THEN 'Night' WHEN TIME(sh.sh_ftime) BETWEEN '22:31:00' AND '23:59:00' THEN 'Spl Night' END AS time_slot,
+COUNT(DISTINCT sh.sh_id) as shcnt,SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS admin,SUM(dm.dm_bata+dm.dm_kfc) as exp,COUNT(sh.sh_id) as scnt,SUM(td_cnt*td_total) AS ttl,
+zn.zn_name as th_zone,dm.dist_id FROM mv_zone zn LEFT JOIN mv_theatre th ON zn.zn_id = th.th_zone 
+LEFT JOIN mv_show sh ON sh.th_id=th.th_id AND sh.mv_id='$_COOKIE[movieid]' LEFT JOIN  mv_ticket td  ON th.th_id=td.th_id AND td.sh_id=sh.sh_id 
+AND td.mv_id='$_COOKIE[movieid]' LEFT JOIN mv_dcrmaster dm on dm.th_id=th.th_id AND td.mv_id=dm.mv_id AND dm.dm_date =sh.sh_date 
+$joinqry WHERE sh.sh_ftime LIKE '$date%' GROUP BY th.th_zone,time_slot ORDER BY time_slot,zn.zn_id ASC";
+
+echo $collrptarr;
+
+$dcollrpt=$dcobj->rawQuery($collrptarr);
+// print_r($dcollrpt);
+$grdttlgrs=0;
+foreach($dcollrpt as $colrpt):
+  $timear[$colrpt["time_slot"]]=Array("timeslot"=>$colrpt["time_slot"]);
+
+  if($colrpt["th_zone"]){
+
+  $net=$colrpt["scnt"]?$colrpt["admin"]-($colrpt["exp"]/$colrpt["scnt"]):0;
+  $valuesar[$colrpt["time_slot"]][$colrpt["th_zone"]]=Array("cnt"=>$colrpt["cnt"],"net"=>$net,"gross"=>$colrpt["ttl"],"shcnt"=>$colrpt["shcnt"]);
+  $zonear[$colrpt["th_zone"]]=1;
+
+  $grdttlgrs+=$colrpt["ttl"];
+  $grdttlcnt+=$colrpt["cnt"];
+  $grdttlnet+=$net;
+  $grdttlshw+=$colrpt["shcnt"];
+
+  }
+
+  
+endforeach; 
+ 
+//   print_r($zonear);echo"<br>";print_r($timear);
+
+  ?>
+<div class="row">
+<div class="col-xs-12">
+<div class="box">
+<div class="box-body">
+<div class=" col-md-4" >
+<div id="dtpage"></div>
+
+<br>    
+</div>
+
+
+<?php if($dcobj->count){?>
+<div id="tblWrpr" class="table-responsive col-md-12"> 
+<table id="tblDcm" class="table table-bordered table-hover">
+<thead>
+<tr>
+<th width="5%" rowspan="2">Si NO</th>
+<th width="10%" rowspan="2">Time</th>
+ 
+<?php foreach($zonear as $zn=>$zone){?>
+<th width="15%" colspan="4" style="text-align: center;"><?php echo $zn;?></th>
+<?php }?>
+<th width="15%" colspan="4" style="text-align: center;">Total</th>
+<th width="10%" rowspan="2" style="text-align: center;">%</th>
+</tr>
+<tr>
+
+<?php
+$Limit = count($zonear);
+for($i=1;$i<=$Limit;$i++){?>
+<th width="8%" style="text-align: right;">Shows</th>
+<th width="5%" style="text-align: right;" >Audience</th>
+<th width="8%" style="text-align: right;">Net</th>
+<th width="8%" style="text-align: right;">Gross</th>
+
+<?php }?>
+<th width="5%" style="text-align: right;" >Shows</th>
+<th width="5%" style="text-align: right;" >Audience</th>
+<th width="8%" style="text-align: right;">Net</th>
+<th width="8%" style="text-align: right;">Gross</th>
+</tr>
+</thead>
+<tbody>
+<?php
+$counter=0;
+$zoneSums = array();
+foreach($timear as $id=>$tm):
+$rowttlcnt=0;
+$rowttlnet=0;
+$rowttlgrs=0;
+$rowttlshw=0;
+$counter++;
+?>
+<tr>
+<td><?php echo $counter?></td>
+<td><?php echo $tm["timeslot"];?></td>
+
+
+<?php
+
+foreach($zonear as $zn=>$zone){
+  $rowttlshw+=$valuesar[$id][$zn]["shcnt"];
+  $rowttlcnt+=$valuesar[$id][$zn]["cnt"];
+  $rowttlnet+=$valuesar[$id][$zn]["net"];
+  $rowttlgrs+=$valuesar[$id][$zn]["gross"];
+
+  $zoneSums[$zn]['ttlcnt'] +=$valuesar[$id][$zn]["cnt"];
+  $zoneSums[$zn]['ttlnet'] +=$valuesar[$id][$zn]["net"];
+  $zoneSums[$zn]['ttlgrs'] +=$valuesar[$id][$zn]["gross"];
+  $zoneSums[$zn]['ttlshw'] +=$valuesar[$id][$zn]["shcnt"];
+
+ 
+
+?>
+<td style="text-align: right;"><?php echo $valuesar[$id][$zn]?IND_money_format($valuesar[$id][$zn]["shcnt"]):"0" ;?></td>
+<td style="text-align: right;"><?php echo $valuesar[$id][$zn]?IND_money_format($valuesar[$id][$zn]["cnt"]):"0" ;?></td>
+<td style="text-align: right;"><?php echo $valuesar[$id][$zn]?IND_money_format($valuesar[$id][$zn]["net"]/10000)."L":"0" ;?></td>
+<td style="text-align: right;"><?php echo $valuesar[$id][$zn]?IND_money_format($valuesar[$id][$zn]["gross"]/10000)."L":"0" ;?></td>
+
+<?php }?>
+<td style="text-align: right;"><?php echo $rowttlshw?IND_money_format($rowttlshw):"0" ;?></td>
+<td style="text-align: right;"><?php echo $rowttlcnt?IND_money_format($rowttlcnt):"0" ;?></td>
+<td style="text-align: right;"><?php echo $rowttlnet?IND_money_format($rowttlnet/10000)."L":"0" ;?></td>
+<td style="text-align: right;"><?php echo $rowttlgrs?IND_money_format($rowttlgrs/10000)."L":"0" ;?></td>
+<td style="text-align: right;"><?php echo  $grdttlgrs?IND_money_format(($rowttlgrs/$grdttlgrs)*100):"--" ?></td>
+
+
+
+</tr>
+
+<?php endforeach;?>
+<tr></tr>
+
+</tbody>
+
+<tfoot>
+<th colspan="2" style="text-align: right;">Total</th>
+<?php foreach($zonear as $zn=>$zone){
+  $colttlshw = $zoneSums[$zn]['ttlshw'];
+  $colttlcnt = $zoneSums[$zn]['ttlcnt'];
+  $colttlnet = $zoneSums[$zn]['ttlnet'];
+  $colttlgrs = $zoneSums[$zn]['ttlgrs'];
+
+
+?>
+<th style="text-align: right;"><?php echo IND_money_format($colttlshw) ?></th>
+<th style="text-align: right;"><?php echo IND_money_format($colttlcnt) ?></th>
+<th style="text-align: right;"><?php echo IND_money_format($colttlnet/10000)."L" ?></th>
+<th style="text-align: right;"><?php echo IND_money_format($colttlgrs/10000)."L" ?></th>
+
+<?php } ?>
+<th style="text-align: right;"><?php echo IND_money_format($grdttlshw) ?></th>
+<th style="text-align: right;"><?php echo IND_money_format($grdttlcnt) ?></th>
+<th style="text-align: right;"><?php echo IND_money_format($grdttlnet/10000)."L" ?></th>
+
+<th style="text-align: right;"><?php echo IND_money_format($grdttlgrs/10000)."L" ?></th>
+
+
+
+
+</tfoot>
+</table>
+</div>
+<?php }  else { 
+$disbtn=true; 
+?>
+<div class="clearfix"></div>
+<div class="callout callout-danger row">
+<h4><i class="icon fa fa-warning"></i> Alert!</h4>
+Oops No Report on <?php echo date("d-m-Y",strtotime($date))?>.
+</div><br>
+<?php } 
+//echo $disbtn?"":"<button type='button' id='btnPrint' class='btn btn-success pull-right'><i class='fa fa-print'></i>&nbsp;Print</button>";
+?>
+
+
+</div>
+<!-- /.box-body -->
+
+</div>
+<!-- /.box -->
+</div>
+<!-- /.col -->
+</div>
+<!-- /.row -->
+</section>
+<!-- /.content -->
+<?php }?>
+</div>
+<!-- /.content-wrapper -->
+
+<?php footer();?>
+
+

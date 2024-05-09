@@ -266,8 +266,10 @@ switch ($action):
 			$joinqry = " JOIN mv_usertheatre ut ON ut.th_id=th.th_id AND ut.u_id='$_SESSION[LOGGED]'";
 		}
 		$mvqry = $_COOKIE["movieid"] ? " WHERE mv.mv_id='$_COOKIE[movieid]'" : "";
-		$collrptarr = "SELECT mv.mv_title,COUNT(DISTINCT sh.sh_id) AS cnt,th.th_sname,ds.dst_name as th_district,th.th_town,th.th_zone,mz.zn_name FROM mv_mvtheatre mth JOIN mv_theatre th ON th.th_id=mth.th_id JOIN mv_zone mz ON mz.zn_id = th.th_zone  LEFT JOIN mv_movie mv ON mv.mv_id=mth.mv_id  LEFT JOIN mv_show sh ON th.th_id=sh.th_id AND sh.sh_ftime LIKE '$date%' LEFT JOIN mv_ticket td ON td.sh_id=sh.sh_id  $joinqry JOIN  mv_district ds ON ds.dst_id = th.th_district $mvqry  GROUP BY th.th_id,mv.mv_title,th.th_sname,th.th_district,th.th_town,th.th_zone  HAVING cnt<4  ORDER BY cnt,mz.zn_id  ASC";
+		$collrptarr = "SELECT mv.mv_title,COUNT(DISTINCT sh.sh_id) AS cnt,th.th_sname,ds.dst_name as th_district,th.th_town,th.th_zone,mz.zn_name FROM mv_mvtheatre mth JOIN mv_theatre th ON th.th_id=mth.th_id JOIN mv_zone mz ON mz.zn_id = th.th_zone  LEFT JOIN mv_movie mv ON mv.mv_id=mth.mv_id  LEFT JOIN mv_show sh ON th.th_id=sh.th_id AND sh.mv_id=mth.mv_id AND sh.sh_ftime LIKE '$date%' LEFT JOIN mv_ticket td ON td.sh_id=sh.sh_id  $joinqry JOIN  mv_district ds ON ds.dst_id = th.th_district $mvqry  GROUP BY th.th_id,mv.mv_title,th.th_sname,th.th_district,th.th_town,th.th_zone  HAVING cnt<4  ORDER BY cnt,mz.zn_id  ASC";
 		$pending = $dcobj->rawQuery($collrptarr);
+		// echo $dcobj->getLastQuery();
+
 		foreach ($pending as $index => $th) {
 			$theateres[] = array($index + 1, $th["zn_name"], $th["th_district"], $th["th_sname"], $th["mv_title"], $th["cnt"]);
 		}
@@ -305,8 +307,8 @@ switch ($action):
 		if($_SESSION['UTYPE']!=8){
     	$joinqry=" JOIN mv_usertheatre ut ON ut.th_id=td.th_id AND ut.u_id='$_SESSION[LOGGED]'";
 		}
-		$collrptarr = "SELECT  DATE_FORMAT(dm.dm_date,'%b %d,%Y') as dmdate ,SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS admin,SUM(dm.dm_bata+dm.dm_kfc) as exp,COUNT(sh.sh_id) as scnt,SUM(td_cnt*td_total) AS ttl,dm.dm_percent,dm.dm_bata,dm.dm_kfc,dm.dm_id,dm.dist_id FROM mv_ticket td  JOIN mv_show sh ON sh.sh_id=td.sh_id LEFT JOIN mv_dcrmaster dm on dm.th_id=td.th_id  
-		LEFT JOIN (SELECT SUM(amount) as amount,th_id,mv_id FROM mv_dist_payment GROUP BY th_id) as dp ON dp.th_id = sh.th_id AND dp.mv_id =$mvid $joinqry 
+		$collrptarr = "SELECT  DATE_FORMAT(dm.dm_date,'%b %d,%Y') as dmdate ,th_sname,SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS admin,SUM(dm.dm_bata+dm.dm_kfc) as exp,COUNT(sh.sh_id) as scnt,SUM(td_cnt*td_total) AS ttl,dm.dm_percent,dm.dm_bata,dm.dm_kfc,dm.dm_id,dm.dist_id FROM mv_ticket td  JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_theatre th ON th.th_id=td.th_id JOIN mv_dcrmaster dm on dm.th_id=td.th_id AND dm.dm_date=sh.sh_date
+		 $joinqry 
 		WHERE  sh.mv_id=$mvid and td.th_id=$thid  GROUP BY dm.dm_date ORDER BY td_id DESC LIMIT 7";
 		//  echo$collrptarr;
 		$data = $dcobj->rawQuery($collrptarr);

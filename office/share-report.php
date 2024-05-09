@@ -140,7 +140,7 @@ for(var i in shcnt){
 excelhead+='"Show '+counter+'",';
 counter++;
  }
-exrow='"Si.No","Zone","District","Town","Theatre","Screen","Movie",'+excelhead+'"Audience","Gross","Net","Term","Share","Upto date Net","Upto date Share"\r\n';
+exrow='"Si.No","Date","Theatre","Screen","Audience",'+excelhead+'"Audience","Gross","Net","Term","Share","Upto date Net","Upto date Share"\r\n';
 dtrw.every( function ( rowIdx, tableLoop, rowLoop ) {
 var data = this.data();
 exsinum++;
@@ -240,7 +240,7 @@ if($shr["cnt"]<=0){
 <div class="box">
 <div class="box-body">
 <div class=" col-md-4" >
-<div id="dtpage"></div>
+<div id="dtpage" style="font-weight:bold;font-style: italic;color: #c30001;">Data of Theatres that entered the terms only shown below. </div>
 <br>    
 </div>
 <?php if($chartobj->count>0){

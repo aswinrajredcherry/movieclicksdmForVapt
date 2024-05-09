@@ -15,7 +15,7 @@ $today=date("Y-m-d");
 <script src="<?php echo ROOT?>plugins/datatables/dataTables.bootstrap.min.js"></script>
 <script>
 $(document).ready(function(){
-$('#tblDcm').DataTable({
+otable=$('#tblDcm').DataTable({
 "paging": true,
 "lengthChange": false,
 "searching": true,
@@ -29,6 +29,7 @@ var rptdt="<?php echo date("d-m-Y",strtotime($date));?>";
 /*DATEPAGINATOR*/
 var options = {
 highlightToday: true,
+
 selectedDate: '<?php echo $date;?>',
 selectedDateFormat:  'YYYY-MM-DD',
 "autoclose": true,
@@ -70,6 +71,37 @@ console.log(head+cnt.html()+foot);
 ifrm.print(); 
 });
 
+
+/*EXPORT TO EXCEL*/
+$(document).on("click","#btnExcel",function(){
+
+exsinum=0;ttlamnt=0;sbttl=0;taxttl=0;grttl=0;pdttl=0;
+totsgst=0;totcgst=0;totcess=0;
+dtrw=otable.rows();
+grttl=sbttl+taxttl;
+
+tmpColDelim = String.fromCharCode(11), 
+tmpRowDelim = String.fromCharCode(0),
+colDelim = '","',
+rowDelim = '"\r\n"';
+exrow="";
+exrow='"Si.No","Zone","District","Theatre","Audience","Net","Gross","Occupancy","GST","BATA","KFC"\r\n';
+dtrw.every( function ( rowIdx, tableLoop, rowLoop ) {
+var data = this.data();
+/*expdttl=parseFloat(data.sd_qty)*parseFloat(data.kpm_uprice);
+extaxable=expdttl-(data.sgst+data.cgst+data.cess);*/
+exsinum++;
+thname=data[3].replace(/(&amp;|<([^>]+)>)/ig, " ");
+audienc=data[7].replace(/(&amp;|<([^>]+)>)/ig, " ");
+exrow+='"'+exsinum+'","'+data[1]+'","'+data[2]+'","'+thname+'","'+data[4]+'","'+data[5]+'","'+data[6]+'","'+audienc+'","'+data[8]+'","'+data[9]+'","'+data[10]+'"\r\n';
+});
+csvData = 'data:application/vnd.ms-excel;charset=utf-8,' + encodeURIComponent(exrow);
+var a=$("#exprtTag").attr({"href":csvData,"download":('daily-show-details-on-<?php echo date("d-m-Y",strtotime($date));?>').replace(/ /g, '-') + '.csv'});
+$("#exprtTag").get(0).click();
+
+});
+/*EXPORT TO EXCEL ENDS*/ 
+
 $(document).on("click",".modlOpener",function(){
 dmid=$(this).data("id");    
 percent=$(this).data("percent");    
@@ -79,6 +111,7 @@ thid=$(this).data("thid");
 mvid=$(this).data("mvid");
 dist=$(this).data("dist");
 thname=$(this).data("ttl");
+console.log(thname);
 $("#dmid").val(dmid);  
 $("#txtPrcent").val(percent);  
 $("#txtBata").val(bata);  
@@ -165,10 +198,10 @@ $dcobj=new MysqliDb(HOST,USER,PWD,DB);
 if($_SESSION['UTYPE']!=8){
     $joinqry=" JOIN mv_usertheatre ut ON ut.th_id=th.th_id AND ut.u_id='$_SESSION[LOGGED]'";
 }
-$collrptarr="SELECT mv.mv_title, SUM(cl.cl_count) AS occ, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,MAX(sh.sh_date)AS sh_date,th.th_sname,th.th_user,ds.dst_name as th_district,MAX(td_id) AS td_id,dm.dm_percent,dm.dm_file,dm.dm_bata,dm.dm_kfc,dm.dm_id,dm.dist_id,th.th_id,mv.mv_id,th.th_zone,mz.zn_name FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id  JOIN mv_class cl ON cl.cl_id=td.cl_id JOIN mv_theatre th ON th.th_id=td.th_id LEFT JOIN  mv_dcrmaster dm on dm.th_id=th.th_id AND mv.mv_id=dm.mv_id AND dm.dm_date LIKE '$date%' $joinqry JOIN mv_zone mz ON mz.zn_id = th.th_zone JOIN  mv_district ds ON ds.dst_id = th.th_district WHERE  sh.sh_ftime LIKE '$date%'  AND mv.mv_id='$_COOKIE[movieid]' GROUP BY sh.th_id,th.th_zone,th.th_sname,th.th_district,dm.dm_percent,dm.dm_bata,dm.dm_id,th.th_id,mv.mv_id ORDER BY  mz.zn_id ASC";
+$collrptarr="SELECT mv.mv_title, SUM(cl.cl_count) AS occ, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,MAX(sh.sh_date)AS sh_date,th.th_sname,th.th_town,th.th_user,ds.dst_name as th_district,MAX(td_id) AS td_id,dm.dm_percent,dm.dm_file,dm.dm_bata,dm.dm_kfc,dm.dm_id,dm.dist_id,th.th_id,mv.mv_id,th.th_zone,mz.zn_name FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id  JOIN mv_class cl ON cl.cl_id=td.cl_id JOIN mv_theatre th ON th.th_id=td.th_id LEFT JOIN  mv_dcrmaster dm on dm.th_id=th.th_id AND mv.mv_id=dm.mv_id AND dm.dm_date LIKE '$date%' $joinqry JOIN mv_zone mz ON mz.zn_id = th.th_zone JOIN  mv_district ds ON ds.dst_id = th.th_district WHERE  sh.sh_ftime LIKE '$date%'  AND mv.mv_id='$_COOKIE[movieid]' GROUP BY sh.th_id,th.th_zone,th.th_sname,th.th_district,dm.dm_percent,dm.dm_bata,dm.dm_id,th.th_id,mv.mv_id ORDER BY  mz.zn_id,th.th_district ASC";
 $dcollrpt=$dcobj->rawQuery($collrptarr);
 
-//echo $collrptarr;
+// echo $collrptarr;
 ?>
 <div class="row">
 <div class="col-xs-12">
@@ -186,6 +219,8 @@ $dcollrpt=$dcobj->rawQuery($collrptarr);
 <th width="5%" >Si NO</th>
 <th width="10%" >Zone</th>
 <th width="10%" >District</th>
+<th width="10%" >Town</th>
+
 <th width="15%" >Theatre</th>
 <!-- <th width="15%" >Movie</th> -->
 <th width="10%" >Audience</th>
@@ -225,8 +260,11 @@ $grttl+=$colrpt["ttl"];
 <td><?php echo $counter?></td>
 <td><?php echo $colrpt["zn_name"];?></td>
 <td><?php echo $colrpt["th_district"];?></td>
+<td><?php echo $colrpt["th_town"];?></td>
+
 <!-- <td><?php echo $colrpt["th_user"];?></td> -->
-<td><a href="#" style="color: #428bca;font-weight: 600;" class='openModal' data-thid=<?php echo $colrpt["th_id"]?> data-mvid=<?php echo $colrpt["mv_id"]?>> <?php echo $colrpt["th_sname"]?> </a></td>
+
+<td><a href="#" style="color: black;font-weight: 600;text-decoration: underline;text-decoration-color: #c30001;" class='openModal' data-thid=<?php echo $colrpt["th_id"]?> data-mvid=<?php echo $colrpt["mv_id"]?>> <?php echo $colrpt["th_sname"]?> </a></td>
 <!-- <td><?php echo $colrpt["th_sname"];?></td> -->
 
 <!-- <td><?php echo $colrpt["mv_title"];?></td> -->
@@ -236,7 +274,7 @@ $grttl+=$colrpt["ttl"];
 
 <td><?php echo number_format($colrpt["net"],2);?></td>
 <td><?php echo number_format($colrpt["ttl"],2);?></td> 
-<td align="center" style="background-color: <?php echo $bg_color; ?>"><?php echo ($occpncy == "Nil") ? "<div style='color:red;font-weight:bolder;text-align:center;'>Nil</div>" : number_format($occpncy) . " %"; ?></td>
+<td align="center" style="background-color: <?php echo $bg_color; ?>"><?php echo ($occpncy == "Nil") ? "<div style='color:red;font-weight:bolder;text-align:center;'>Nil</div>" : number_format($occpncy)."%"; ?></td>
 <td><?php echo number_format($colrpt["gst"],2);?></td>
 <td><?php echo number_format($colrpt["dm_bata"],2);?></td>
 <td><?php echo number_format($colrpt["dm_kfc"],2);?></td>
@@ -269,8 +307,9 @@ $disbtn=true;
 Oops No Report on <?php echo date("d-m-Y",strtotime($date))?>.
 </div><br>
 <?php } 
-echo $disbtn?"":"<button type='button' id='btnPrint' class='btn btn-success pull-right'><i class='fa fa-print'></i>&nbsp;Print</button>";
-?>
+echo $disbtn?"":"<button type='button' id='btnPrint' class='btn btn-success pull-right'><i class='fa fa-print'></i>&nbsp;Print</button><button type='button' id='btnExcel' class='btn btn-success pull-right' style='margin:0Px 10px'>Export to excel</button>";
+?>.
+
 
 
 </div>
@@ -393,7 +432,7 @@ foreach ($dstar as $key => $dst) {
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title pull-left" id="mdlShowDetailLabel"> <b>Previous Collection </b></h5>
+        <h5 class="modal-title pull-left" id="mdlShowDetailLabel"><b>Previous Collection</b></h5>
         <button type="button" class="close" data-dismiss="modal" aria-label="Close">
           <span aria-hidden="true">&times;</span>
         </button>
@@ -402,7 +441,7 @@ foreach ($dstar as $key => $dst) {
        
       <table class="table table-bordered table-hover table-striped">
   <thead class="thead-dark">
-    <tr style="background-color: #428bca;color: white;">
+    <tr style="background-color: #c30001;color: white;">
       <th scope="col">#</th>
       <th scope="col">Date</th>
       <th scope="col">Audience</th>
@@ -431,6 +470,7 @@ foreach ($dstar as $key => $dst) {
   </div>
 </div>
 
+<a id="exprtTag" class="hide"></a>
 
 <?php footer();?>
 <script>
@@ -439,7 +479,7 @@ foreach ($dstar as $key => $dst) {
     $("#dispWrp").html("");  
     thid=$(this).data("thid");
     mvid=$(this).data("mvid");
-
+   
     
     $.ajax({
       url: '<?php echo ROOT?>ajax/theatre-ajax.php',
@@ -447,18 +487,18 @@ foreach ($dstar as $key => $dst) {
       data: {"action": 'get7shdetail',"thid":thid,"mvid":mvid},
     })
     .done(function(response) {
-      console.log(response);
+      // console.log(response);
           // clicked=false;
           try{
           jsnresp=$.parseJSON(response);
           if(jsnresp.status=="done"){
+
+
            
           $.each(jsnresp.data,function(index,elm){
             date=elm.dmdate;
             cnt=elm.cnt;
             scnt=elm.scnt;
-
-
             exp=elm.exp;
             ttl=elm.exp;
             admin=elm.admin;
