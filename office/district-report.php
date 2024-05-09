@@ -15,7 +15,10 @@ $fdt = $dtarr[0]?$dtarr[0]:date("d-m-Y",strtotime("-7 day". $tdt));
 
 ?>
 <style type="text/css">
-
+.table-bordered thead {
+  background-color: #c3000114 !important;
+  color: #b62a2b !important;
+}
 .dropleft{right: 100%!important;left: auto!important;top: -10px!important;}
 </style>
 <script src="<?php echo ROOT?>js/bootstrap-datepaginator.js"></script>
