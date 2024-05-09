@@ -4,6 +4,10 @@ head("Movieclick - Weekly Report");
 main_nav();
 ?>
 <style type="text/css">
+  .table-bordered thead {
+  background-color: #c3000114 !important;
+  color: #b62a2b !important;
+}
     .padbt5{padding-bottom: 5px;
 padding-top: 5px;}
 
@@ -294,6 +298,7 @@ Oops No Report on <?php echo date("d-m-Y",strtotime($date))?>.
 <div class="box">
 <div class="box-body">
 <table class="table table-bordered">
+<thead>
 <tr>
 <th>Week</th>    
 <th>Theatres</th>    
@@ -304,6 +309,7 @@ Oops No Report on <?php echo date("d-m-Y",strtotime($date))?>.
 <th>Share</th>  
 
 </tr>	
+</thead>
 <?php
 
 $allsql=$latfdrday<$nxtthsday?$latfdrday:$nxtthsday;

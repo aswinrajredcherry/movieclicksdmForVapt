@@ -14,6 +14,14 @@ $fdt = $dtarr[0]?$dtarr[0]:date("d-m-Y",strtotime("-7 day". $tdt));
 
 ?>
 <style type="text/css">
+  .table-bordered thead {
+  
+  color: #b62a2b !important;
+}
+.table-bordered th,td{
+  border: 1px solid #83838359  !important;
+
+}
 
 .dropleft{right: 100%!important;left: auto!important;top: -10px!important;}
 </style>
