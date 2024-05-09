@@ -115,20 +115,20 @@ $grttl+=$colrpt["ttl"];
                     <div class="form-group row">
                     <label for="txtPrcent" class="col-sm-4 control-label">Percent</label>
                     <div class="col-sm-8">
-                    <input class="form-control numeric" data-msg="Enter the percent" id="txtPrcent" name="txtPrcent" >
+                    <input type="number" class="form-control numeric" data-msg="Enter the percent" id="txtPrcent" name="txtPrcent" >
                     </div>
                     </div>
                     <div class="form-group row">
                     <label for="txtBata" class="col-sm-4 control-label">Rep. Bata</label>
                     <div class="col-sm-8">
-                    <input class="form-control numeric" data-msg="Enter the Rep. Bata" id="txtBata" name="txtBata" >
+                    <input type="number" class="form-control numeric" data-msg="Enter the Rep. Bata" id="txtBata" name="txtBata" >
                     </div>
                     </div>
                     <div class="form-group row">
                     
                     <label for="txtKFC" class="col-sm-4 control-label">KFC.</label>
                     <div class="col-sm-8">
-                    <input class="form-control numeric" data-msg="Enter the KFC" id="txtKFC" name="txtKFC" >
+                    <input type="number" class="form-control numeric" data-msg="Enter the KFC" id="txtKFC" name="txtKFC" >
                     </div>
                     </div>
                     </div>
@@ -155,6 +155,15 @@ $grttl+=$colrpt["ttl"];
 <script type="text/javascript">
 	//openModal data-target='#mdlShowDetail'
   var clicked=false;
+  $(document).on("input",".numeric",function(){
+    val=this.value.replace("+","").replace(/ /g,'');
+   newval=val.replace(/\D/g,'');
+        if(isNaN(val)||newval=="" || val<0)
+        {
+            this.value=newval;
+        }
+    
+    });
 $(document).on("click",".modlOpener",function(){
 dmid=$(this).data("id");    
 percent=$(this).data("percent");    

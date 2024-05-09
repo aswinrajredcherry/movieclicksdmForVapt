@@ -2,6 +2,9 @@
 include("template.php");
 head();
 ?>
+<style type="text/css">
+.cllbl{font-size: 10px;margin: 0px;position: absolute;top: 6px;background: #fff;padding: 0px 3px;margin: 0px 0px 0px 7px;}
+  </style>
 <link rel="stylesheet" href="<?php echo ROOT?>css/flatpickr.css"/>
   <div id="overlay" style="display: none;position: fixed;left: 0px;right: 0px;bottom: 0px;top:60px;z-index: 9;background:#fff;overflow-y: auto;">
 <div style="">    
@@ -70,7 +73,7 @@ $thobj=new MysqliDb(HOST,USER,PWD,DB);
 $thobj->join("mv_mvtheatre mt","th.th_id=mt.th_id");
 $thobj->where("th.th_status",0);
 $thobj->where("JSON_CONTAINS(mt.mt_rep,'$_SESSION[RPUSER]')");
-$theares=$thobj->get("mv_theatre th",null,"th.th_id,th.th_sname");
+$theares=$thobj->get("mv_theatre th",null,"DISTINCT(th.th_id),th.th_sname");
 $qry=$thobj->getLastQuery();
 echo $thobj->count>1?"<option value=''>Select Theatre</option>":"";
 foreach($theares as $th){
@@ -236,6 +239,7 @@ wrpr=$("<div class='row classrow'>").appendTo("#clsWrpr");
 $("<div class='fontw col-md-12 clsdisp'>").html(cl.name).appendTo(wrpr);
 
 admwrp=$("<div class='col-md-4 col-xs-4 padr5'>").appendTo(wrpr);
+$("<label class='cllbl'>").html("Ticket Charge").appendTo(admwrp);
 if(cl.rate){
   try{
 actrate=$.parseJSON(cl.rate)[0];
@@ -258,14 +262,16 @@ $(actrate).each(function(ind,itm){
     console.log(exp)
   }
 }else{
-$("<input type='number' name='clsadmin[]' class='form-control inputsty numeric inptadmin' placeholder='Ticket Charge'>").appendTo(admwrp);
+$("<input type='number' name='clsadmin[]' class='form-control inputsty numeric inptadmin' >").appendTo(admwrp);
 }
 
 fldwrp=$("<div class='col-md-4 col-xs-4 padl5 '>").appendTo(wrpr);
+$("<label class='cllbl'>").html("No. of Tickets").appendTo(fldwrp);
 $("<input type='hidden' name='clsid[]'>").val(index).appendTo(fldwrp);
-$("<input type='number' name='clscnt[]' class='form-control inputsty numeric inptsold' placeholder='No. of Tickets'>").appendTo(fldwrp);
+$("<input type='number' name='clscnt[]' class='form-control inputsty numeric inptsold' >").appendTo(fldwrp);
 capwrp=$("<div class='col-md-4 col-xs-4 padl5 '>").appendTo(wrpr);
-$("<input type='number' name='clscap[]' class='form-control inputsty numeric inptsold' placeholder='' >").val(cl.cnt).appendTo(capwrp);
+$("<label class='cllbl'>").html("Actual Capacity").appendTo(capwrp);
+$("<input type='number' name='clscap[]' class='form-control inputsty numeric inptsold'  >").val(cl.cnt).appendTo(capwrp);
 
 
 
