@@ -32,7 +32,7 @@ $fdt = $dtarr[0]?$dtarr[0]:date("d-m-Y",strtotime("-7 day". $tdt));
   $(document).on("click","#btnExcel",function () { });
 var exportThis = (function () {  
             var uri = 'data:application/vnd.ms-excel;base64,',  
-                template = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"  xmlns="http://www.w3.org/TR/REC-html40"><head> <!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets> <x:ExcelWorksheet><x:Name>{worksheet}</x:Name> <x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions> </x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook> </xml><![endif]--></head><body> <table>{table}</table><div><h2>Powered by <span style="color:red;"> MovieClicks</span></div></body></html>',  
+                template = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"  xmlns="http://www.w3.org/TR/REC-html40"><head> <!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets> <x:ExcelWorksheet><x:Name>{worksheet}</x:Name> <x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions> </x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook> </xml><![endif]--></head><body> <table>{table}</table><div style="text-align:center"><h4>Solution by <span style="color:red;"> MovieClicks</span></h4></div><div style="text-align:center"><small>Powered by Integrated Redcherry Solutions</small></div></body></html>',  
                 base64 = function (s) {  
                     return window.btoa(unescape(encodeURIComponent(s)))  
                 },  
@@ -265,16 +265,14 @@ endforeach;
 foreach($theatres as $id=>$th):
 $counter++;?>
 <tr>
-<td><?php echo $counter?></td>
-<td><?php echo $th["dist"];?></td>
-<td><?php echo $th["thcount"];?></td>
-<td><?php echo $th["showcnt"];?></td>
-<td><?php echo IND_money_format($countar[$id]);?></td>
-<td><?php echo IND_money_format($netar[$id]);?></td>
-<td><?php echo IND_money_format($grsar[$id]);?></td>
-<td id="percent">
-<?php echo $grttl?IND_money_format(($grsar[$id]/$grttl)*100):"0.00";?>
-</td>
+<td style="text-align: right;"><?php echo $counter?></td>
+<td style="text-align: center;"><?php echo $th["dist"];?></td>
+<td style="text-align: right;"><?php echo $th["thcount"];?></td>
+<td style="text-align: right;"><?php echo $th["showcnt"];?></td>
+<td style="text-align: right;"><?php echo IND_money_format($countar[$id]);?></td>
+<td style="text-align: right;"><?php echo IND_money_format($netar[$id]);?></td>
+<td style="text-align: right;"><?php echo IND_money_format($grsar[$id]);?></td>
+<td style="text-align: right;"><?php echo $grttl?IND_money_format(($grsar[$id]/$grttl)*100):"0.00";?></td>
 </tr>
 <?php endforeach;?>
 
