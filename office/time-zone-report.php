@@ -29,8 +29,9 @@ $today=date("Y-m-d");
 <script>
   $(document).on("click","#btnExcel",function () { });
 var exportThis = (function () {  
-            var uri = 'data:application/vnd.ms-excel;base64,',  
-                template = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"  xmlns="http://www.w3.org/TR/REC-html40"><head> <!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets> <x:ExcelWorksheet><x:Name>{worksheet}</x:Name> <x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions> </x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook> </xml><![endif]--></head><body> <table>{table}</table></body></html>',  
+            var uri = 'data:application/vnd.ms-excel;base64,',
+            template = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"  xmlns="http://www.w3.org/TR/REC-html40"><head> <!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets> <x:ExcelWorksheet><x:Name>{worksheet}</x:Name> <x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions> </x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook> </xml><![endif]--></head><body> <table>{table}</table><div style="text-align:center"><h4>Solution by <span style="color:red;"> MovieClicks</span></h4></div><div style="text-align:center"><small>Powered by Integrated Redcherry Solutions</small></div></body></html>',  
+
                 base64 = function (s) {  
                     return window.btoa(unescape(encodeURIComponent(s)))  
                 },  
@@ -269,6 +270,10 @@ foreach($zonear as $zn=>$zone){
 
 </tfoot>
 </table>
+<div>
+<div style="font-weight:bold;font-style: italic;color: #b62a2b;"><small>(Morning = 00:00 - 10AM , Noon = 10AM - 2PM , Matinee = 2PM - 4PM , Evening = 4PM - 7PM , Night = 7PM - 10:30PM , Spl Night = 10:30PM - 12AM)</small></div>
+<br>    
+</div>
 </div>
 <?php }  else { 
 $disbtn=true; 
