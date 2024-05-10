@@ -13,10 +13,16 @@ $today=date("Y-m-d");
 .dropleft{right: 100%!important;left: auto!important;top: -10px!important;}
 </style>
 <script src="<?php echo ROOT?>js/bootstrap-datepaginator.js"></script>
+<script src="<?php echo ROOT?>js/flatpickr.js"></script>
 <link rel="stylesheet" href="<?php echo ROOT?>plugins/datatables/dataTables.bootstrap.css">
+<link rel="stylesheet" href="<?php echo ROOT?>css/flatpickr.css"/>
+
 <script src="<?php echo ROOT?>plugins/datatables/jquery.dataTables.min.js"></script>
 <script src="<?php echo ROOT?>plugins/datatables/dataTables.bootstrap.min.js"></script>
 <script>
+  $(function () {
+$(".dp").flatpickr({dateFormat: "Y-m-d",maxDate:"today"});
+});
 
 $(document).on("click","#btnExcel",function () { });
 var exportThis = (function () {  
@@ -96,7 +102,7 @@ if($_SESSION['UTYPE']!=8){
 
 $collrptarr="SELECT mv.mv_title, SUM(cl.cl_count) AS occ, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS admin,SUM(dm.dm_bata+dm.dm_kfc) as exp,
 COUNT(sh.sh_id) as scnt,SUM(td_cnt*td_total) AS ttl,
-SUM(td_gst*td_cnt) AS gst,MAX(sh.sh_date)AS sh_date,th.th_sname,th.th_user,ds.dst_name as th_district,MAX(td_id) AS td_id,dm.dm_percent,dm.dm_bata,dm.dm_kfc,dm.dm_id,dm.dist_id,th.th_id,mv.mv_id,th.th_zone,dp.amount, mz.zn_name FROM mv_ticket td  JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id JOIN mv_class cl ON cl.cl_id=td.cl_id JOIN mv_theatre th ON th.th_id=td.th_id LEFT JOIN mv_dcrmaster dm on dm.th_id=th.th_id AND mv.mv_id=dm.mv_id AND dm.dm_date =sh.sh_date JOIN mv_zone mz ON mz.zn_id = th.th_zone JOIN  mv_district ds ON ds.dst_id = th.th_district LEFT JOIN (SELECT SUM(amount) as amount,th_id,mv_id FROM mv_dist_payment GROUP BY th_id) as dp ON dp.th_id = th.th_id AND dp.mv_id = mv.mv_id $joinqry   WHERE  mv.mv_id='$_COOKIE[movieid]'  GROUP BY th.th_zone,th.th_sname,th.th_district,dm.dm_percent,th.th_id,mv.mv_id ORDER BY mz.zn_id,ds.dst_id ASC";
+SUM(td_gst*td_cnt) AS gst,MAX(sh.sh_date)AS sh_date,th.th_sname,th.th_user,ds.dst_name as th_district,MAX(td_id) AS td_id,dm.dm_percent,dm.dm_bata,dm.dm_kfc,dm.dm_id,dm.dist_id,th.th_id,mv.mv_id,mv.dist_id as distributeId,th.th_zone,dp.amount, mz.zn_name FROM mv_ticket td  JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id JOIN mv_class cl ON cl.cl_id=td.cl_id JOIN mv_theatre th ON th.th_id=td.th_id LEFT JOIN mv_dcrmaster dm on dm.th_id=th.th_id AND mv.mv_id=dm.mv_id AND dm.dm_date =sh.sh_date JOIN mv_zone mz ON mz.zn_id = th.th_zone JOIN  mv_district ds ON ds.dst_id = th.th_district LEFT JOIN (SELECT SUM(amount) as amount,th_id,mv_id FROM mv_dist_payment GROUP BY th_id) as dp ON dp.th_id = th.th_id AND dp.mv_id = mv.mv_id $joinqry   WHERE  mv.mv_id='$_COOKIE[movieid]'  GROUP BY th.th_zone,th.th_sname,th.th_district,dm.dm_percent,th.th_id,mv.mv_id ORDER BY mz.zn_id,ds.dst_id ASC";
 // echo $collrptarr;
 //AND th.th_id=105
 //ini_set("display_errors", 1);
@@ -128,7 +134,7 @@ $dcollrpt=$dcobj->rawQuery($collrptarr);
 <th width="10%" >Share</th>
 <th width="10%" >Paid Amount</th>
 <th width="10%" >Balance Amount</th>
-
+<th width="10%" >Action</th>
 </tr>
 
 </thead>
@@ -144,7 +150,7 @@ $countar[$colrpt["th_id"]]+=$colrpt["cnt"];
 $netar[$colrpt["th_id"]]+=$net;
 $grsar[$colrpt["th_id"]]+=$colrpt["ttl"];
 $share[$colrpt["th_id"]]+=$net*$colrpt["dm_percent"]/100;
-$theatres[$colrpt["th_id"]]=Array("zone"=>$colrpt["zn_name"],"dist"=>$colrpt["th_district"],"name"=>$colrpt["th_sname"],"amount"=>$colrpt["amount"]);
+$theatres[$colrpt["th_id"]]=Array("zone"=>$colrpt["zn_name"],"dist"=>$colrpt["th_district"],"name"=>$colrpt["th_sname"],"amount"=>$colrpt["amount"],"dist_id"=>$colrpt["distributeId"],"mvid"=>$colrpt["mv_id"]);
 endforeach;
 //print_r($theatres);exit;
 foreach($theatres as $id=>$th):
@@ -158,8 +164,9 @@ $counter++;?>
 <td><?php echo number_format($netar[$id],2);?></td>
 <td><?php echo number_format($grsar[$id],2);?></td>
 <td><?php echo IND_money_format(round($share[$id],2));?></td>
-<td><?php echo IND_money_format(round($th["amount"],2));?></td>
+<td><?php echo "<a data-thid='$id' data-mvid='$th[mvid]'>".IND_money_format(round($th['amount']),2)."</a>"?></td> 
 <td><?php echo IND_money_format(round($share[$id]-$th["amount"]),2);?></td> 
+ <td><?php echo "<a class='btn btn-sm btn-success modlOpener' data-thid='$id' data-mv_id='$th[mvid]' data-dist_id='$th[dist_id]' >Pay Now</a> ";?></td>
 </tr>
 <?php endforeach;?>
 
@@ -194,6 +201,63 @@ echo $disbtn?"":"<button type='button' id='btnExcel' onclick='exportThis()' clas
 <!-- /.content -->
 <?php }?>
 </div>
+<div id="mdlPay" class="modal fade">
+
+    <div class="modal-dialog">
+
+        <div class="modal-content">
+            <form name="frmDcr" id="frmDcr">
+                    <input type="hidden" value="distPayment" name="action">
+                    <input type="hidden" value="" name="mvid" id="mvid">
+                    <input type="hidden" value="" name="thid" id="thid">
+                    <input type='hidden' value="" name='distid' id='distid' >
+                    <input type="hidden" value="" name="dmdate" id="dmdate">
+            <div class="modal-header">
+
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                <h4 class="modal-title" id="dcrMdlTitle">Make Payment</h4>
+            </div>
+
+            <div class="modal-body">
+                
+                    <div class="box-body">
+                       
+                    <div class="form-group row">
+                    <label for="txtAmt" class="col-sm-4 control-label">Amount</label>
+                    <div class="col-sm-8">
+                    <input class="form-control numeric" placeholder="Enter the Amount" id="txtAmt" name="txtAmt" >
+                    </div>
+                    </div>
+                    <div class="form-group row">
+                    <label for="txtAmt" class="col-sm-4 control-label">Date</label>
+                    <div class="col-sm-8">
+                    <input type="text" name="txtdt" id="txtdt" class="inputsty form-control dp" placeholder="Payment Date">
+                    </div>
+                    </div>
+                    <div class="form-group row">
+                    <label for="txtNote" class="col-sm-4 control-label">Note</label>
+                    <div class="col-sm-8">
+                    <textarea class="form-control" id="txtNote" name="txtNote" placeholder="Note  (if any)" ></textarea> 
+
+                    </div>
+                    </div>
+
+                    
+                    </div>
+                    <div id="dcrMsg"></div>
+                
+            </div>
+
+            <div class="modal-footer">
+              <button type="submit" id="btnDcr" class="btn btn-danger">Save</button>
+              <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
+            </div>
+</form>
+        </div>
+
+    </div>
+
+</div>
 <!-- /.content-wrapper -->
 
 <?php footer();?>
@@ -203,5 +267,35 @@ echo $disbtn?"":"<button type='button' id='btnExcel' onclick='exportThis()' clas
     $("#mdlShowDetail").modal("show");
     
     });
+
+    $(document).on("click",".modlOpener",function(){
+thid=$(this).data("thid");
+mvid=$(this).data("mv_id");
+distid=$(this).data("dist_id");
+$("#mvid").val(mvid);   
+$("#distid").val(distid);   
+$("#thid").val(thid);   
+$("#btnDcr").html("Save").removeAttr("disabled");
+$("#dcrMsg").html("");
+$("#mdlPay").modal("show");
+});
+    $(document).on("submit","#frmDcr",function(evt){
+evt.preventDefault();
+frmdata=$(this).serialize();
+$("#btnDcr").html("Please wait..").attr("disabled","disabled");
+$.ajax({
+    url: '<?php echo ROOT?>ajax/theatre-ajax.php',
+    type: 'POST',
+    data: frmdata,
+})
+.done(function(response) {
+    jsn=$.parseJSON(response);
+    if(jsn.status=="done"){
+        location.reload();
+        $("<div class='alert alert-success'>").html("Payment added successfully").appendTo("#dcrMsg");
+    }
+});
+
+});
 </script>
 

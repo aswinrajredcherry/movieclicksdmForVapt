@@ -138,7 +138,7 @@ if($_SESSION['UTYPE']!=8){
 $fdt_cnvt = date('Y-m-d', strtotime($fdt));
 $tdt_cnvt = date('Y-m-d', strtotime($tdt));
 
-$collrptarr="SELECT COUNT(DISTINCT sh.sh_id) as shcnt,mv.mv_title,sh.sh_ftime,SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,SUM(td_entax*td_cnt) AS entax,sc.sc_name,sh.sh_date,th.th_sname,ds.dst_name as th_district,sc.sc_digital,th.th_town,th.th_zone,MAX(td_id) AS td_id,sh.sh_id,th.th_id,GROUP_CONCAT(DISTINCT TIME_FORMAT(sh.sh_ftime, '%H:%i') SEPARATOR ',') AS shtime,mz.zn_name,mz.zn_id FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id JOIN mv_screen sc ON sc.sc_id=sh.sc_id JOIN mv_theatre th ON th.th_id=sc.th_id $joinqry JOIN mv_zone mz ON mz.zn_id = th.th_zone JOIN  mv_district ds ON ds.dst_id = th.th_district WHERE sh.sh_date  >= '$fdt_cnvt' AND sh.sh_date  <= '$tdt_cnvt' AND mv.mv_id='$_COOKIE[movieid]'  GROUP BY th.th_id,sh.sh_date ORDER BY mz.zn_id,th.th_district,sh.sh_date ASC";
+$collrptarr="SELECT COUNT(DISTINCT sh.sh_id) as shcnt,mv.mv_title,sh.sh_ftime,SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,SUM(td_entax*td_cnt) AS entax,sc.sc_name,sh.sh_date,th.th_sname,ds.dst_name as th_district,sc.sc_digital,th.th_town,th.th_zone,MAX(td_id) AS td_id,sh.sh_id,th.th_id,GROUP_CONCAT(DISTINCT TIME_FORMAT(sh.sh_ftime, '%H:%i') SEPARATOR ',') AS shtime,mz.zn_name,mz.zn_id FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id JOIN mv_screen sc ON sc.sc_id=sh.sc_id JOIN mv_theatre th ON th.th_id=sc.th_id $joinqry JOIN mv_zone mz ON mz.zn_id = th.th_zone JOIN  mv_district ds ON ds.dst_id = th.th_district WHERE sh.sh_date  >= '$fdt_cnvt' AND sh.sh_date  <= '$tdt_cnvt' AND mv.mv_id='$_COOKIE[movieid]'  GROUP BY th.th_id,sh.sh_date ORDER BY mz.zn_id,th.th_town,sh.sh_date ASC";
 $dcollrpt=$dcobj->rawQuery($collrptarr);
   ?>
 <div class="row">
@@ -188,8 +188,11 @@ $yfmt=date("d-m-Y",$lffdt);
 echo "<th colspan='4' class='text-right tblhd' style='text-align: center;'>$yfmt</th>";
 $lffdt=    strtotime($yfmt." + 1 Day");
 }
+echo "<th colspan='4' class='tblhd' style='text-align: center;'>Total</th>";
     echo "</tr>";
+
 ?>
+
 </tr>
 <tr>
 <th colspan='5' rowspan=<?php echo count($admn);?> class='tblhd' style="vertical-align: middle;text-align: center;font-size: 20px;"><?php echo$mvname['mv_title']?></th>
@@ -211,7 +214,8 @@ $dthead.="<th colspan='4' style='text-align: center;'  class='tblhd $cls'>".date
 $lffdt=    strtotime($yfmt." + 1 Day");
 }
         echo "<td colspan='4' class='text-right'>$zonettl[$zone]</td>";
-$dthead.="<th colspan='4'></th>";
+
+$dthead.="<th colspan='4' class='tblhd' style='text-align: center;'>Total</th>";
     echo "</tr>";
 }
 ?>
@@ -292,8 +296,8 @@ $ggrs+=$rowgrs;
 <?php }?>
 <th class='text-right'><?php echo $rowtotshw;?></th>
     <th class='text-right'><?php echo $rowtotaud?></th>
-    <th class='text-right'><?php echo $rowtotnet?></th>
-    <th class='text-right'><?php echo $rowtotgrs;?></th>
+    <th class='text-right'><?php echo number_format($rowtotnet,2);?></th>
+    <th class='text-right'><?php echo number_format($rowtotgrs,2);?></th>
 </tr> 
 <?php 
 endforeach;?>
@@ -308,14 +312,14 @@ $resdt=date("Y-m-d",strtotime($fdt." + $i Day"));
 ?>
 <th class='text-right <?php echo $cls?>'><?php echo $dttotshw[$resdt]?></th>
 <th class='text-right <?php echo $cls?>'><?php echo $dttotaud[$resdt]?></th>
-<th class='text-right <?php echo $cls?>'><?php echo $dttotnet[$resdt]?></th>
-<th class='text-right <?php echo $cls?>'><?php echo $dttotgrs[$resdt]?></th>
+<th class='text-right <?php echo $cls?>'><?php echo number_format($dttotnet[$resdt],2);?></th>
+<th class='text-right <?php echo $cls?>'><?php echo number_format($dttotgrs[$resdt],2);?></th>
 <?php 
 }?>
 <th class='text-right'><?php echo $gshow?></th>
 <th class='text-right'><?php echo $gaud?></th>
-<th class='text-right'><?php echo $gnet?></th>
-<th class='text-right'><?php echo $ggrs?></th>
+<th class='text-right'><?php echo number_format($gnet,2);?></th>
+<th class='text-right'><?php echo number_format($ggrs,2);?></th>
     </tr>
 </tfoot>
 </table>
