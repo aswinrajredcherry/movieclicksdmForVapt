@@ -15,6 +15,23 @@ $fdt = $dtarr[0]?$dtarr[0]:date("d-m-Y",strtotime("-7 day". $tdt));
 <style type="text/css">
 
 .dropleft{right: 100%!important;left: auto!important;top: -10px!important;}
+.table-bordered thead {
+  
+  color: #b62a2b !important;
+}
+.table-bordered thead .color-head:nth-child(odd),.bgcell {
+  background-color: #c3000114 !important;
+}
+.table-bordered th,td{
+  border: 1px solid #83838359  !important;
+
+}
+
+
+/* .zone {
+  background-color: #c3000114 !important;
+  color: #b62a2b !important;
+} */
 </style>
 <script src="<?php echo ROOT?>js/bootstrap-datepaginator.js"></script>
 <link rel="stylesheet" href="<?php echo ROOT?>plugins/datatables/dataTables.bootstrap.css">
@@ -24,6 +41,23 @@ $fdt = $dtarr[0]?$dtarr[0]:date("d-m-Y",strtotime("-7 day". $tdt));
 <link rel="stylesheet" href="<?php echo ROOT?>css/flatpickr.min.css">
 <script src="<?php echo ROOT?>js/flatpickr.min.js"></script>
 <script>
+$(document).on("click","#btnExcel",function () { });
+var exportThis = (function () {  
+            var uri = 'data:application/vnd.ms-excel;base64,',
+            template = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"  xmlns="http://www.w3.org/TR/REC-html40"><head> <!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets> <x:ExcelWorksheet><x:Name>{worksheet}</x:Name> <x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions> </x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook> </xml><![endif]--></head><body> <table>{table}</table><div style="text-align:center"><h4>Solution by <span style="color:red;"> MovieClicks</span></h4></div><div style="text-align:center"><small>Powered by Integrated Redcherry Solutions</small></div></body></html>',  
+
+                base64 = function (s) {  
+                    return window.btoa(unescape(encodeURIComponent(s)))  
+                },  
+                format = function (s, c) {  
+                    return s.replace(/{(\w+)}/g, function (m, p) { return c[p]; })  
+                }  
+            return function () {  
+                var ctx = { worksheet:'zone-report'|| 'Worksheet', table: document.getElementById("tblDcm").innerHTML }  
+                window.location.href = uri + base64(format(template, ctx))  
+            }  
+        })();
+        
 $(document).ready(function(){
 
 fdt="<?php echo $fdt?>";
@@ -152,7 +186,7 @@ endforeach;
 <th width="15%" rowspan="2">Zone</th>
  
 <?php foreach($shdatear as $dt=>$sh){?>
-<th colspan="3" style="text-align: center;"><?php echo $dt;?></th>
+<th colspan="3" style="text-align: center;" class="color-head"><?php echo $dt;?></th>
 <?php }?>
 <th width="15%" colspan="3" style="text-align: center;">Total</th>
 <th width="10%" rowspan="2" style="text-align: center;">%</th>
@@ -161,10 +195,12 @@ endforeach;
 
 <?php
 $Limit = count($shdatear);
-for($i=1;$i<=$Limit;$i++){?>
-<th style="text-align: right;" >Audience</th>
-<th style="text-align: right;">Net</th>
-<th style="text-align: right;">Gross</th>
+for($i=1;$i<=$Limit;$i++){
+  $cls=$i%2?"class='bgcell'":"";
+  ?>
+<th style="text-align: right;" <?php echo $cls?> >Audience</th>
+<th style="text-align: right;" <?php echo $cls?> >Net</th>
+<th style="text-align: right;" <?php echo $cls?> >Gross</th>
 <?php }?>
 <th style="text-align: right;" >Audience</th>
 <th style="text-align: right;">Net</th>
@@ -183,9 +219,14 @@ $counter++;
 ?>
 <tr>
 <td><?php echo $counter?></td>
-<td><?php echo $zn["zone"];?></td>
+<td ><?php echo $zn["zone"];?></td>
 
-<?php foreach($shdatear as $dt=>$sh){
+<?php 
+$rowcounter=0;
+foreach($shdatear as $dt=>$sh){
+  $rowcounter++;
+  $cls=$rowcounter%2?"class='bgcell'":"";
+
   $rowttlcnt+=$valuesar[$id][$dt]["cnt"];
   $rowttlnet+=$valuesar[$id][$dt]["net"];
   $rowttlgrs+=$valuesar[$id][$dt]["gross"];
@@ -196,9 +237,9 @@ $counter++;
 
 ?>
 
-<td style="text-align: right;"><?php echo $valuesar[$id][$dt]?IND_money_format($valuesar[$id][$dt]["cnt"]):"0" ;?></td>
-<td style="text-align: right;"><?php echo $valuesar[$id][$dt]?IND_money_format($valuesar[$id][$dt]["net"]/100000)."L":"0" ;?></td>
-<td style="text-align: right;"><?php echo $valuesar[$id][$dt]?IND_money_format($valuesar[$id][$dt]["gross"]/100000)."L":"0" ;?></td>
+<td style="text-align: right;" <?php echo $cls?>><?php echo $valuesar[$id][$dt]?IND_money_format($valuesar[$id][$dt]["cnt"]):"0" ;?></td>
+<td style="text-align: right;" <?php echo $cls?>><?php echo $valuesar[$id][$dt]?IND_money_format($valuesar[$id][$dt]["net"]/100000)."L":"0" ;?></td>
+<td style="text-align: right;" <?php echo $cls?>><?php echo $valuesar[$id][$dt]?IND_money_format($valuesar[$id][$dt]["gross"]/100000)."L":"0" ;?></td>
 
 <?php }?>
 
@@ -206,9 +247,6 @@ $counter++;
 <td style="text-align: right;"><?php echo $valuesar[$id][$dt]?IND_money_format($rowttlnet/100000)."L":"0" ;?></td>
 <td style="text-align: right;"><?php echo $valuesar[$id][$dt]?IND_money_format($rowttlgrs/100000)."L":"0"; ?></td>
 <td style="text-align: right;"><?php echo  $grdttlgrs?IND_money_format(($rowttlgrs/$grdttlgrs)*100):"--" ;?></td>
-
-
-
 </tr>
 
 <?php endforeach;?>
@@ -218,16 +256,21 @@ $counter++;
 
 <tfoot>
 <th colspan="2" style="text-align: right;">Total</th>
-<?php foreach($shdatear as $dt=>$sh){
+<?php
+  $ttlrowcounter=0;
+ foreach($shdatear as $dt=>$sh){
+  $ttlrowcounter++;
+  $cls=$ttlrowcounter%2?"class=bgcell":"";
+
   $colttlcnt = $dateSums[$dt]['ttlcnt'];
   $colttlnet = $dateSums[$dt]['ttlnet'];
   $colttlgrs = $dateSums[$dt]['ttlgrs'];
 
 ?>
  
-<th style="text-align: right;"><?php echo $colttlcnt?IND_money_format($colttlcnt):"0" ?></th>
-<th style="text-align: right;"><?php echo $colttlnet?IND_money_format($colttlnet/100000)."L":"0"; ?></th>
-<th style="text-align: right;"><?php echo $colttlgrs?IND_money_format($colttlgrs/100000)."L":"0"; ?></th>
+<th style="text-align: right;" <?php echo $cls?> ><?php echo $colttlcnt?IND_money_format($colttlcnt):"0" ?></th>
+<th style="text-align: right;" <?php echo $cls?> ><?php echo $colttlnet?IND_money_format($colttlnet/100000)."L":"0"; ?></th>
+<th style="text-align: right;" <?php echo $cls?> ><?php echo $colttlgrs?IND_money_format($colttlgrs/100000)."L":"0"; ?></th>
 
 <?php } ?>
 <th style="text-align: right;"><?php echo IND_money_format($grdttlcnt) ?></th>
@@ -247,10 +290,13 @@ $disbtn=true;
 <div class="clearfix"></div>
 <div class="callout callout-danger row">
 <h4><i class="icon fa fa-warning"></i> Alert!</h4>
-Oops No Report on <?php echo date("d-m-Y",strtotime($date))?>.
+Oops No Report on <?php echo date("d-m-Y",strtotime($fdt))."-".date("d-m-Y",strtotime($tdt)); ?>.
+
+
 </div><br>
 <?php } 
-//echo $disbtn?"":"<button type='button' id='btnPrint' class='btn btn-success pull-right'><i class='fa fa-print'></i>&nbsp;Print</button>";
+echo $disbtn?"":"<button type='button' id='btnExcel' onclick='exportThis()' class='btn btn-success pull-right'>Export to Excel</button>";
+
 ?>
 
 

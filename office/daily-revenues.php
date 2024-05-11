@@ -33,6 +33,27 @@ padding-left: 10px;}
 <script src="<?php echo ROOT?>js/flatpickr.js"></script>
 <script>
 
+/*EXPORT TO EXCEL*/
+  
+$(document).on("click","#btnExcel",function () { });
+var exportThis = (function () {  
+            var uri = 'data:application/vnd.ms-excel;base64,',
+            template = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"  xmlns="http://www.w3.org/TR/REC-html40"><head> <!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets> <x:ExcelWorksheet><x:Name>{worksheet}</x:Name> <x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions> </x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook> </xml><![endif]--></head><body> <table>{table}</table><div style="text-align:center"><h4>Solution by <span style="color:red;"> MovieClicks</span></h4></div><div style="text-align:center"><small>Powered by Integrated Redcherry Solutions</small></div></body></html>',  
+
+                base64 = function (s) {  
+                    return window.btoa(unescape(encodeURIComponent(s)))  
+                },  
+                format = function (s, c) {  
+                    return s.replace(/{(\w+)}/g, function (m, p) { return c[p]; })  
+                }  
+            return function () {  
+                var ctx = { worksheet:'show-report'|| 'Worksheet', table: document.getElementById("tblCollection").innerHTML }  
+                window.location.href = uri + base64(format(template, ctx))  
+            }  
+        })();
+/*EXPORT TO EXCEL ENDS*/ 
+
+
 $(document).ready(function(){
     $(".dp").flatpickr({defaultDate:"<?php echo date("Y-m-d")?>",dateFormat: "Y-m-d",maxDate:"today"});
   $(".tpckr").flatpickr({enableTime: true,
@@ -237,35 +258,9 @@ $(document).on("submit","#frmshowDetail",function(evt){
 });
 
 }); 
-/*EXPORT TO EXCEL*/
-$(document).on("click","#btnExcel",function(){
 
-exsinum=0;ttlamnt=0;sbttl=0;taxttl=0;grttl=0;pdttl=0;
-totsgst=0;totcgst=0;totcess=0;
-dtrw=otable.rows();
-grttl=sbttl+taxttl;
 
-tmpColDelim = String.fromCharCode(11), 
-tmpRowDelim = String.fromCharCode(0),
-colDelim = '","',
-rowDelim = '"\r\n"';
-exrow="";
-exrow='"Si.No","Zone","District","Theatre","Screen","Showtime","Movie","Audience","Net","GST","Ent. Tax","Gross"\r\n';
-dtrw.every( function ( rowIdx, tableLoop, rowLoop ) {
-var data = this.data();
-/*expdttl=parseFloat(data.sd_qty)*parseFloat(data.kpm_uprice);
-extaxable=expdttl-(data.sgst+data.cgst+data.cess);*/
-exsinum++;
-thname=data[3].replace(/(&amp;|<([^>]+)>)/ig, " ");
 
-exrow+='"'+exsinum+'","'+data[1]+'","'+data[2]+'","'+thname+'","'+data[4]+'","'+data[5]+'","'+data[6]+'","'+data[7]+'","'+data[8]+'","'+data[9]+'","'+data[10]+'","'+data[11]+'"\r\n';
-});
-csvData = 'data:application/vnd.ms-excel;charset=utf-8,' + encodeURIComponent(exrow);
-var a=$("#exprtTag").attr({"href":csvData,"download":('daily-show-details-on-<?php echo date("d-m-Y",strtotime($date));?>').replace(/ /g, '-') + '.csv'});
-$("#exprtTag").get(0).click();
-
-});
-/*EXPORT TO EXCEL ENDS*/ 
 </script>
 <!-- Content Wrapper. Contains page content -->
 <div class="content-wrapper">
@@ -418,7 +413,8 @@ $disbtn=true;
 Oops No Report on <?php echo date("d-m-Y",strtotime($date))?>.
 </div><br>
 <?php } 
-echo $disbtn?"":"<button type='button' id='btnExcel' class='btn btn-success pull-right'>Export to excel</button>";
+echo $disbtn?"":"<button type='button' id='btnExcel' onclick='exportThis()' class='btn btn-success pull-right'>Export to Excel</button>";
+
 
 ?>
 

@@ -13,10 +13,34 @@ $today=date("Y-m-d");
 .dropleft{right: 100%!important;left: auto!important;top: -10px!important;}
 </style>
 <script src="<?php echo ROOT?>js/bootstrap-datepaginator.js"></script>
+<script src="<?php echo ROOT?>js/flatpickr.js"></script>
 <link rel="stylesheet" href="<?php echo ROOT?>plugins/datatables/dataTables.bootstrap.css">
+<link rel="stylesheet" href="<?php echo ROOT?>css/flatpickr.css"/>
+
 <script src="<?php echo ROOT?>plugins/datatables/jquery.dataTables.min.js"></script>
 <script src="<?php echo ROOT?>plugins/datatables/dataTables.bootstrap.min.js"></script>
 <script>
+  $(function () {
+$(".dp").flatpickr({dateFormat: "Y-m-d",maxDate:"today"});
+});
+
+$(document).on("click","#btnExcel",function () { });
+var exportThis = (function () {  
+            var uri = 'data:application/vnd.ms-excel;base64,',
+            template = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"  xmlns="http://www.w3.org/TR/REC-html40"><head> <!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets> <x:ExcelWorksheet><x:Name>{worksheet}</x:Name> <x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions> </x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook> </xml><![endif]--></head><body> <table>{table}</table><div style="text-align:center"><h4>Solution by <span style="color:red;"> MovieClicks</span></h4></div><div style="text-align:center"><small>Powered by Integrated Redcherry Solutions</small></div></body></html>',  
+
+                base64 = function (s) {  
+                    return window.btoa(unescape(encodeURIComponent(s)))  
+                },  
+                format = function (s, c) {  
+                    return s.replace(/{(\w+)}/g, function (m, p) { return c[p]; })  
+                }  
+            return function () {  
+                var ctx = { worksheet:'payment-report'|| 'Worksheet', table: document.getElementById("tblDcm").innerHTML }  
+                window.location.href = uri + base64(format(template, ctx))  
+            }  
+        })();
+
 $(document).ready(function(){
 $('#tblDcm').DataTable({
 "paging": true,
@@ -29,26 +53,6 @@ $('#tblDcm').DataTable({
 "aaSorting": []
 });    
 
-
-$(document).on("click","#btnPrint",function(){
-    var cnt=$("#tblWrpr").clone();
-    
-    var head="<!DOCTYPE html><html><head><style>.noprint{display:none;}.table{border-collapse:collapse;margin-top:10px; page-break-after:auto}thead { display:table-header-group }th{font-size:10px;}td{font-size:10px;}.table > tbody > tr > td, .table > tbody > tr > th, .table > thead > tr > td, .table > thead > tr > th { padding: 4px;border: solid 1px #d7d7d7;}</style></head><body><div style='text-align: center;'><div style='font-size:15px'>DAILY Collection Report</div></div><div style='' style='font-size:15px;font-weight:bold;'>DATE : "+rptdt+"</div>";
-var foot="</body></html>";
-var ifrm = document.createElement('iframe');
-ifrm.width = '0';ifrm.height = '0';
-ifrm.src = 'about:blank';
-document.body.appendChild(ifrm);
-//var ifrm = document.getElementById('prtFrame');
-ifrm = (ifrm.contentWindow) ? ifrm.contentWindow : (ifrm.contentDocument.document) ? ifrm.contentDocument.document : ifrm.contentDocument;
-ifrm.document.open();
-ifrm.document.write(head+cnt.html()+foot);
-ifrm.document.close();
-ifrm.focus();
-console.log(head+cnt.html()+foot);
-//console.log(cnt.html());
-ifrm.print(); 
-});
 
 });  
 </script>
@@ -99,7 +103,7 @@ if($_SESSION['UTYPE']!=8){
 
 $collrptarr="SELECT mv.mv_title, SUM(cl.cl_count) AS occ, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS admin,SUM(dm.dm_bata+dm.dm_kfc) as exp,
 COUNT(sh.sh_id) as scnt,SUM(td_cnt*td_total) AS ttl,
-SUM(td_gst*td_cnt) AS gst,MAX(sh.sh_date)AS sh_date,th.th_sname,th.th_user,ds.dst_name as th_district,MAX(td_id) AS td_id,dm.dm_percent,dm.dm_bata,dm.dm_kfc,dm.dm_id,dm.dist_id,th.th_id,mv.mv_id,th.th_zone,dp.amount, mz.zn_name FROM mv_ticket td  JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id JOIN mv_class cl ON cl.cl_id=td.cl_id JOIN mv_theatre th ON th.th_id=td.th_id LEFT JOIN mv_dcrmaster dm on dm.th_id=th.th_id AND mv.mv_id=dm.mv_id AND dm.dm_date =sh.sh_date JOIN mv_zone mz ON mz.zn_id = th.th_zone JOIN  mv_district ds ON ds.dst_id = th.th_district LEFT JOIN (SELECT SUM(amount) as amount,th_id,mv_id FROM mv_dist_payment GROUP BY th_id) as dp ON dp.th_id = th.th_id AND dp.mv_id = mv.mv_id $joinqry   WHERE  mv.mv_id='$_COOKIE[movieid]'  GROUP BY th.th_zone,th.th_sname,th.th_district,dm.dm_percent,th.th_id,mv.mv_id ORDER BY mz.zn_id,ds.dst_id ASC";
+SUM(td_gst*td_cnt) AS gst,MAX(sh.sh_date)AS sh_date,th.th_sname,th.th_user,ds.dst_name as th_district,MAX(td_id) AS td_id,dm.dm_percent,dm.dm_bata,dm.dm_kfc,dm.dm_id,dm.dist_id,th.th_id,mv.mv_id,mv.dist_id as distributeId,th.th_zone,dp.amount, mz.zn_name FROM mv_ticket td  JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id JOIN mv_class cl ON cl.cl_id=td.cl_id JOIN mv_theatre th ON th.th_id=td.th_id LEFT JOIN mv_dcrmaster dm on dm.th_id=th.th_id AND mv.mv_id=dm.mv_id AND dm.dm_date =sh.sh_date JOIN mv_zone mz ON mz.zn_id = th.th_zone JOIN  mv_district ds ON ds.dst_id = th.th_district LEFT JOIN (SELECT SUM(amount) as amount,th_id,mv_id FROM mv_dist_payment GROUP BY th_id) as dp ON dp.th_id = th.th_id AND dp.mv_id = mv.mv_id $joinqry   WHERE  mv.mv_id='$_COOKIE[movieid]'  GROUP BY th.th_zone,th.th_sname,th.th_district,dm.dm_percent,th.th_id,mv.mv_id ORDER BY mz.zn_id,ds.dst_id ASC";
 // echo $collrptarr;
 //AND th.th_id=105
 //ini_set("display_errors", 1);
@@ -131,7 +135,7 @@ $dcollrpt=$dcobj->rawQuery($collrptarr);
 <th width="10%" >Share</th>
 <th width="10%" >Paid Amount</th>
 <th width="10%" >Balance Amount</th>
-
+<th width="10%" >Action</th>
 </tr>
 
 </thead>
@@ -147,7 +151,7 @@ $countar[$colrpt["th_id"]]+=$colrpt["cnt"];
 $netar[$colrpt["th_id"]]+=$net;
 $grsar[$colrpt["th_id"]]+=$colrpt["ttl"];
 $share[$colrpt["th_id"]]+=$net*$colrpt["dm_percent"]/100;
-$theatres[$colrpt["th_id"]]=Array("zone"=>$colrpt["zn_name"],"dist"=>$colrpt["th_district"],"name"=>$colrpt["th_sname"],"amount"=>$colrpt["amount"]);
+$theatres[$colrpt["th_id"]]=Array("zone"=>$colrpt["zn_name"],"dist"=>$colrpt["th_district"],"name"=>$colrpt["th_sname"],"amount"=>$colrpt["amount"],"dist_id"=>$colrpt["distributeId"],"mvid"=>$colrpt["mv_id"]);
 endforeach;
 //print_r($theatres);exit;
 foreach($theatres as $id=>$th):
@@ -161,8 +165,9 @@ $counter++;?>
 <td><?php echo number_format($netar[$id],2);?></td>
 <td><?php echo number_format($grsar[$id],2);?></td>
 <td><?php echo IND_money_format(round($share[$id],2));?></td>
-<td><?php echo IND_money_format(round($th["amount"],2));?></td>
+<td><?php echo "<a data-thid='$id' data-mvid='$th[mvid]'>".IND_money_format(round($th['amount']),2)."</a>"?></td> 
 <td><?php echo IND_money_format(round($share[$id]-$th["amount"]),2);?></td> 
+ <td><?php echo "<a class='btn btn-sm btn-success modlOpener' data-thid='$id' data-mv_id='$th[mvid]' data-dist_id='$th[dist_id]' >Pay Now</a> ";?></td>
 </tr>
 <?php endforeach;?>
 
@@ -179,7 +184,8 @@ $disbtn=true;
 Oops No Report on <?php echo date("d-m-Y",strtotime($date))?>.
 </div><br>
 <?php } 
-echo $disbtn?"":"<button type='button' id='btnPrint' class='btn btn-success pull-right'><i class='fa fa-print'></i>&nbsp;Print</button>";
+echo $disbtn?"":"<button type='button' id='btnExcel' onclick='exportThis()' class='btn btn-success pull-right'>Export to Excel</button>";
+
 ?>
 
 
@@ -196,72 +202,56 @@ echo $disbtn?"":"<button type='button' id='btnPrint' class='btn btn-success pull
 <!-- /.content -->
 <?php }?>
 </div>
-<!-- /.content-wrapper -->
-<div id="mdlDcr" class="modal fade">
+<div id="mdlPay" class="modal fade">
 
     <div class="modal-dialog">
 
         <div class="modal-content">
             <form name="frmDcr" id="frmDcr">
-                    <input type="hidden" value="dcrPercent" name="action">
-                    <input type="hidden" value="" name="dmid" id="dmid">
+                    <input type="hidden" value="distPayment" name="action">
                     <input type="hidden" value="" name="mvid" id="mvid">
                     <input type="hidden" value="" name="thid" id="thid">
-                    <input type="hidden" value="<?php echo $date?>" name="dmdate" id="dmdate">
-
+                    <input type='hidden' value="" name='distid' id='distid' >
+                    <input type="hidden" value="" name="dmdate" id="dmdate">
             <div class="modal-header">
 
                 <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
-                <h4 class="modal-title" id="dcrMdlTitle">Confirm Payments</h4>
+                <h4 class="modal-title" id="dcrMdlTitle">Make Payment</h4>
             </div>
 
             <div class="modal-body">
                 
                     <div class="box-body">
-                        <?php if($_SESSION['UTYPE']==8){?>
-<div class="form-group row">
-<label for="distid" class="col-sm-4 control-label">Distributor</label>
-<div class="col-sm-8">
-<select class="form-control" name="distid" id="distid">
-<option value="">Select</option>
-<?php 
-$dstar=$dcobj->get("mv_distributor",null,"dist_id,dist_name");
-foreach ($dstar as $key => $dst) {
-    echo "<option value='$dst[dist_id]'>$dst[dist_name]</option>";
-}
-?>  
-</select>
-</div>
-</div>
-<?php }else {echo "<input type='hidden' name='distid' value='".$_SESSION["DIST"]."'>"; }?> 
+                       
                     <div class="form-group row">
-                    <label for="distid" class="col-sm-4 control-label">Percent</label>
+                    <label for="txtAmt" class="col-sm-4 control-label">Amount</label>
                     <div class="col-sm-8">
-                    <input class="form-control numeric" data-msg="Enter the percent" id="txtPrcent" name="txtPrcent" >
+                    <input class="form-control numeric" placeholder="Enter the Amount" id="txtAmt" name="txtAmt" >
                     </div>
                     </div>
                     <div class="form-group row">
-                    <label for="distid" class="col-sm-4 control-label">Rep. Bata</label>
+                    <label for="txtAmt" class="col-sm-4 control-label">Date</label>
                     <div class="col-sm-8">
-                    <input class="form-control numeric" data-msg="Enter the Rep. Bata" id="txtBata" name="txtBata" >
+                    <input type="text" name="txtdt" id="txtdt" class="inputsty form-control dp" placeholder="Payment Date">
                     </div>
                     </div>
                     <div class="form-group row">
-                    <label for="txtKFC" class="col-sm-4 control-label">KFC.</label>
+                    <label for="txtNote" class="col-sm-4 control-label">Note</label>
                     <div class="col-sm-8">
-                    <input class="form-control numeric" data-msg="Enter the KFC" id="txtKFC" name="txtKFC" >
+                    <textarea class="form-control" id="txtNote" name="txtNote" placeholder="Note  (if any)" ></textarea> 
+
                     </div>
                     </div>
+
+                    
                     </div>
                     <div id="dcrMsg"></div>
                 
             </div>
 
             <div class="modal-footer">
-<button type="submit" id="btnDcr" class="btn btn-danger">Save</button>
-<button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
-                
-
+              <button type="submit" id="btnDcr" class="btn btn-danger">Save</button>
+              <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
             </div>
 </form>
         </div>
@@ -269,82 +259,7 @@ foreach ($dstar as $key => $dst) {
     </div>
 
 </div>
-<!-- IMAGE MODAL -->
-<div id="mdlDcrImg" class="modal fade">
-
-<div class="modal-dialog" style="width:auto;">
-
-<div class="modal-content">
-<div class="modal-header">
-
-<button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
-<h4 class="modal-title" >Uploaded DCR</h4>
-</div>
-
-<div class="modal-body">
-
-<div class="box-body" id="imgWrpr">
-
-</div>
-</div>
-</div>
-</div>
-</div>
-<!-- IMAGE MODAL ENDS -->
-<form name="frmGoDCR" id="frmGoDCR" target="_blank" method="post" action="<?php echo ADMINROOT?>dcr-detail" style="display:none;">
-    <input type="hidden" name="godcrId" id="godcrId">
-    <input type="hidden" name="godcrThid" id="godcrThid">
-    <input type="hidden" name="godcrmvid" id="godcrmvid">
-</form>
-
-
-
-<div class="modal fade " id="mdlShowDetail" data-backdrop="static" data-keyboard="false" tabindex="-1" aria-labelledby="mdlShowDetailLabel" aria-hidden="true">
-  <div class="modal-dialog modal-lg">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title pull-left" id="mdlShowDetailLabel"> <b>Previous Collection </b></h5>
-        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-          <span aria-hidden="true">&times;</span>
-        </button>
-      </div>
-      <div class="modal-body">
-       
-      <table class="table table-bordered table-hover table-striped">
-  <thead class="thead-dark">
-    <tr style="background-color: #428bca;color: white;">
-      <th scope="col">#</th>
-      <th scope="col">Date</th>
-      <th scope="col">Audience</th>
-      <th scope="col">Net</th>
-      <th scope="col">Gross</th>
-      <!-- <th scope="col">Share</th> -->
-
-    </tr>
-  </thead>
-  <tbody>
-<tr>
-    <td></td>
-    <td></td>
-    <td></td>
-    <td></td>
-    <td></td>
-</tr>
-  </tbody>
-</table>
-
-
-<div class="clearfix"></div>
-
-  </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
-      </div>
-    </div>
-  </div>
-</div>
-
+<!-- /.content-wrapper -->
 
 <?php footer();?>
 <script>
@@ -353,5 +268,35 @@ foreach ($dstar as $key => $dst) {
     $("#mdlShowDetail").modal("show");
     
     });
+
+    $(document).on("click",".modlOpener",function(){
+thid=$(this).data("thid");
+mvid=$(this).data("mv_id");
+distid=$(this).data("dist_id");
+$("#mvid").val(mvid);   
+$("#distid").val(distid);   
+$("#thid").val(thid);   
+$("#btnDcr").html("Save").removeAttr("disabled");
+$("#dcrMsg").html("");
+$("#mdlPay").modal("show");
+});
+    $(document).on("submit","#frmDcr",function(evt){
+evt.preventDefault();
+frmdata=$(this).serialize();
+$("#btnDcr").html("Please wait..").attr("disabled","disabled");
+$.ajax({
+    url: '<?php echo ROOT?>ajax/theatre-ajax.php',
+    type: 'POST',
+    data: frmdata,
+})
+.done(function(response) {
+    jsn=$.parseJSON(response);
+    if(jsn.status=="done"){
+        location.reload();
+        $("<div class='alert alert-success'>").html("Payment added successfully").appendTo("#dcrMsg");
+    }
+});
+
+});
 </script>
 

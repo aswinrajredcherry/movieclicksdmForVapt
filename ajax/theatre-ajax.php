@@ -193,7 +193,7 @@ switch ($action):
 		$thobj->where("mv_id", $mvid);
 
 
-		$data = $thobj->get("mv_dist_payment", null, "amount,note,payment_date");
+		$data = $thobj->get("mv_dist_payment", null, "amount,note,payment_date,dp_id");
 		// print_r($thobj->getLastQuery());exit;
 
 		$out["data"] = $data;
@@ -283,7 +283,6 @@ switch ($action):
 		echo json_encode($out);
 		break;
 	case "distPayment":
-
 		$amount = $_POST["txtAmt"] ? $_POST["txtAmt"] : 0;
 		$note = $_POST["txtNote"] ? $_POST["txtNote"] : 0;
 		$mvid = $_POST["mvid"];
@@ -317,6 +316,15 @@ switch ($action):
 		$out["data"] = $data;
 		$out["status"] = "done";
 		echo json_encode($out);
+		break;
+		case "editPaydetail":
+		$pid = $_POST["payIds"];
+		$thobj = new MysqliDb(HOST, USER, PWD, DB);
+		$thobj->where("dp_id", $pid,"IN");
+$thobj->delete("mv_dist_payment");
+$thobj->getLastQuery();
+		$out["status"] = "done";
+ 			echo json_encode($out);
 		break;
 
 

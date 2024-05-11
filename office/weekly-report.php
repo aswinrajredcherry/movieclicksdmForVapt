@@ -4,6 +4,10 @@ head("Movieclick - Weekly Report");
 main_nav();
 ?>
 <style type="text/css">
+  .table-bordered thead {
+  background-color: #c3000114 !important;
+  color: #b62a2b !important;
+}
     .padbt5{padding-bottom: 5px;
 padding-top: 5px;}
 
@@ -27,63 +31,21 @@ padding-left: 10px;}
 <script src="<?php echo ROOT?>plugins/datatables/jquery.dataTables.min.js"></script>
 <script src="<?php echo ROOT?>plugins/datatables/dataTables.bootstrap.min.js"></script>
 <script>
-
-$(document).ready(function(){
-maxcnt=parseInt($("#maxcnt").val());
- //alert(maxcnt);
- shcnt=[];    
- excelhead='';
-let rupee = new Intl.NumberFormat('en-IN');
-// otable=$('#tblCollection').DataTable({
-// "paging": true,
-// "lengthChange": false,
-// "searching": true,
-// "ordering": true,
-// "info": true,
-// "autoWidth": false,
-// "pageLength": 100,
-// "aaSorting": [],
-// });    
-// clicked=false;
-// }); 
-/*EXPORT TO EXCEL*/
-// $(document).on("click","#btnExcel",function(){
-
-// exsinum=0;ttlamnt=0;sbttl=0;taxttl=0;grttl=0;pdttl=0;
-// totsgst=0;totcgst=0;totcess=0;
-// dtrw=otable.rows();
-// console.log(dtrw);
-// grttl=sbttl+taxttl;
-
-// tmpColDelim = String.fromCharCode(11), 
-// tmpRowDelim = String.fromCharCode(0),
-// colDelim = '","',
-// rowDelim = '"\r\n"';
-// exrow="";
-// excelhead='';
-// exclbdy='';
-// counter=1;
-// for(var i in shcnt){
-// excelhead+='"Show '+counter+'",';
-// counter++;
-//  }
-// exrow='"Si.No","Zone","District","Town","Theatre","Screen","Movie",'+excelhead+'"Audience","Gross","Net","Term","Share","Upto date Net","Upto date Share"\r\n';
-// dtrw.every( function ( rowIdx, tableLoop, rowLoop ) {
-// var data = this.data();
-// exsinum++;
-// thname=data[4].replace(/(&amp;|<([^>]+)>)/ig, " ");
-// exclbdy='';
-// for(var i in shcnt){
-// exclbdy+='"'+data[i]+'",';
-//  }
-// exrow+='"'+exsinum+'","'+data[1]+'","'+data[2]+'","'+data[3]+'","'+thname+'","'+data[5]+'","'+data[6]+'",'+exclbdy+'"'+data[maxcnt+8]+'","'+data[maxcnt+9]+'","'+data[maxcnt+10]+'","'+data[maxcnt+11]+'","'+data[maxcnt+12]+'","'+data[maxcnt+13]+'","'+data[maxcnt+14]+'"\r\n';
-// });
-// csvData = 'data:application/vnd.ms-excel;charset=utf-8,' + encodeURIComponent(exrow);
-// var a=$("#exprtTag").attr({"href":csvData,"download":('producer-cash-tally-on-<?php echo date("d-m-Y",strtotime($date));?>').replace(/ /g, '-') + '.csv'});
-// $("#exprtTag").get(0).click();
-
-});
-/*EXPORT TO EXCEL ENDS*/ 
+$(document).on("click","#btnExcel",function () { });
+var exportThis = (function () {  
+            var uri = 'data:application/vnd.ms-excel;base64,',  
+                template = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"  xmlns="http://www.w3.org/TR/REC-html40"><head> <!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets> <x:ExcelWorksheet><x:Name>{worksheet}</x:Name> <x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions> </x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook> </xml><![endif]--></head><body> <table>{table}</table></body></html>',  
+                base64 = function (s) {  
+                    return window.btoa(unescape(encodeURIComponent(s)))  
+                },  
+                format = function (s, c) {  
+                    return s.replace(/{(\w+)}/g, function (m, p) { return c[p]; })  
+                }  
+            return function () {  
+                var ctx = { worksheet:'weekly-report'|| 'Worksheet', table: document.getElementById("tblDcm").innerHTML }  
+                window.location.href = uri + base64(format(template, ctx))  
+            }  
+        })();
 </script>
 <!-- Content Wrapper. Contains page content -->
 <div class="content-wrapper">
@@ -294,6 +256,7 @@ Oops No Report on <?php echo date("d-m-Y",strtotime($date))?>.
 <div class="box">
 <div class="box-body">
 <table class="table table-bordered">
+<thead>
 <tr>
 <th>Week</th>    
 <th>Theatres</th>    
@@ -304,6 +267,7 @@ Oops No Report on <?php echo date("d-m-Y",strtotime($date))?>.
 <th>Share</th>  
 
 </tr>	
+</thead>
 <?php
 
 $allsql=$latfdrday<$nxtthsday?$latfdrday:$nxtthsday;
@@ -401,6 +365,7 @@ echo "Week : $curwk";
 </tr>
 <?php
 }
+
 ?>	
 
 </table>
@@ -409,78 +374,15 @@ echo "Week : $curwk";
 </div>
 </div>
 </section>
-<!-- <?php }?> -->
+<!-- <button type='button' id='btnExcel' onclick='exportThis()' class='btn btn-success pull-right'>Export to Excel</button> -->
+<!-- <?php }
+
+
+?> -->
 <!-- /.content -->
 </div>
 <!-- /.content-wrapper -->
 
-<div class="modal fade " id="mdlShowDetail" data-backdrop="static" data-keyboard="false" tabindex="-1" aria-labelledby="mdlShowDetailLabel" aria-hidden="true">
-  <div class="modal-dialog modal-lg">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title pull-left" id="mdlShowDetailLabel">Show details</h5>
-        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-          <span aria-hidden="true">&times;</span>
-        </button>
-      </div>
-      
-      <form name="frmshowDetail" id="frmshowDetail" action="" method="post">
-        <input type="hidden" name="action" value="updateDetails">
-        <input type="hidden" name="shDetailId" id="shDetailId" >
-      <div class="modal-body">
-        <div id="overlay" >
-    
-<div class="col-xs-12 ">
-  <div class="col-xs-6 padlr5 ">
-
-    <div>
-     <span class="fontw"> Movie : </span> <span class="colred" id="mvname">  </span>
-    </div>
-    
-  </div>
-   <div class="col-xs-6 padlr5 ">
-
-    <div>
-     <span class="fontw"> Screen :
- </span> <span class="" id="scname">  </span>
-    </div>
-    
-  </div>
-</div>
-<div class="col-xs-12 pt10">
- <div class="col-xs-6 padlr5 ">
-
-    <div>
-     <span class="fontw"> Date : 
- </span> <span class="" id="shdat">  </span>
-    </div>
-    
-  </div><div class="col-xs-6 padlr5 ">
-
-    <div>
-     <span class="fontw"> Show Time :  </span> <span id="shtime">  </span>
-    </div>
-    
-  </div>
   
-</div>
-<div id="dispWrp"></div>
-
-
-<hr>
-<div class="clearfix"></div>
-
-  </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" id='btnUpdateDetail'>Save</button>
-      </div>
-  </form>
-    </div>
-  </div>
-</div>
-
-<a id="exprtTag" class="hide"></a>
 
 <?php footer();

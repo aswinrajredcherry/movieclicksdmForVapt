@@ -9,8 +9,15 @@ $today=date("Y-m-d");
 
 ?>
 <style type="text/css">
-
 .dropleft{right: 100%!important;left: auto!important;top: -10px!important;}
+.table-bordered thead {
+  background-color: #c3000114 !important;
+  color: #b62a2b !important;
+}
+.table-bordered th,td{
+  border: 1px solid #83838359  !important;
+
+}
 </style>
 <script src="<?php echo ROOT?>js/bootstrap-datepaginator.js"></script>
 <link rel="stylesheet" href="<?php echo ROOT?>plugins/datatables/dataTables.bootstrap.css">
@@ -20,6 +27,22 @@ $today=date("Y-m-d");
 <link rel="stylesheet" href="<?php echo ROOT?>css/flatpickr.min.css">
 <script src="<?php echo ROOT?>js/flatpickr.min.js"></script>
 <script>
+  $(document).on("click","#btnExcel",function () { });
+var exportThis = (function () {  
+            var uri = 'data:application/vnd.ms-excel;base64,',
+            template = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"  xmlns="http://www.w3.org/TR/REC-html40"><head> <!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets> <x:ExcelWorksheet><x:Name>{worksheet}</x:Name> <x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions> </x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook> </xml><![endif]--></head><body> <table>{table}</table><div style="text-align:center"><h4>Solution by <span style="color:red;"> MovieClicks</span></h4></div><div style="text-align:center"><small>Powered by Integrated Redcherry Solutions</small></div></body></html>',  
+
+                base64 = function (s) {  
+                    return window.btoa(unescape(encodeURIComponent(s)))  
+                },  
+                format = function (s, c) {  
+                    return s.replace(/{(\w+)}/g, function (m, p) { return c[p]; })  
+                }  
+            return function () {  
+                var ctx = { worksheet:'time-wise-zone-report'|| 'Worksheet', table: document.getElementById("tblDcm").innerHTML }  
+                window.location.href = uri + base64(format(template, ctx))  
+            }  
+        })();
 $(document).ready(function(){
     /*DATEPAGINATOR*/
 var options = {
@@ -88,22 +111,23 @@ if($_SESSION['UTYPE']!=8){
 }
 //ini_set("display_errors", 1);
 $collrptarr="SELECT CASE 
-WHEN TIME(sh.sh_ftime) BETWEEN '00:00:00' AND '9:59:00' THEN 'Morning' WHEN TIME(sh.sh_ftime) BETWEEN '10:00:00' AND '13:59:00' THEN 'Noon'
-WHEN TIME(sh.sh_ftime) BETWEEN '14:00:00' AND '15:59:00' THEN 'Matinee' WHEN TIME(sh.sh_ftime) BETWEEN '16:00:00' AND '18:59:00' THEN 'Evening'  
-WHEN TIME(sh.sh_ftime) BETWEEN '19:00:00' AND '22:30:00' THEN 'Night' WHEN TIME(sh.sh_ftime) BETWEEN '22:31:00' AND '23:59:00' THEN 'Spl Night' END AS time_slot,
+WHEN TIME(sh.sh_ftime) BETWEEN '00:00:00' AND '9:59:00' THEN '0' WHEN TIME(sh.sh_ftime) BETWEEN '10:00:00' AND '13:59:00' THEN '1'
+WHEN TIME(sh.sh_ftime) BETWEEN '14:00:00' AND '15:59:00' THEN '2' WHEN TIME(sh.sh_ftime) BETWEEN '16:00:00' AND '18:59:00' THEN '3'  
+WHEN TIME(sh.sh_ftime) BETWEEN '19:00:00' AND '22:29:00' THEN '4' WHEN TIME(sh.sh_ftime) BETWEEN '22:30:00' AND '23:59:00' THEN '5' END AS time_slot,
 COUNT(DISTINCT sh.sh_id) as shcnt,SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS admin,SUM(dm.dm_bata+dm.dm_kfc) as exp,COUNT(sh.sh_id) as scnt,SUM(td_cnt*td_total) AS ttl,
 zn.zn_name as th_zone,dm.dist_id FROM mv_zone zn LEFT JOIN mv_theatre th ON zn.zn_id = th.th_zone 
 LEFT JOIN mv_show sh ON sh.th_id=th.th_id AND sh.mv_id='$_COOKIE[movieid]' LEFT JOIN  mv_ticket td  ON th.th_id=td.th_id AND td.sh_id=sh.sh_id 
 AND td.mv_id='$_COOKIE[movieid]' LEFT JOIN mv_dcrmaster dm on dm.th_id=th.th_id AND td.mv_id=dm.mv_id AND dm.dm_date =sh.sh_date 
 $joinqry WHERE sh.sh_ftime LIKE '$date%' GROUP BY th.th_zone,time_slot ORDER BY time_slot,zn.zn_id ASC";
 
-echo $collrptarr;
+// echo $collrptarr;
 
 $dcollrpt=$dcobj->rawQuery($collrptarr);
 // print_r($dcollrpt);
-$grdttlgrs=0;
+$grdttlgrs=0;$grdttlcnt=0;$grdttlnet=0;$grdttlshw=0;
+$timear=Array("0"=>"Morning","1"=>"Noon","2"=>"Matinee","3"=>"Evening","4"=>"Night","5"=>"Special Night");
+
 foreach($dcollrpt as $colrpt):
-  $timear[$colrpt["time_slot"]]=Array("timeslot"=>$colrpt["time_slot"]);
 
   if($colrpt["th_zone"]){
 
@@ -179,7 +203,7 @@ $counter++;
 ?>
 <tr>
 <td><?php echo $counter?></td>
-<td><?php echo $tm["timeslot"];?></td>
+<td><?php echo $tm;?></td>
 
 
 <?php
@@ -246,6 +270,10 @@ foreach($zonear as $zn=>$zone){
 
 </tfoot>
 </table>
+<div>
+<div style="font-weight:bold;font-style: italic;color: #b62a2b;"><small>(Morning = 00:00 - 10AM , Noon = 10AM - 2PM , Matinee = 2PM - 4PM , Evening = 4PM - 7PM , Night = 7PM - 10:30PM , Spl Night = 10:30PM - 12AM)</small></div>
+<br>    
+</div>
 </div>
 <?php }  else { 
 $disbtn=true; 
@@ -256,7 +284,7 @@ $disbtn=true;
 Oops No Report on <?php echo date("d-m-Y",strtotime($date))?>.
 </div><br>
 <?php } 
-//echo $disbtn?"":"<button type='button' id='btnPrint' class='btn btn-success pull-right'><i class='fa fa-print'></i>&nbsp;Print</button>";
+echo $disbtn?"":"<button type='button' id='btnExcel' onclick='exportThis()' class='btn btn-success pull-right'>Export to Excel</button>";
 ?>
 
 

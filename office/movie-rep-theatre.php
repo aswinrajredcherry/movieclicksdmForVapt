@@ -30,6 +30,7 @@ $curdist=$_SESSION["DIST"]?$_SESSION["DIST"]:$dist;
 <!-- Latest compiled and minified JavaScript -->
 <script src="<?php echo ROOT?>plugins/bootstrap-select/bootstrap-select.min.js"></script>
 <script>
+var PayIds=[];
   $(function () {
 var saving=false;    
 $(".dp").flatpickr({dateFormat: "Y-m-d",maxDate:"today"});
@@ -107,9 +108,8 @@ $(btn).removeAttr("disabled").html("Update");
               $movobj->orderBy("th.th_sname","ASC");
               $movobj->groupBy("mt.mt_id,th.th_id");
               $movobj->join("mv_mvtheatre mt","th.th_id=mt.th_id AND mt.dist_id=$curdist AND mt.mv_id=$mvid");
-              ///$movobj->join("mv_rep r","JSON_CONTAINS(mt.mt_rep,r.r_id)","LEFT");
-              $tharray=$movobj->get("mv_theatre th",null,"th.th_id,CONCAT(th.th_sname,' ',th.th_town) AS th_sname,mt.mt_id,mt.mt_rep");
-              ///echo $movobj->getLastQuery();
+              $movobj->join("mv_dist_payment dp","dp.mv_id=$mvid AND dp.th_id=th.th_id","LEFT");
+              $tharray=$movobj->get("mv_theatre th",null,"th.th_id,CONCAT(th.th_sname,' ',th.th_town) AS th_sname,mt.mt_id,mt.mt_rep,dp.dp_id");
               if($movobj->count){?>
                 
               <table id="tblRep" class="table table-bordered table-hover">
@@ -125,6 +125,7 @@ $(btn).removeAttr("disabled").html("Update");
                 <tbody>
                 <?php 
                 foreach($tharray as $key=>$threp){
+                  $viewbtn=!$threp["dp_id"]?"style='display: none;'":"";
                   $curep=$threp["mt_rep"]?json_decode($threp["mt_rep"],true):Array();
                 ?>
                 <tr>
@@ -148,7 +149,7 @@ $(btn).removeAttr("disabled").html("Update");
                                     <a class="btn bg-maroon btn-sm" data-type="movvmap" data-title="Mapping" data-toggle="modal" data-target="#delConDlg" data-delid="<?php echo $threp["md_id"]?>" ><i class="fa fa-trash-o" data-toggle="tooltip" title="Remove" data-placement = "top"></i></a><?php }?></td>
                 <td class='noprint'>
             <?php echo "<a class='btn btn-sm btn-success modlOpener' data-thid='$threp[th_id]' >Pay Now</a> ";?>
-            <?php echo "<a class='btn btn-sm btn-info openModal' data-thid='$threp[th_id]' data-mvid='$mvid' >view detalis</a> ";?>
+            <?php echo "<a class='btn btn-sm btn-info openModal' data-thid='$threp[th_id]' data-mvid='$mvid' $viewbtn>view details</a>";?>
 
 </td>
                 </tr>
@@ -194,10 +195,7 @@ $(btn).removeAttr("disabled").html("Update");
       <th scope="col">Date</th>
       <th scope="col">Amount</th>
       <th scope="col">Note</th>
-
-
-
-
+      <th></th>
     </tr>
   </thead>
   <tbody id="dispWrp">
@@ -212,6 +210,7 @@ $(btn).removeAttr("disabled").html("Update");
 
   </div>
   <div class="modal-footer">
+     <button type="button" class="btn btn-warning" id="paysave">Save</button>
         <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
       </div>
       </div>
@@ -284,12 +283,8 @@ $(btn).removeAttr("disabled").html("Update");
   // make payment
 
 $(document).on("click",".modlOpener",function(){
- 
-
 thid=$(this).data("thid");
- 
 $("#thid").val(thid);   
-// $("#txtAmt").val(amt);  
 $("#btnDcr").html("Save").removeAttr("disabled");
 $("#dcrMsg").html("");
 $("#mdlPay").modal("show");
@@ -317,25 +312,20 @@ $.ajax({
 
 // payment details
 $(document).on("click",".openModal",function(evt){
+PayIds=[];
     evt.preventDefault();
 $("#dispWrp").html("");  
     thid=$(this).data("thid");
     mvid=$(this).data("mvid");
-
-    
     $.ajax({
       url: '<?php echo ROOT?>ajax/theatre-ajax.php',
       type: 'POST',
       data: {"action": 'getPaydetail',"thid":thid,"mvid":mvid},
     })
     .done(function(response) {
-    
-          // clicked=false;
           try{
           jsnresp=$.parseJSON(response);
           if(jsnresp.status=="done"){
-            console.log(jsnresp.data.length);
-           
           $.each(jsnresp.data,function(index,elm){
             amt=elm.amount;
             note=elm.note;
@@ -345,23 +335,44 @@ $("#dispWrp").html("");
             $("<td>").html(pdate).appendTo(tr);
             $("<td>").html(amt).appendTo(tr);
             $("<td>").html(note).appendTo(tr);
+            $("<td>").html("<button type='submit' id='paydelete' class='btn btn-danger' data-pt="+elm.dp_id+">Delete</button>").appendTo(tr);
 });
-
-
 if(jsnresp.data.length){
 $("#mdlPayDetail").modal("show");}
-
         }else{
 $("<div class='alert alert-danger'>Something went wrong</div>").appendTo("#pageNot");
-}
-          
+}   
 }catch(exp){
 $("<div class='alert alert-danger'>Something went wrong</div>").appendTo("#pageNot");
 }
-          
+    });
+    });
+$(document).on("click","#paydelete",function(evt){
+evt.preventDefault();
+var dp_id = $(this).data("pt");
+$(this).closest("tr").fadeOut();
+PayIds.push(dp_id);
+});
+$(document).on("click","#paysave",function(evt){
+evt.preventDefault();
+$.ajax({
+url: '<?php echo ROOT?>ajax/theatre-ajax.php',
+type: 'POST',
+data: {"action": 'editPaydetail',"payIds":PayIds},
+  })
+  .done(function(response) {
+    try{
+    jsnresp=$.parseJSON(response);
+    if(jsnresp.status=="done"){
+PayIds=[];     
+$("#mdlPayDetail").modal("hide");
+    }
+}
+catch(exp){
+$("<div class='alert alert-danger'>Something went wrong</div>").appendTo("#pageNot");
+}
+});
+  });
 
-    });
-    
-    
-    });
+
   </script>

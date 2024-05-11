@@ -15,7 +15,10 @@ $fdt = $dtarr[0]?$dtarr[0]:date("d-m-Y",strtotime("-7 day". $tdt));
 
 ?>
 <style type="text/css">
-
+.table-bordered thead {
+  background-color: #c3000114 !important;
+  color: #b62a2b !important;
+}
 .dropleft{right: 100%!important;left: auto!important;top: -10px!important;}
 </style>
 <script src="<?php echo ROOT?>js/bootstrap-datepaginator.js"></script>
@@ -26,6 +29,21 @@ $fdt = $dtarr[0]?$dtarr[0]:date("d-m-Y",strtotime("-7 day". $tdt));
 <link rel="stylesheet" href="<?php echo ROOT?>css/flatpickr.min.css">
 <script src="<?php echo ROOT?>js/flatpickr.min.js"></script>
 <script>
+  $(document).on("click","#btnExcel",function () { });
+var exportThis = (function () {  
+            var uri = 'data:application/vnd.ms-excel;base64,',  
+                template = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"  xmlns="http://www.w3.org/TR/REC-html40"><head> <!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets> <x:ExcelWorksheet><x:Name>{worksheet}</x:Name> <x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions> </x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook> </xml><![endif]--></head><body> <table>{table}</table><div style="text-align:center"><h4>Solution by <span style="color:red;"> MovieClicks</span></h4></div><div style="text-align:center"><small>Powered by Integrated Redcherry Solutions</small></div></body></html>',  
+                base64 = function (s) {  
+                    return window.btoa(unescape(encodeURIComponent(s)))  
+                },  
+                format = function (s, c) {  
+                    return s.replace(/{(\w+)}/g, function (m, p) { return c[p]; })  
+                }  
+            return function () {  
+                var ctx = { worksheet:'district-report'|| 'Worksheet', table: document.getElementById("tblDcm").innerHTML }  
+                window.location.href = uri + base64(format(template, ctx))  
+            }  
+        })();
 $(document).ready(function(){
   let rupee = new Intl.NumberFormat('en-IN');
 
@@ -92,10 +110,7 @@ $('#tblDcm').DataTable({
                 $( api.column(2).footer()).html(thr);
                 $( api.column(3).footer()).html(shws);
                 $( api.column(4).footer()).html(aud);
-                $( api.column(5).footer()).html(net);
-
-
-              
+                $( api.column(5).footer()).html(net);   
             
             }
 });    
@@ -133,26 +148,6 @@ day  = ("0" + date.getDate()).slice(-2);
 console.log( [ date.getFullYear(), mnth,day  ].join("-"));
 return [ day, mnth, date.getFullYear()  ].join("-");
 }
-/*DATEPAGINATOR*/
-// var options = {
-// highlightToday: true,
-
-// selectedDate: '<?php echo $date;?>',
-// selectedDateFormat:  'YYYY-MM-DD',
-// "autoclose": true,
-// endDate:'<?php echo $today;?>',
-// onSelectedDateChanged: function(event, date) {
-// var curdate=moment(date).format("YYYY-MM-DD");
-// $("#txtDate").val(curdate);
-// //$("#frmDate").submit();
-// location.href='<?php echo ADMINROOT?>district-report?txtDate='+encodeURIComponent(curdate);
-
-// }
-// }
-// $('#dtpage').datepaginator(options);
-/*DATEPAGINATOR ENDS*/
-
-
 
 
 });  
@@ -270,16 +265,14 @@ endforeach;
 foreach($theatres as $id=>$th):
 $counter++;?>
 <tr>
-<td><?php echo $counter?></td>
-<td><?php echo $th["dist"];?></td>
-<td><?php echo $th["thcount"];?></td>
-<td><?php echo $th["showcnt"];?></td>
-<td><?php echo IND_money_format($countar[$id]);?></td>
-<td><?php echo IND_money_format($netar[$id]);?></td>
-<td><?php echo IND_money_format($grsar[$id]);?></td>
-<td id="percent">
-<?php echo $grttl?IND_money_format(($grsar[$id]/$grttl)*100):"0.00";?>
-</td>
+<td style="text-align: right;"><?php echo $counter?></td>
+<td style="text-align: center;"><?php echo $th["dist"];?></td>
+<td style="text-align: right;"><?php echo $th["thcount"];?></td>
+<td style="text-align: right;"><?php echo $th["showcnt"];?></td>
+<td style="text-align: right;"><?php echo IND_money_format($countar[$id]);?></td>
+<td style="text-align: right;"><?php echo IND_money_format($netar[$id]);?></td>
+<td style="text-align: right;"><?php echo IND_money_format($grsar[$id]);?></td>
+<td style="text-align: right;"><?php echo $grttl?IND_money_format(($grsar[$id]/$grttl)*100):"0.00";?></td>
 </tr>
 <?php endforeach;?>
 
@@ -306,7 +299,8 @@ $disbtn=true;
 Oops No Report on <?php echo date("d-m-Y",strtotime($date))?>.
 </div><br>
 <?php } 
-//echo $disbtn?"":"<button type='button' id='btnPrint' class='btn btn-success pull-right'><i class='fa fa-print'></i>&nbsp;Print</button>";
+echo $disbtn?"":"<button type='button' id='btnExcel' onclick='exportThis()' class='btn btn-success pull-right'>Export to Excel</button>";
+
 ?>
 
 
