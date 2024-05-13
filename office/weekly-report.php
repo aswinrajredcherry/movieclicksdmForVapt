@@ -212,8 +212,8 @@ $totshare+=IND_money_format(round($shr,2));
 <?php }
 ?>
 <tfoot>
-<th>Total</th>
-<th><?php echo $tottheatre?></th>
+<th colspan="2">Total</th>
+
 <th><?php echo $totshows?></th>
 <th><?php echo $totaudience?></th>
 <th><?php echo $totgross?$totgross." L":'0L';?></th>

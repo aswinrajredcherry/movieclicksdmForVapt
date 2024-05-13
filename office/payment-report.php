@@ -20,6 +20,7 @@ $today=date("Y-m-d");
 <script src="<?php echo ROOT?>plugins/datatables/jquery.dataTables.min.js"></script>
 <script src="<?php echo ROOT?>plugins/datatables/dataTables.bootstrap.min.js"></script>
 <script>
+var PayIds=[];
   $(function () {
 $(".dp").flatpickr({dateFormat: "Y-m-d",maxDate:"today"});
 });
@@ -165,7 +166,7 @@ $counter++;?>
 <td><?php echo number_format($netar[$id],2);?></td>
 <td><?php echo number_format($grsar[$id],2);?></td>
 <td><?php echo IND_money_format(round($share[$id],2));?></td>
-<td><?php echo "<a data-thid='$id' data-mvid='$th[mvid]'>".IND_money_format(round($th['amount']),2)."</a>"?></td> 
+<td><?php echo "<a href='#' class='openModal' data-thid='$id' data-mvid='$th[mvid]'>".IND_money_format(round($th['amount']),2)."</a>"?></td> 
 <td><?php echo IND_money_format(round($share[$id]-$th["amount"]),2);?></td> 
  <td><?php echo "<a class='btn btn-sm btn-success modlOpener' data-thid='$id' data-mv_id='$th[mvid]' data-dist_id='$th[dist_id]' >Pay Now</a> ";?></td>
 </tr>
@@ -261,6 +262,47 @@ echo $disbtn?"":"<button type='button' id='btnExcel' onclick='exportThis()' clas
 </div>
 <!-- /.content-wrapper -->
 
+<div class="modal fade " id="mdlPayDetail" data-backdrop="static" data-keyboard="false" tabindex="-1" aria-labelledby="mdlPayDetailLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title pull-left" id="mdlPayDetailLabel"> <b>Payment Details </b></h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+       
+      <table class="table table-bordered table-hover table-striped">
+  <thead class="thead-dark">
+    <tr style="background-color: #428bca;color: white;">
+      <th scope="col">#</th>
+      <th scope="col">Date</th>
+      <th scope="col">Amount</th>
+      <th scope="col">Note</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody id="dispWrp">
+  </tbody>
+
+</table>
+
+
+<div class="clearfix"></div>
+<div id="pageNot"></div>
+
+
+  </div>
+  <div class="modal-footer">
+     <button type="button" class="btn btn-warning" id="paysave">Save</button>
+        <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+      </div>
+      </div>
+      
+    </div>
+  </div>
+
 <?php footer();?>
 <script>
     $(document).on("click",".openModal",function(evt){
@@ -298,5 +340,70 @@ $.ajax({
 });
 
 });
+$(document).on("click",".openModal",function(evt){
+        PayIds=[];
+    evt.preventDefault();
+$("#dispWrp").html("");  
+    thid=$(this).data("thid");
+    mvid=$(this).data("mvid");
+    $.ajax({
+      url: '<?php echo ROOT?>ajax/theatre-ajax.php',
+      type: 'POST',
+      data: {"action": 'getPaydetail',"thid":thid,"mvid":mvid},
+    })
+    .done(function(response) {
+          try{
+          jsnresp=$.parseJSON(response);
+          if(jsnresp.status=="done"){
+          $.each(jsnresp.data,function(index,elm){
+            amt=elm.amount;
+            note=elm.note;
+            pdate=elm.payment_date;
+            tr=$("<tr>").appendTo("#dispWrp");
+            $("<td>").html(index+1).appendTo(tr);
+            $("<td>").html(pdate).appendTo(tr);
+            $("<td>").html(amt).appendTo(tr);
+            $("<td>").html(note).appendTo(tr);
+            $("<td>").html("<button type='submit' id='paydelete' class='btn btn-danger' data-pt="+elm.dp_id+">Delete</button>").appendTo(tr);
+});
+if(jsnresp.data.length){
+$("#mdlPayDetail").modal("show");}
+        }else{
+$("<div class='alert alert-danger'>Something went wrong</div>").appendTo("#pageNot");
+}   
+}catch(exp){
+$("<div class='alert alert-danger'>Something went wrong</div>").appendTo("#pageNot");
+}
+    });
+    });
+$(document).on("click","#paydelete",function(evt){
+evt.preventDefault();
+var dp_id = $(this).data("pt");
+$(this).closest("tr").fadeOut();
+PayIds.push(dp_id);
+});
+$(document).on("click","#paysave",function(evt){
+evt.preventDefault();
+$.ajax({
+url: '<?php echo ROOT?>ajax/theatre-ajax.php',
+type: 'POST',
+data: {"action": 'editPaydetail',"payIds":PayIds},
+  })
+  .done(function(response) {
+    try{
+    jsnresp=$.parseJSON(response);
+    if(jsnresp.status=="done"){
+PayIds=[];  
+        location.reload();
+   
+$("#mdlPayDetail").modal("hide");
+    }
+}
+catch(exp){
+$("<div class='alert alert-danger'>Something went wrong</div>").appendTo("#pageNot");
+}
+});
+  });
+
 </script>
 
