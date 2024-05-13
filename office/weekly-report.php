@@ -163,7 +163,8 @@ $share[$shr["sh_date"]]+=(($net-$otamt)*($prc/100));
 <div id="dtpage"></div>
 <br>    
 </div>
-<?php /*if($curwkobj->count>0){*/
+<?php
+ if($curwkobj->count>0){
     ?>
 <div id="tblWrpr" class="table-responsive col-md-12"> 
 <table id="tblCollection" class="table table-bordered table-hover">
@@ -224,16 +225,18 @@ $totshare+=IND_money_format(round($shr,2));
 </tbody>
 </table>
 </div>
-<?php /*}  else { 
-$disbtn=true; */
+<?php
+
+ }  else { 
+$disbtn=true; 
 ?>
-<!-- <div class="clearfix"></div>
+<div class="clearfix"></div>
 <div class="callout callout-danger row">
 <h4><i class="icon fa fa-warning"></i> Alert!</h4>
-Oops No Report on <?php echo date("d-m-Y",strtotime($date))?>.
-</div><br> -->
+Oops No Report
+</div><br>
 <?php
- // } 
+ } 
 ?>
 
 
@@ -247,31 +250,10 @@ Oops No Report on <?php echo date("d-m-Y",strtotime($date))?>.
 </div>
 <!-- /.row -->
 </section>
-<section class="content-header">
-<h1>Weekly Report</h1>
-</section>
-<section class="content">
-<div class="row">
-<div class="col-xs-12">
-<div class="box">
-<div class="box-body">
-<table class="table table-bordered">
-<thead>
-<tr>
-<th>Week</th>    
-<th>Theatres</th>    
-<th>Shows</th> 
-<th>Audience</th> 
-<th>Gross</th> 
-<th>Net</th> 
-<th>Share</th>  
 
-</tr>	
-</thead>
 <?php
 
 $allsql=$latfdrday<$nxtthsday?$latfdrday:$nxtthsday;
-// echo $allsql;
 $curwkobj->orderBy("sh.sh_date","ASC");
 $curwkobj->groupBy("sh.sh_date,dm.dm_percent,dm.dm_bata");
 $curwkobj->join("mv_show sh","sh.sh_id = td.sh_id");
@@ -281,6 +263,7 @@ $curwkobj->where("sh.sh_date",$allsql,"<");
 $curwkobj->join("mv_class cl","cl.cl_id = td.cl_id");
 $curwkobj->join("mv_dcrmaster dm","dm.dist_id = td.dist_id AND td.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date AND sh.th_id=dm.th_id","LEFT");
 $shreslt=$curwkobj->get("mv_ticket td",null,"COUNT(DISTINCT sh.sh_id) as scnt,SUM(cl.cl_count) as cnt,COUNT(DISTINCT sh.th_id) as thcnt,SUM(td_cnt*td_admin) AS admin,SUM(td.td_cnt) AS aud,SUM(td.td_total*td.td_cnt) AS gross,SUM((td.td_admin*td.td_cnt)) AS net,SUM(dm.dm_bata+dm.dm_kfc) AS totot,dm.dm_percent,sh.sh_date,dm.dm_id");
+
 foreach($shreslt as $shr){
 $wnet=$shr["net"];
 $wkscnt=$shr["scnt"];
@@ -303,6 +286,32 @@ $lstftim=strtotime($latfdrday);
 $looptime=strtotime($latfdrday);
 $fshtm=strtotime($fshdt);
 $ffdtime=strtotime($fstfrdy);
+?>
+<?php
+ if($curwkobj->count>0){
+    ?>
+<section class="content-header">
+<h1>Weekly Report</h1>
+</section>
+<section class="content">
+<div class="row">
+<div class="col-xs-12">
+<div class="box">
+<div class="box-body">
+<table class="table table-bordered">
+<thead>
+<tr>
+<th>Week</th>    
+<th>Theatres</th>    
+<th>Shows</th> 
+<th>Audience</th> 
+<th>Gross</th> 
+<th>Net</th> 
+<th>Share</th>  
+
+</tr>   
+</thead>
+<?php
 while($ffdtime<$lstftim ){
 $alshcnt=0;
 $alticnt=0;
@@ -367,13 +376,26 @@ echo "Week : $curwk";
 }
 
 ?>	
+<?php
 
+ }  else { 
+$disbtn=true; 
+?>
+<div class="clearfix"></div>
+<!-- <div class="callout callout-danger row">
+<h4><i class="icon fa fa-warning"></i> Alert!</h4>
+Oops No Report
+</div><br> -->
+<?php
+ } 
+?>
 </table>
 </div>
 </div>
 </div>
 </div>
 </section>
+
 <!-- <button type='button' id='btnExcel' onclick='exportThis()' class='btn btn-success pull-right'>Export to Excel</button> -->
 <!-- <?php }
 
