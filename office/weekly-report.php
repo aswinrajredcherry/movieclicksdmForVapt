@@ -163,7 +163,8 @@ $share[$shr["sh_date"]]+=(($net-$otamt)*($prc/100));
 <div id="dtpage"></div>
 <br>    
 </div>
-<?php /*if($curwkobj->count>0){*/
+<?php
+ if($curwkobj->count>0){
     ?>
 <div id="tblWrpr" class="table-responsive col-md-12"> 
 <table id="tblCollection" class="table table-bordered table-hover">
@@ -212,8 +213,8 @@ $totshare+=IND_money_format(round($shr,2));
 <?php }
 ?>
 <tfoot>
-<th>Total</th>
-<th><?php echo $tottheatre?></th>
+<th colspan="2">Total</th>
+
 <th><?php echo $totshows?></th>
 <th><?php echo $totaudience?></th>
 <th><?php echo $totgross?$totgross." L":'0L';?></th>
@@ -224,16 +225,18 @@ $totshare+=IND_money_format(round($shr,2));
 </tbody>
 </table>
 </div>
-<?php /*}  else { 
-$disbtn=true; */
+<?php
+
+ }  else { 
+$disbtn=true; 
 ?>
-<!-- <div class="clearfix"></div>
+<div class="clearfix"></div>
 <div class="callout callout-danger row">
 <h4><i class="icon fa fa-warning"></i> Alert!</h4>
-Oops No Report on <?php echo date("d-m-Y",strtotime($date))?>.
-</div><br> -->
+Oops No Report
+</div><br>
 <?php
- // } 
+ } 
 ?>
 
 
@@ -247,31 +250,10 @@ Oops No Report on <?php echo date("d-m-Y",strtotime($date))?>.
 </div>
 <!-- /.row -->
 </section>
-<section class="content-header">
-<h1>Weekly Report</h1>
-</section>
-<section class="content">
-<div class="row">
-<div class="col-xs-12">
-<div class="box">
-<div class="box-body">
-<table class="table table-bordered">
-<thead>
-<tr>
-<th>Week</th>    
-<th>Theatres</th>    
-<th>Shows</th> 
-<th>Audience</th> 
-<th>Gross</th> 
-<th>Net</th> 
-<th>Share</th>  
 
-</tr>	
-</thead>
 <?php
 
 $allsql=$latfdrday<$nxtthsday?$latfdrday:$nxtthsday;
-// echo $allsql;
 $curwkobj->orderBy("sh.sh_date","ASC");
 $curwkobj->groupBy("sh.sh_date,dm.dm_percent,dm.dm_bata");
 $curwkobj->join("mv_show sh","sh.sh_id = td.sh_id");
@@ -303,6 +285,32 @@ $lstftim=strtotime($latfdrday);
 $looptime=strtotime($latfdrday);
 $fshtm=strtotime($fshdt);
 $ffdtime=strtotime($fstfrdy);
+?>
+<?php
+ if($curwkobj->count>0){
+    ?>
+<section class="content-header">
+<h1>Weekly Report</h1>
+</section>
+<section class="content">
+<div class="row">
+<div class="col-xs-12">
+<div class="box">
+<div class="box-body">
+<table class="table table-bordered">
+<thead>
+<tr>
+<th>Week</th>    
+<th>Theatres</th>    
+<th>Shows</th> 
+<th>Audience</th> 
+<th>Gross</th> 
+<th>Net</th> 
+<th>Share</th>  
+
+</tr>   
+</thead>
+<?php
 while($ffdtime<$lstftim ){
 $alshcnt=0;
 $alticnt=0;
@@ -321,10 +329,12 @@ $wkaudcnt=0;
 $wshare=0;	
 $wkgrs=0;
 $wknt=0;
-
-foreach($wkth as $tmstmp=> $crwk){
+$wkarr=Array();
+foreach($wkshow as $tmstmp=> $crwk){
 if(strtotime($tmstmp)<$ffdtime){
-$wkthtr+=$wkth[$tmstmp]?$wkth[$tmstmp]:0;
+array_push($wkarr,$wkth[$tmstmp]);
+$wkthtr=max($wkarr);
+// $wkthtr+=$wkth[$tmstmp]?$wkth[$tmstmp]:0;
 unset($wkth[$tmstmp]);	
 $wkshowcnt+=$wkshow[$tmstmp]?$wkshow[$tmstmp]:0;
 unset($wkshow[$tmstmp]);
@@ -367,13 +377,26 @@ echo "Week : $curwk";
 }
 
 ?>	
+<?php
 
+ }  else { 
+$disbtn=true; 
+?>
+<div class="clearfix"></div>
+<!-- <div class="callout callout-danger row">
+<h4><i class="icon fa fa-warning"></i> Alert!</h4>
+Oops No Report
+</div><br> -->
+<?php
+ } 
+?>
 </table>
 </div>
 </div>
 </div>
 </div>
 </section>
+
 <!-- <button type='button' id='btnExcel' onclick='exportThis()' class='btn btn-success pull-right'>Export to Excel</button> -->
 <!-- <?php }
 

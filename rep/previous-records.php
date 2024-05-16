@@ -26,6 +26,7 @@ if($dcobj->count>0){
       <th scope="col">#</th>
       <th scope="col">Theatre</th>
       <th scope="col">Screen</th>
+      <th scope="col">Movie</th>
       <th scope="col">Showtime</th>
       <th scope="col">Audience</th>
       <th scope="col">Gross</th>
@@ -37,6 +38,7 @@ if($dcobj->count>0){
 <td><?php echo $index+1;?></td>
 <td><?php echo $row["th_sname"]?></td>
 <td><?php echo $row["sc_name"]?></td>
+<td><?php echo $row["mv_title"]?></td>
 <td><a href="#" style="color: #c30001;font-weight: 600;" class='openModal' data-movie="<?php echo $row["mv_title"]?>" data-screen="<?php echo $row["sc_name"]?>" data-shtm="<?php echo $row["shtime"]?>"  data-id="<?php echo $row["sh_id"]?>"> <?php echo $row["shtime"]?> </a></td>
 <td><?php echo $row["cnt"]?></td>
 <td><?php echo number_format($row["ttl"],2)?></td>
