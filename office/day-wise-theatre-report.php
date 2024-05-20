@@ -36,26 +36,27 @@ $fdt = $dtarr[0]?$dtarr[0]:date("d-m-Y",strtotime("-7 day". $tdt));
 <script src="<?php echo ROOT?>plugins/datatables/jquery.dataTables.min.js"></script>
 <script src="<?php echo ROOT?>plugins/datatables/dataTables.bootstrap.min.js"></script>
 <script src="<?php echo ROOT?>js/flatpickr.min.js"></script>
+<script type="text/javascript" src="<?php echo ROOT?>plugins/xlsx/xlsx.js"></script>
+
 
 <script>
+function html_table_to_excel(type)
+    {
+        var data = document.getElementById('tblDcm');
 
+        var file = XLSX.utils.table_to_book(data, {sheet: "sheet1"});
 
-$(document).on("click","#btnExcel",function () { });
-var exportThis = (function () {  
-            var uri = 'data:application/vnd.ms-excel;base64,',  
-                template = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"  xmlns="http://www.w3.org/TR/REC-html40"><head> <!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets> <x:ExcelWorksheet><x:Name>{worksheet}</x:Name> <x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions> </x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook> </xml><![endif]--></head><body> <table>{table}</table><div style="text-align:center"><h4>Solution by <span style="color:red;"> MovieClicks</span></h4></div><div style="text-align:center"><small>Powered by Integrated Redcherry Solutions</small></div></body></html>',  
-                base64 = function (s) {  
-                    return window.btoa(unescape(encodeURIComponent(s)))  
-                },  
-                format = function (s, c) {  
-                    return s.replace(/{(\w+)}/g, function (m, p) { return c[p]; })  
-                }  
-            return function () {  
-                var ctx = { worksheet:'day-wise-theatre-report'|| 'Worksheet', table: document.getElementById("tblDcm").innerHTML }  
-                window.location.href = uri + base64(format(template, ctx))  
-            }  
-        })();
-$(document).ready(function(){        
+        XLSX.write(file, { bookType: type, bookSST: true, type: 'base64' });
+
+        XLSX.writeFile(file, 'day-wise-theatre-report.' + type);
+    }
+$(document).ready(function(){  
+    const export_button = document.getElementById('btnExcel');
+
+    export_button.addEventListener('click', () =>  {
+        html_table_to_excel('xlsx');
+    }); 
+    
 var selecteddt;
 var rptdt="<?php echo date("d-m-Y",strtotime($date));?>";
 wekdt="<?php echo $wekdt?>";
@@ -335,7 +336,8 @@ $disbtn=true;
 Oops No Report.
 </div><br>
 <?php } 
-echo $disbtn?"":"<button type='button' id='btnExcelold' onclick='exportThis()' class='btn btn-success pull-right'>Export to Excel</button>";
+echo $disbtn?"":"<button type='button' id='btnExcel'  class='btn btn-success pull-right'>Export to Excel</button>";
+
 ?>
 
 
