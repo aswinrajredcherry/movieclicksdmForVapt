@@ -321,10 +321,10 @@ switch ($action):
 		$pid = $_POST["payIds"];
 		$thobj = new MysqliDb(HOST, USER, PWD, DB);
 		$thobj->where("dp_id", $pid,"IN");
-$thobj->delete("mv_dist_payment");
-$thobj->getLastQuery();
+		$thobj->delete("mv_dist_payment");
+		$thobj->getLastQuery();
 		$out["status"] = "done";
- 			echo json_encode($out);
+ 		echo json_encode($out);
 		break;
 
 

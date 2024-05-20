@@ -177,7 +177,8 @@ endforeach;
 <!-- <div id="dtpage"></div> -->
 <br>    
 
-<?php if($dcobj->count){?>
+<?php
+if($dcobj->count){?>
 <div id="tblWrpr" class="table-responsive col-md-12"> 
 <table id="tblDcm" class="table table-bordered table-hover">
 <thead>
@@ -290,7 +291,7 @@ $disbtn=true;
 <div class="clearfix"></div>
 <div class="callout callout-danger row">
 <h4><i class="icon fa fa-warning"></i> Alert!</h4>
-Oops No Report on <?php echo date("d-m-Y",strtotime($fdt))."-".date("d-m-Y",strtotime($tdt)); ?>.
+Oops No Report on <?php echo date("d-m-Y",strtotime($fdt))." to ".date("d-m-Y",strtotime($tdt)); ?>.
 
 
 </div><br>

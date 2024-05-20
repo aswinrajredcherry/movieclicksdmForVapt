@@ -500,11 +500,11 @@ foreach ($dstar as $key => $dst) {
             cnt=elm.cnt;
             scnt=elm.scnt;
             exp=elm.exp;
-            ttl=elm.exp;
+            ttl=elm.ttl;
             admin=elm.admin;
             net=admin-(exp/scnt);
             net = parseFloat(net).toFixed(2);
-            admin = parseFloat(admin).toFixed(2)
+            ttl = parseFloat(ttl).toFixed(2)
             
             tr=$("<tr>").appendTo("#dispWrp");
             $("<td>").html(index+1).appendTo(tr);
@@ -512,7 +512,7 @@ foreach ($dstar as $key => $dst) {
             $("<td>").html(cnt).appendTo(tr);
 
             $("<td>").html(net).appendTo(tr);
-            $("<td>").html(admin).appendTo(tr);
+            $("<td>").html(ttl).appendTo(tr);
 });
 if(jsnresp.data.length){
 $("#mdlShowDetail").modal("show");
