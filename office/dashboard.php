@@ -452,7 +452,7 @@ echo "Week : $curwk";
 ?></div></td> 
 <td><?php echo $wkthtr."<small>$thprc </small>"?></td>  
 <td><?php echo $wkshowcnt."<small>$shprc </small>"?></td> 
-<td><?php echo $wkaudcnt."<small>$audprc </small>"?></td> 
+<td><?php echo number_format($wkaudcnt,2)."<small>$audprc </small>"?></td> 
 <td><?php echo $wkgr?IND_money_format(round($wkgr,2))."L"."<small>$grsprc </small>":'0L';?></td> 
 <td><?php echo $wnt?IND_money_format(round($wnt,2))."L"."<small>$netprc </small>":'0L';?></td>
 <td><?php echo $wksh?IND_money_format(round($wksh,2))."L"."<small>$shrprc </small>":'0L';?></td> 
@@ -537,7 +537,7 @@ $netdyprc="<span style='margin-left:10px;font-size:10px;".($netdyprc>0?"color:#2
 <td><div style="width:52px"><a href="<?php echo ADMINROOT?>daily-collection/<?php echo $date?>"><?php echo $curwdy?></a></div></td>
 <td><?php echo $dtth[$date]?$dtth[$date]."<small>$thdyprc </small>":'0'?></td>
 <td><?php echo $dtshow[$date]?$dtshow[$date]."<small>$shcntdyprc </small>":'0'?></td>
-<td><?php echo $dtaud[$date]?$dtaud[$date]."<small>$auddyprc </small>":'0'?></td>
+<td><?php echo $dtaud[$date]?number_format($dtaud[$date],2)."<small>$auddyprc </small>":'0'?></td>
 <td><?php echo $gross?IND_money_format(round($gross,2))."L"."<small>$grossdyprc </small>":'0L';?></td>
 <td><?php echo $net?IND_money_format(round($net,2))."L"."<small>$netdyprc </small>":'0L';?></td>
 <td><?php echo $shr?IND_money_format(round($shr,2))."L"."<small>$shrdyprc </small>":'0L';?></td>
@@ -548,7 +548,7 @@ $netdyprc="<span style='margin-left:10px;font-size:10px;".($netdyprc>0?"color:#2
 <th colspan="2">Total</th>
 
 <th><?php echo $totshows?></th>
-<th><?php echo $totaudience?></th>
+<th><?php echo number_format($totaudience,2)?></th>
 <th><?php echo $totgross?$totgross." L":'0L';?></th>
 <th><?php echo $totnet?$totnet." L":'0L';?></th>
 <th><?php echo $totshare?$totshare." L":'0L';?></th>
