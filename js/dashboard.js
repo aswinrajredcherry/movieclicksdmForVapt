@@ -150,13 +150,12 @@ function share(opt=0)
       stacked: true,
       hideHover: 'true',
       gridTextColor: "#fff",
-      gridStrokeWidth: 0.4,
+      gridStrokeWidth: 0.9,
       pointSize: 2,
       pointStrokeColors: ["#fcaf0c"],
       gridLineColor: "#efefef",
-      gridTextFamily: "Open Sans",
       gridTextSize: 10,
-      xLabelAngle: 60
+      horizontal: true,
     });
         }
         catch (exp){console.log(exp)}
@@ -176,7 +175,7 @@ function share(opt=0)
        success: function(response){
         try
         {
-          console.log(response);
+          //console.log(response);
           var jsnresp=[];
           //return false;
            jsnresp=$.parseJSON(response);
@@ -192,13 +191,12 @@ function share(opt=0)
       stacked: true,
       hideHover: 'true',
       gridTextColor: "#fff",
-      gridStrokeWidth: 0.4,
+      gridStrokeWidth: 0.9,
       pointSize: 2,
       pointStrokeColors: ["#fcaf0c"],
       gridLineColor: "#efefef",
-      gridTextFamily: "Open Sans",
       gridTextSize: 10,
-      xLabelAngle: 60
+      horizontal: true,
     });
         }
         catch (exp){console.log(exp)}
@@ -221,7 +219,7 @@ function share(opt=0)
        success: function(response){
         try
         {
-          console.log(response);
+          //console.log(response);
           var jsnresp=[];
           //return false;
            jsnresp=$.parseJSON(response);
@@ -237,7 +235,7 @@ function share(opt=0)
       //stacked: true,
       hideHover: 'true',
       gridTextColor: "#fff",
-      gridStrokeWidth: 0.4,
+      gridStrokeWidth: 0.9,
       pointSize: 2,
       pointStrokeColors: ["#f9cf25","#4231fc"],
       gridLineColor: "#efefef",
@@ -294,7 +292,8 @@ var piechrt = Morris.Donut({
      resize: true,
      hideHover: 'auto',
      dataLabels:true,
-     /*colors:["#fc4503","#f55c25","#f2865e","#f5a158","#f5d453","#f2be9b","#d9bba7","#d8d9a9","#c8cfb0","#939aad","#737680","#666769","#dedede","#f5f2f2"],*/
+     dataLabelsPosition:"inside",
+     colors:["#f40002","#0100f4","#019401","#f59400","#f5f501","#575757","#920081","#f57eea","#00d8c9","#01f501","#481f84","#f57b4a","#017c7f","#ff9898"],
     data:[{label:"",value:0}]
     });
 $(document).on("click",".sgopen",function(atg){
@@ -325,7 +324,9 @@ $.ajax({
       }});
 });   
 $("#pieModal").on('shown.bs.modal', function () {
-  piechrt.setData(pidata);
+  
+  piechrt.options.data=pidata;
+ piechrt.setData(pidata);
    $('#legend').html("");
    pidata.forEach(function(label, i){
     var legendText = label.label+" ("+rupee.format(label.value)+")";
@@ -334,8 +335,7 @@ $("#pieModal").on('shown.bs.modal', function () {
     var legendColorDot = $('<span></span>').html("&#9632; ").addClass('colorDot').css('color', legendColor);
     $(legendItem).prepend(legendColorDot)
     $('#legend').append(legendItem);
-    /*var legendItem = $('<li></li>').text(label['label']).prepend('<i>&nbsp;</i>');
-    legendItem.find('i').css('backgroundColor', piechrt.options.colors[i]);*/
+    
     $('#legend').append(legendItem)
   })
  

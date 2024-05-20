@@ -279,11 +279,11 @@ $counter++;?>
 </tbody>
 <tfoot>
     <th colspan="2" style="text-align: right;">Total</th>
-<th></th>
-<th></th>
-<th></th>
-<th></th>
-<th></th>
+<th style="text-align: right;"></th>
+<th style="text-align: right;"></th>
+<th style="text-align: right;"></th>
+<th style="text-align: right;"></th>
+<th style="text-align: right;"></th>
 <th></th>
 
 

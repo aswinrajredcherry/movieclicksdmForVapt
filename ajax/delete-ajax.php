@@ -98,10 +98,8 @@ $out["status"]="done";
 }
 echo json_encode($out);
 break;
-
 case "delcharge":
 $delchid=$_POST["delid"];
-
 if($delchid)
 {
 $chobj=new MysqliDb(HOST,USER,PWD,DB);
@@ -118,7 +116,6 @@ else
 $out["status"]="done";
 }	
 }
-
 echo json_encode($out);
 break;
 /*DELETE EMPLOYEE*/	

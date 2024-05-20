@@ -76,21 +76,19 @@ $res["status"]="done";
 echo json_encode($res,JSON_NUMERIC_CHECK);
 break;
 case "theatre":
-ini_set('display_errors', 1);
 $chartobj=new MysqliDb(HOST,USER,PWD,DB);
 
 if($_COOKIE["movieid"]){
-$chartobj->where("sh.mv_id",$_COOKIE["movieid"]);
+$mvqry="AND sh.mv_id=$_COOKIE[movieid]";
 }
-$chartobj->where("sh.sh_date",date("Y-m-d"),"LIKE");
 $chartobj->orderBy("d.dst_id","ASC");              
 $chartobj->groupBy("label,d.dst_id");
-$chartobj->join("mv_theatre th","th.th_id=sh.th_id");
 if($_SESSION['UTYPE']!=8){
 $chartobj->join("mv_usertheatre ut","ut.th_id=th.th_id AND ut.u_id='$_SESSION[LOGGED]'");
 }
-$chartobj->join("mv_district d","d.dst_id=th.th_district");
-$res["data"]=$chartobj->get("mv_show sh",null,"d.dst_name as label,COUNT(DISTINCT sh.th_id) AS value");
+$chartobj->join("mv_theatre th","d.dst_id=th.th_district");
+$chartobj->join("mv_show sh","th.th_id=sh.th_id $mvqry AND sh.sh_date LIKE '".date("Y-m-d")."'","LEFT");
+$res["data"]=$chartobj->get("mv_district d",null,"d.dst_name as label,COUNT(DISTINCT sh.th_id) AS value");
 $res["status"]="done";
 echo json_encode($res,JSON_NUMERIC_CHECK);
 break;
@@ -98,17 +96,16 @@ case "screen":
 $chartobj=new MysqliDb(HOST,USER,PWD,DB);
 
 if($_COOKIE["movieid"]){
-$chartobj->where("sh.mv_id",$_COOKIE["movieid"]);
+$mvqry="AND sh.mv_id=$_COOKIE[movieid]";
 }
-$chartobj->where("sh.sh_date",date("Y-m-d"),"LIKE");
 $chartobj->orderBy("d.dst_id","ASC");              
 $chartobj->groupBy("label,d.dst_id");
-$chartobj->join("mv_theatre th","th.th_id=sh.th_id");
+$chartobj->join("mv_theatre th","d.dst_id=th.th_district");
 if($_SESSION['UTYPE']!=8){
 $chartobj->join("mv_usertheatre ut","ut.th_id=th.th_id AND ut.u_id='$_SESSION[LOGGED]'");
 }
-$chartobj->join("mv_district d","d.dst_id=th.th_district");
-$res["data"]=$chartobj->get("mv_show sh",null,"d.dst_name as label,COUNT(DISTINCT sh.sc_id) AS value");
+$chartobj->join("mv_show sh","th.th_id=sh.th_id $mvqry AND sh.sh_date LIKE '".date("Y-m-d")."'","LEFT");
+$res["data"]=$chartobj->get("mv_district d",null,"d.dst_name as label,COUNT(DISTINCT sh.sc_id) AS value");
 $res["status"]="done";
 echo json_encode($res,JSON_NUMERIC_CHECK);
 break;
