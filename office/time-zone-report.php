@@ -224,14 +224,14 @@ foreach($zonear as $zn=>$zone){
 ?>
 <td style="text-align: right;"><?php echo $valuesar[$id][$zn]?IND_money_format($valuesar[$id][$zn]["shcnt"]):"0" ;?></td>
 <td style="text-align: right;"><?php echo $valuesar[$id][$zn]?IND_money_format($valuesar[$id][$zn]["cnt"]):"0" ;?></td>
-<td style="text-align: right;"><?php echo $valuesar[$id][$zn]?IND_money_format($valuesar[$id][$zn]["net"]/10000)."L":"0" ;?></td>
-<td style="text-align: right;"><?php echo $valuesar[$id][$zn]?IND_money_format($valuesar[$id][$zn]["gross"]/10000)."L":"0" ;?></td>
+<td style="text-align: right;"><?php echo $valuesar[$id][$zn]?IND_money_format($valuesar[$id][$zn]["net"]/100000)."L":"0" ;?></td>
+<td style="text-align: right;"><?php echo $valuesar[$id][$zn]?IND_money_format($valuesar[$id][$zn]["gross"]/100000)."L":"0" ;?></td>
 
 <?php }?>
 <td style="text-align: right;"><?php echo $rowttlshw?IND_money_format($rowttlshw):"0" ;?></td>
 <td style="text-align: right;"><?php echo $rowttlcnt?IND_money_format($rowttlcnt):"0" ;?></td>
-<td style="text-align: right;"><?php echo $rowttlnet?IND_money_format($rowttlnet/10000)."L":"0" ;?></td>
-<td style="text-align: right;"><?php echo $rowttlgrs?IND_money_format($rowttlgrs/10000)."L":"0" ;?></td>
+<td style="text-align: right;"><?php echo $rowttlnet?IND_money_format($rowttlnet/100000)."L":"0" ;?></td>
+<td style="text-align: right;"><?php echo $rowttlgrs?IND_money_format($rowttlgrs/100000)."L":"0" ;?></td>
 <td style="text-align: right;"><?php echo  $grdttlgrs?IND_money_format(($rowttlgrs/$grdttlgrs)*100):"--" ?></td>
 
 
@@ -255,19 +255,16 @@ foreach($zonear as $zn=>$zone){
 ?>
 <th style="text-align: right;"><?php echo IND_money_format($colttlshw) ?></th>
 <th style="text-align: right;"><?php echo IND_money_format($colttlcnt) ?></th>
-<th style="text-align: right;"><?php echo IND_money_format($colttlnet/10000)."L" ?></th>
-<th style="text-align: right;"><?php echo IND_money_format($colttlgrs/10000)."L" ?></th>
+<th style="text-align: right;"><?php echo IND_money_format($colttlnet/100000)."L" ?></th>
+<th style="text-align: right;"><?php echo IND_money_format($colttlgrs/100000)."L" ?></th>
 
 <?php } ?>
 <th style="text-align: right;"><?php echo IND_money_format($grdttlshw) ?></th>
 <th style="text-align: right;"><?php echo IND_money_format($grdttlcnt) ?></th>
-<th style="text-align: right;"><?php echo IND_money_format($grdttlnet/10000)."L" ?></th>
+<th style="text-align: right;"><?php echo IND_money_format($grdttlnet/100000)."L" ?></th>
 
-<th style="text-align: right;"><?php echo IND_money_format($grdttlgrs/10000)."L" ?></th>
-
-
-
-
+<th style="text-align: right;"><?php echo IND_money_format($grdttlgrs/100000)."L" ?></th>
+<td></td>
 </tfoot>
 </table>
 <div>

@@ -145,7 +145,7 @@ $joinqry GROUP BY th.th_zone,sh.sh_date ORDER BY sh.sh_date,zn.zn_id ASC";
 // echo $collrptarr;
 
 $dcollrpt=$dcobj->rawQuery($collrptarr);
-// print_r($dcollrpt);
+//print_r($collrptarr);
 $grdttlgrs=0;
 foreach($dcollrpt as $colrpt):
   $zonesar[$colrpt["th_zone"]]=Array("zone"=>$colrpt["th_zone"]);
@@ -177,7 +177,9 @@ endforeach;
 <!-- <div id="dtpage"></div> -->
 <br>    
 
-<?php if($dcobj->count){?>
+<?php 
+//print_r($zonesar);
+if($shdatear){?>
 <div id="tblWrpr" class="table-responsive col-md-12"> 
 <table id="tblDcm" class="table table-bordered table-hover">
 <thead>
@@ -212,6 +214,7 @@ for($i=1;$i<=$Limit;$i++){
 $counter=0;
 $cnt=0;
 $dateSums = array();
+
 foreach($zonesar as $id=>$zn):
 $rowttlcnt=0;
 $rowttlnet=0;$rowttlgrs=0;
@@ -277,10 +280,7 @@ foreach($shdatear as $dt=>$sh){
 <th style="text-align: right;"><?php echo $grdttlnet?IND_money_format($grdttlnet/100000)."L":"0"; ?></th>
 
 <th style="text-align: right;"><?php echo $grdttlgrs?IND_money_format($grdttlgrs/100000)."L":"0"; ?></th>
-
-
-
-
+<th style="text-align: right;"></th>
 </tfoot>
 </table>
 </div>

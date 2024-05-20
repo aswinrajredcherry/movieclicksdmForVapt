@@ -128,7 +128,7 @@ $grttl+=$colrpt["ttl"];
                     
                     <label for="txtKFC" class="col-sm-4 control-label">KFC.</label>
                     <div class="col-sm-8">
-                    <input type="number" class="form-control numeric" data-msg="Enter the KFC" id="txtKFC" name="txtKFC" >
+                    <input type="number" class="form-control numeric" data-msg="Enter the KFC" id="txtKFC" name="txtKFC" step=".01" >
                     </div>
                     </div>
                     </div>

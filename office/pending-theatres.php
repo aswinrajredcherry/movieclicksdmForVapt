@@ -28,10 +28,30 @@ padding-left: 10px;}
 <link rel="stylesheet" href="<?php echo ROOT?>plugins/datatables/dataTables.bootstrap.css">
 <script src="<?php echo ROOT?>plugins/datatables/jquery.dataTables.min.js"></script>
 <script src="<?php echo ROOT?>plugins/datatables/dataTables.bootstrap.min.js"></script>
+<script type="text/javascript" src="<?php echo ROOT?>plugins/xlsx/xlsx.js"></script>
 <script>
+function html_table_to_excel(type)
+    {
+        var data = document.getElementById('tblPending');
+
+        var file = XLSX.utils.table_to_book(data, {sheet: "sheet1"});
+
+        XLSX.write(file, { bookType: type, bookSST: true, type: 'base64' });
+
+        XLSX.writeFile(file, 'pending-theatres.' + type);
+    }
+
+    
+
+
 
 $(document).ready(function(){
-otable=$('#tblCollection').DataTable({
+const export_button = document.getElementById('btnExcel');
+
+    export_button.addEventListener('click', () =>  {
+        html_table_to_excel('xlsx');
+    });  
+otable=$('#tblPending').DataTable({
 "paging": true,
 "lengthChange": false,
 "searching": true,
@@ -70,149 +90,8 @@ location.href='<?php echo ADMINROOT?>pending-theatres?txtDate='+encodeURICompone
 }
 $('#dtpage').datepaginator(options);
 /*DATEPAGINATOR ENDS*/
-
-$(document).on("click","#btnPrint",function(){
-    var cnt=$("#tblWrpr").clone();
-    
-    var head="<!DOCTYPE html><html><head><style>.no-print{display:none;}.table{border-collapse:collapse;margin-top:10px; page-break-after:auto}thead { display:table-header-group }th{font-size:10px;}td{font-size:10px;}.table > tbody > tr > td, .table > tbody > tr > th, .table > thead > tr > td, .table > thead > tr > th { padding: 4px;border: solid 1px #d7d7d7;}</style></head><body><div style='text-align: center;'><div style='font-size:15px'>DAILY REVENUE REPORT</div></div><div style='' style='font-size:15px;font-weight:bold;'>DATE : "+rptdt+"</div>";
-var foot="</body></html>";
-var ifrm = document.createElement('iframe');
-ifrm.width = '0';ifrm.height = '0';
-ifrm.src = 'about:blank';
-document.body.appendChild(ifrm);
-//var ifrm = document.getElementById('prtFrame');
-ifrm = (ifrm.contentWindow) ? ifrm.contentWindow : (ifrm.contentDocument.document) ? ifrm.contentDocument.document : ifrm.contentDocument;
-ifrm.document.open();
-ifrm.document.write(head+cnt.html()+foot);
-ifrm.document.close();
-ifrm.focus();
-//console.log(head+cnt.html()+foot);
-//console.log(cnt.html());
-ifrm.print(); 
-});
 clicked=false;
-
-
-$(document).on("click",".openModal",function(evt){
-    evt.preventDefault();
-    if(clicked){
-      return false;
-    }
-    clicked=true;
-    $("#dispWrp,#pageNot,#shdat,#shtime,#scname").html("");
-    $("#btnUpdateDetail").hide();
-    isedit=false;
-    row="";
-    shid=$(this).data("id");
-    thname=$(this).data("th");
-    scname=$(this).data("screen");
-    mvnm=$(this).data("movie");
-    shtm=$(this).data("shtm");
-    tmar=shtm.split(" ");
-    var isedit=$(this).data("edit")?true:false;
-    if(isedit){
-    $("#btnUpdateDetail").show().removeAttr("disabled").html("Save");
-    }
-    $("#mdlShowDetailLabel").html("Show details at "+thname);
-    $("#shDetailId").val(shid);
-    $("#scname").html(scname);
-    $("#shdat").html(tmar[0]+" "+tmar[1]);
-    $("#shtime").html(tmar[2]+" "+tmar[3]);
-    $("#mvname").html(mvnm);
-    $.ajax({
-      url: '<?php echo ROOT?>ajax/theatre-ajax.php',
-      type: 'POST',
-      data: {"action": 'getShowdetail',"shid":shid},
-    })
-    .done(function(response) {
-          clicked=false;
-          try{
-          jsnresp=$.parseJSON(response);
-          if(jsnresp.status=="done"){
-           $("#mdlShowDetail").modal("show");
-          $.each(jsnresp.data,function(index,elm){
-clsnm=elm.cl_name;
-adm=elm.td_admin;
-adm=adm?parseFloat(adm):0;
-gst=elm.td_gst;
-gst=gst?parseFloat(gst):0;
-sld=elm.td_cnt;
-sld=sld?parseFloat(sld):0;
-tmccess=5;
-sglert=elm.td_total;
-net=adm*sld;
-totgst=sld*gst;
-grs=sglert*sld;
-if(isedit){
-row+="<div class='col-xs-12 pt10'> <div class='col-xs-12 pt10 padlr5 '><div> <span class='colred'> <i class='fa fa-circle' aria-hidden='true'></i> </span>  <span class=''> "+(clsnm)+" </span> </div><div class='form-group row'> <label for='inptSold' class='col-sm-2 col-md-2'>Sold</label> <div class='col-sm-4 col-md-4'> <input class='inptCls' type='hidden' name='inptCls[]' value='"+elm.cl_id+"'> <input class='form-control numeric' id='inptSold' name='inptSold[]'  placeholder='Tickets Sold' value='"+sld+"'>  </div> <label for='inptGross' class='col-sm-2 col-md-2'>Ticket Charge</label> <div class='col-sm-4 col-md-4'> <input class='form-control'  name='inptGross[]' placeholder='Ticket Charge' value='"+sglert.toFixed(2)+"'></div> </div><div class='form-group row'> <label for='inptNet' class='col-sm-2 col-md-2'>Net. Charge</label> <div class='col-sm-4 col-md-4'> <input class='form-control numeric'  name='inptNet[]'  placeholder='Net. Charge' value='"+adm.toFixed(2)+"'>  </div> <label for='inptGst' class='col-sm-2 col-md-2'>GST</label> <div class='col-sm-4 col-md-4'> <input class='form-control numeric' id='inptGst' name='inptGst[]' placeholder='GST' value='"+gst.toFixed(2)+"'></div> </div></div></div>";
-}else{
-row+="<div class='col-xs-12 pt10'> <div class='col-xs-12 pt10 padlr5 '><div> <span class='colred'> <i class='fa fa-circle' aria-hidden='true'></i> </span>  <span class=''> "+(clsnm)+" (Ticket Rate - "+sglert+" Rs) </span> </div><div class='padbt5 col-xs-6 padlr5'><span class='fontw'> Sold  :  </span> <span class=''> "+sld+" </span></div><div class='col-xs-6 padlr5 '><div><span class='fontw'> Gross  :  </span> <span class='colred'> "+grs.toFixed(2)+" </span></div></div><div  class='col-xs-12 nopad '><div class='col-xs-6 padlr5 '><div><span class='fontw'> Net   :  </span> <span class=''> "+net.toFixed(2)+" </span></div></div>  <div class='col-xs-6 padlr5 '><div><span class='fontw'> G.S.T  :  </span> <span class=''> "+totgst.toFixed(2)+" </span></div></div></div></div></div><hr>";
-}
-
-});
-$("#dispWrp").html(row);  
-        }else{
-$("<div class='alert alert-danger'>Something went wrong</div>").appendTo("#pageNot");
-}
-          
-}catch(exp){
-$("<div class='alert alert-danger'>Something went wrong</div>").appendTo("#pageNot");
-}
-          
-
-    });
-    
-  });
-$(document).on("submit","#frmshowDetail",function(evt){
-     //btnUpdateDetail  shDetailId
-     evt.preventDefault();
-     frmdata=$(this).serialize();
-     $("#btnUpdateDetail").html("Please wait..").attr("disabled","disabled");
-     $.ajax({
-         url: '<?php echo ROOT?>ajax/theatre-ajax.php',
-         type: 'POST',
-         data: frmdata,
-     })
-     .done(function(response) {
-         jsnresp=$.parseJSON(response);
-         if(jsnresp.status=="done"){
-            location.reload();
-         }
-     });
-     
-});
-
 }); 
-/*EXPORT TO EXCEL*/
-$(document).on("click","#btnExcel",function(){
-
-exsinum=0;ttlamnt=0;sbttl=0;taxttl=0;grttl=0;pdttl=0;
-totsgst=0;totcgst=0;totcess=0;
-dtrw=otable.rows();
-console.log(dtrw);
-grttl=sbttl+taxttl;
-
-tmpColDelim = String.fromCharCode(11), 
-tmpRowDelim = String.fromCharCode(0),
-colDelim = '","',
-rowDelim = '"\r\n"';
-exrow="";
-exrow='"Si.No","Zone","District","Theatre","Screen","Showtime","Movie","Audience","Net","GST","Gross"\r\n';
-dtrw.every( function ( rowIdx, tableLoop, rowLoop ) {
-var data = this.data();
-/*expdttl=parseFloat(data.sd_qty)*parseFloat(data.kpm_uprice);
-extaxable=expdttl-(data.sgst+data.cgst+data.cess);*/
-exsinum++;
-thname=data[3].replace(/(&amp;|<([^>]+)>)/ig, " ");
-
-exrow+='"'+exsinum+'","'+data[1]+'","'+data[2]+'","'+thname+'","'+data[4]+'","'+data[5]+'","'+data[6]+'","'+data[7]+'","'+data[8]+'","'+data[9]+'","'+data[10]+'"\r\n';
-});
-csvData = 'data:application/vnd.ms-excel;charset=utf-8,' + encodeURIComponent(exrow);
-var a=$("#exprtTag").attr({"href":csvData,"download":('daily-show-details-on-<?php echo date("d-m-Y",strtotime($date));?>').replace(/ /g, '-') + '.csv'});
-$("#exprtTag").get(0).click();
-
-});
-/*EXPORT TO EXCEL ENDS*/ 
 </script>
 <!-- Content Wrapper. Contains page content -->
 <div class="content-wrapper">
@@ -262,7 +141,7 @@ $("#exprtTag").get(0).click();
 <br>    
 </div>
 <div id="tblWrpr" class="table-responsive col-md-12"> 
-<table id="tblCollection" class="table table-bordered table-hover">
+<table id="tblPending" class="table table-bordered table-hover">
 <thead>
 <tr>
 <th width="2%" >Si NO</th>
@@ -281,9 +160,7 @@ $("#exprtTag").get(0).click();
 
 <div class="clearfix"></div>
 <br>
-
-
-
+<button type='button' id='btnExcel'  class='btn btn-success pull-right'>Export to Excel</button>
 </div>
 <!-- /.box-body -->
 
