@@ -138,7 +138,7 @@ if($_SESSION['UTYPE']!=8){
 $fdt_cnvt = date('Y-m-d', strtotime($fdt));
 $tdt_cnvt = date('Y-m-d', strtotime($tdt));
 
-$collrptarr="SELECT COUNT(DISTINCT sh.sh_id) as shcnt,mv.mv_title,sh.sh_ftime,SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,SUM(td_entax*td_cnt) AS entax,sc.sc_name,sh.sh_date,th.th_sname,ds.dst_name as th_district,sc.sc_digital,th.th_town,th.th_zone,MAX(td_id) AS td_id,sh.sh_id,th.th_id,GROUP_CONCAT(DISTINCT TIME_FORMAT(sh.sh_ftime, '%H:%i') SEPARATOR ',') AS shtime,mz.zn_name,mz.zn_id FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id JOIN mv_screen sc ON sc.sc_id=sh.sc_id JOIN mv_theatre th ON th.th_id=sc.th_id $joinqry JOIN mv_zone mz ON mz.zn_id = th.th_zone JOIN  mv_district ds ON ds.dst_id = th.th_district WHERE sh.sh_date  >= '$fdt_cnvt' AND sh.sh_date  <= '$tdt_cnvt' AND mv.mv_id='$_COOKIE[movieid]'  GROUP BY th.th_id,sh.sh_date ORDER BY mz.zn_id,th.th_town,sh.sh_date ASC";
+$collrptarr="SELECT COUNT(DISTINCT sh.sh_id) as shcnt,mv.mv_title,sh.sh_ftime,SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,SUM(td_entax*td_cnt) AS entax,sc.sc_name,sh.sh_date,th.th_sname,ds.dst_name as th_district,sc.sc_digital,th.th_town,th.th_zone,MAX(td_id) AS td_id,sh.sh_id,th.th_id,GROUP_CONCAT(DISTINCT TIME_FORMAT(sh.sh_ftime, '%H:%i') SEPARATOR ', ') AS shtime,mz.zn_name,mz.zn_id,SUM(dm.dm_bata+dm.dm_kfc) as exp,dm.dm_percent,COUNT(sh.sh_id) as scnt FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id JOIN mv_screen sc ON sc.sc_id=sh.sc_id JOIN mv_theatre th ON th.th_id=sc.th_id $joinqry JOIN mv_zone mz ON mz.zn_id = th.th_zone JOIN  mv_district ds ON ds.dst_id = th.th_district LEFT JOIN mv_dcrmaster dm on dm.th_id=th.th_id AND td.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date WHERE sh.sh_date  >= '$fdt_cnvt' AND sh.sh_date  <= '$tdt_cnvt' AND mv.mv_id='$_COOKIE[movieid]' GROUP BY th.th_id,sh.sh_date ORDER BY mz.zn_id,th.th_town,sh.sh_date ASC";
 $dcollrpt=$dcobj->rawQuery($collrptarr);
   ?>
 <div class="row">
@@ -161,14 +161,15 @@ $zonesar[$colrpt["zn_name"]]=Array("zone"=>$colrpt["zn_name"]);
 
 $admn[$colrpt["zn_name"]][$colrpt["sh_date"]] += $colrpt["net"];
 
-$net=$colrpt["net"];
+$net=$colrpt["net"]-($colrpt["exp"]/$colrpt["scnt"]);
 $countar[$colrpt["th_id"]]+=$colrpt["cnt"];
 $netar[$colrpt["th_id"]]+=$net;
 $grsar[$colrpt["th_id"]]+=$colrpt["ttl"];
+$prc=$colrpt["dm_percent"];
+$shr=($net*($prc/100));
 $theatres[$colrpt["th_id"]]=Array("zone"=>$colrpt["zn_name"],"dist"=>$colrpt["th_district"],"name"=>$colrpt["th_sname"],"shtime"=>$colrpt["shtime"],"digital"=>$colrpt["sc_digital"],"town"=>$colrpt["th_town"]);
-$hdar[$colrpt["zn_name"]][$colrpt["sh_date"]]=Array("net"=>$net,"date"=>$colrpt["sh_date"]);
 
-$thdtres[$colrpt["th_id"]][$colrpt["sh_date"]]=Array("net"=>$colrpt["net"],"aud"=>$colrpt["cnt"],"gross"=>$colrpt["ttl"],"showcnt"=>$colrpt["shcnt"]);
+$thdtres[$colrpt["th_id"]][$colrpt["sh_date"]]=Array("net"=>$net,"aud"=>$colrpt["cnt"],"gross"=>$colrpt["ttl"],"showcnt"=>$colrpt["shcnt"],"share"=>$shr);
 endforeach;
 //print_r($th);
  $movobj=new MysqliDb(HOST,USER,PWD,DB); 
@@ -178,17 +179,18 @@ endforeach;
 ?>
 <thead>
     <tr>
-    <th colspan='6' class='tblhd' style="vertical-align: middle;text-align: center;font-size: 20px;"></th>
+    <th colspan='5' class='tblhd' style="vertical-align: middle;text-align: center;font-size: 20px;"></th>
+     <th  class='tblhd' ><div style="width: 200px;">Zone</div></th>
 <?php
 // foreach ($admn as $zone => $dates) {
 $lffdt=strtotime($fdt);
 $lptdt=strtotime($tdt); 
 while($lffdt<=$lptdt){
 $yfmt=date("d-m-Y",$lffdt);
-echo "<th colspan='4' class='text-right tblhd' style='text-align: center;'>$yfmt</th>";
+echo "<th colspan='5' class='text-right tblhd' style='text-align: center;'>$yfmt</th>";
 $lffdt=    strtotime($yfmt." + 1 Day");
 }
-echo "<th colspan='4' class='tblhd' style='text-align: center;'>Total</th>";
+echo "<th colspan='5' class='tblhd' style='text-align: center;'>Total</th>";
     echo "</tr>";
 
 ?>
@@ -206,16 +208,16 @@ $lptdt=strtotime($tdt);
 while($lffdt<=$lptdt){
 $yfmt=date("Y-m-d",$lffdt);
 $cls=$dtcnt%2?"bgcell":"";
-$dthead.="<th colspan='4' style='text-align: center;'  class='tblhd $cls'>".date("d-m-Y",$lffdt)."</th>";
+$dthead.="<th colspan='5' style='text-align: center;'  class='tblhd $cls'>".date("d-m-Y",$lffdt)."</th>";
         $dtcnt++;
         $values=round($admn[$zone][$yfmt],2)?:"--";
         $zonettl[$zone]+=round($admn[$zone][$yfmt],2);
-        echo "<td colspan='4' class='text-right'>{$values}</td>";
+        echo "<td colspan='5' class='text-right'>{$values}</td>";
 $lffdt=    strtotime($yfmt." + 1 Day");
 }
-        echo "<td colspan='4' class='text-right'>$zonettl[$zone]</td>";
+        echo "<td colspan='5' class='text-right'>$zonettl[$zone]</td>";
 
-$dthead.="<th colspan='4' class='tblhd' style='text-align: center;'>Total</th>";
+$dthead.="<th colspan='5' class='tblhd' style='text-align: center;'>Total</th>";
     echo "</tr>";
 }
 ?>
@@ -226,7 +228,7 @@ $dthead.="<th colspan='4' class='tblhd' style='text-align: center;'>Total</th>";
 <th width="10%" rowspan="2" class='tblhd'>Location</th>
 <th width="10%" rowspan="2" class='tblhd'>Integrator</th>
 <th width="10%" rowspan="2" class='tblhd'>Sub Circuit</th>
-<th width="7%" rowspan="2" class='tblhd'>Shows Timing</th> 
+<th width="25%" rowspan="2" class='tblhd'>Shows Timing</th> 
 
     <?php echo $dthead; ?>
               </tr>
@@ -238,11 +240,13 @@ $dthead.="<th colspan='4' class='tblhd' style='text-align: center;'>Total</th>";
                 <th class='tblhd <?php echo $cls?>'>Aud</th>
                 <th class='tblhd <?php echo $cls?>' >Nett</th>
                 <th class='tblhd <?php echo $cls?>'>Gross</th>
+                <th class='tblhd <?php echo $cls?>'>Share</th>
 <?php }?>
 <th class='tblhd'>Total Shows</th>
                 <th class='tblhd'>Total Aud</th>
                 <th class='tblhd'>Total Nett</th>
                 <th class='tblhd'>Total Gross</th>
+                <th class='tblhd'>Total Share</th>
           </tr>
          
 
@@ -254,6 +258,7 @@ $gshow=0;
 $gaud=0;
 $gnet=0;
 $ggrs=0;
+$gshr=0;
 foreach($theatres as $id=>$th):
 $counter++;?>
 <tr>
@@ -269,6 +274,7 @@ $rowtotnet=0;
 $rowtotgrs=0;   
 $rowtotaud=0;   
 $rowtotshw=0;   
+$rowtotshr=0;
 for ($i=0;$i<$dtcnt;$i++) {
     $cls=$i%2?"bgcell":"";
 $resdt=date("Y-m-d",strtotime($fdt." + $i Day"));
@@ -276,28 +282,36 @@ $rownet=$thdtres[$id][$resdt]?round($thdtres[$id][$resdt]["net"],2):0;
 $rowgrs=$thdtres[$id][$resdt]?round($thdtres[$id][$resdt]["gross"],2):0;
 $rowshow=$thdtres[$id][$resdt]?round($thdtres[$id][$resdt]["showcnt"],2):0;
 $rowaud=$thdtres[$id][$resdt]?round($thdtres[$id][$resdt]["aud"],2):0;
+$rowshr=$thdtres[$id][$resdt]?round($thdtres[$id][$resdt]["share"],2):0;
+
 $rowtotnet+=$rownet;
 $rowtotgrs+=$rowgrs;
 $rowtotaud+=$rowaud;
 $rowtotshw+=$rowshow;
+$rowtotshr+=$rowshr;
 $dttotnet[$resdt]+=$rownet;
 $dttotaud[$resdt]+=$rowaud;
 $dttotshw[$resdt]+=$rowshow;
 $dttotgrs[$resdt]+=$rowgrs;
+$dttotshr[$resdt]+=$rowshr;
 $gshow+=$rowshow;
 $gaud+=$rowaud;
 $gnet+=$rownet;
 $ggrs+=$rowgrs;
+$gshr+=$rowshr;
+
 ?>
     <td class='text-right <?php echo $cls?>'><?php echo $rowshow;?></td>
     <td class='text-right <?php echo $cls?>'><?php echo $rowaud?></td>
     <td class='text-right <?php echo $cls?>'><?php echo $rownet?></td>
     <td class='text-right <?php echo $cls?>'><?php echo $rowgrs;?></td>
+    <td class='text-right <?php echo $cls?>'><?php echo $rowshr;?></td>
 <?php }?>
 <th class='text-right'><?php echo $rowtotshw;?></th>
     <th class='text-right'><?php echo $rowtotaud?></th>
     <th class='text-right'><?php echo number_format($rowtotnet,2);?></th>
     <th class='text-right'><?php echo number_format($rowtotgrs,2);?></th>
+    <th class='text-right'><?php echo number_format($rowtotshr,2);?></th>
 </tr> 
 <?php 
 endforeach;?>
@@ -314,12 +328,14 @@ $resdt=date("Y-m-d",strtotime($fdt." + $i Day"));
 <th class='text-right <?php echo $cls?>'><?php echo $dttotaud[$resdt]?></th>
 <th class='text-right <?php echo $cls?>'><?php echo number_format($dttotnet[$resdt],2);?></th>
 <th class='text-right <?php echo $cls?>'><?php echo number_format($dttotgrs[$resdt],2);?></th>
+<th class='text-right <?php echo $cls?>'><?php echo number_format($dttotshr[$resdt],2);?></th>
 <?php 
 }?>
 <th class='text-right'><?php echo $gshow?></th>
 <th class='text-right'><?php echo $gaud?></th>
 <th class='text-right'><?php echo number_format($gnet,2);?></th>
 <th class='text-right'><?php echo number_format($ggrs,2);?></th>
+<th class='text-right'><?php echo number_format($gshr,2);?></th>
     </tr>
 </tfoot>
 </table>
