@@ -32,7 +32,7 @@ $(document).on("click",".modalImage",function(atg){
 $(document).on("click","#btnPrint",function(){
     var cnt=$("#tblWrpr").clone();
     
-    var head="<!DOCTYPE html><html><head><style>.noprint{display:none;}.table{border-collapse:collapse;margin-top:10px; page-break-after:auto}thead { display:table-header-group }th{font-size:10px;}td{font-size:10px;}.table > tbody > tr > td, .table > tbody > tr > th, .table > thead > tr > td, .table > thead > tr > th { padding: 4px;border: solid 1px #d7d7d7;}</style></head><body><div style='text-align: center;'><div style='font-size:15px'>DAILY Collection Reoprt</div></div><div style='' style='font-size:15px;font-weight:bold;'>DATE : "+rptdt+"</div>";
+    var head="<!DOCTYPE html><html><head><style>.noprint{display:none;}.table{border-collapse:collapse;margin-top:10px; page-break-after:auto}thead { display:table-header-group }th{font-size:10px;}td{font-size:10px;}.table > tbody > tr > td, .table > tbody > tr > th, .table > thead > tr > td, .table > thead > tr > th { padding: 4px;border: solid 1px #d7d7d7;}</style></head><body><div style='text-align: center;'><div style='font-size:15px'>Attachments</div></div><div style='' style='font-size:15px;font-weight:bold;'>DATE : "+rptdt+"</div>";
 var foot="</body></html>";
 var ifrm = document.createElement('iframe');
 ifrm.width = '0';ifrm.height = '0';
@@ -56,10 +56,10 @@ ifrm.print();
 <!-- Content Header (Page header) -->
 
 <section class="content-header">
-<h1>Theatre Attachments</h1>
+<h1>Theatre Attachments (Picture Ending Statements)</h1>
 <ol class="breadcrumb">
 <li><a href="<?php echo ROOT?>"><i class="fa fa-dashboard"></i> Home</a></li>
-<li><a href="#">Daily Revenue</a></li>
+<li><a href="#">Attachements</a></li>
 
 </ol>
 </section>
@@ -98,7 +98,9 @@ $attachobj->orderBy("mf.mf_id","DESC");
 $attachobj->where("mf.mv_id",$_COOKIE["movieid"]);   
 $attachobj->join("mv_movie mv","mv.mv_id=mf.mv_id");
 $attachobj->join("mv_theatre th","th.th_id=mf.th_id");
-$attachar=$attachobj->get("mv_files mf",null,"mf.mf_id,mf.mf_file,mf.mf_docname,DATE_FORMAT(mf.mf_date,'%d %b, %Y %h:%i %p') AS mf_date,mv.mv_title,th.th_district,th.th_town");
+$attachobj->join("mv_zone mz","mz.zn_id = th.th_zone");
+$attachobj->join("mv_district ds","ds.dst_id = th.th_district");
+$attachar=$attachobj->get("mv_files mf",null,"mf.mf_id,mf.mf_file,mf.mf_docname,DATE_FORMAT(mf.mf_date,'%d %b, %Y %h:%i %p') AS mf_date,mv.mv_title,th.th_sname,ds.dst_name as th_district,th.th_town");
 
 ?>
 <div class="row">
@@ -137,7 +139,7 @@ $counter++;
 <td><?php echo $counter?></td>
 <td><?php echo $attach["th_district"];?></td>
 <td><?php echo $attach["th_town"];?></td>
-<td><?php echo $attach["mf_docname"];?></td>
+<td><?php echo $attach["th_sname"];?></td>
 <td><?php echo $attach["mv_title"];?></td>
 <td><?php echo $attach["mf_docname"];?></td>
 <td><?php echo $attach["mf_date"];?></td>

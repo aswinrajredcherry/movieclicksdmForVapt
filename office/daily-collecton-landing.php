@@ -279,6 +279,7 @@ $grttl+=$colrpt["ttl"];
 <td><?php echo number_format($colrpt["dm_bata"],2);?></td>
 <td><?php echo number_format($colrpt["dm_kfc"],2);?></td>
 <td class='noprint'>
+    <?php echo $colrpt["dm_file"]?"<i class='fa fa-file fa-2x text-success'></i>":""?>
     <div class="btn-group"><a class="dropdown-toggle" href="#"  type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="font-size:1.5em;padding:10px;"><i class="fa fa-ellipsis-v" aria-hidden="true"></i></a>
   <ul role="menu" class="dropdown-menu dropleft">
       <?php echo $editperm?"<li><a class='text-success modlOpener' data-id='$colrpt[dm_id]' data-thid='$colrpt[th_id]' data-mvid='$colrpt[mv_id]' data-percent='$colrpt[dm_percent]' data-ttl='$colrpt[th_sname]' data-dist='$colrpt[dist_id]' data-kfc='$colrpt[dm_kfc]' data-bata='$colrpt[dm_bata]' >".($colrpt["dm_id"]?"Update":"Create")." DCR</a></li> ":"";
