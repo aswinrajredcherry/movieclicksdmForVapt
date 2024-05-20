@@ -233,7 +233,7 @@ $netdyprc=$prvdynet?((($dynt-$prvdynet)/$prvdynet)*100):0;
 $netdyprc="<span style='margin-left:10px;font-size:10px;".($netdyprc>0?"color:#28c31a;'>":"color:#c31a1a;'>").(round($netdyprc,2))." %</span>";
 ?>
 <tr>
-<td><?php echo $curwdy?></td>
+<td><a href="<?php echo ADMINROOT?>daily-collection/<?php echo $date?>"><?php echo $curwdy?></a></td>
 <td><?php echo $dtth[$date]?$dtth[$date]."<small>$thdyprc </small>":'0'?></td>
 <td><?php echo $dtshow[$date]?$dtshow[$date]."<small>$shcntdyprc </small>":'0'?></td>
 <td><?php echo $dtaud[$date]?$dtaud[$date]."<small>$auddyprc </small>":'0'?></td>
