@@ -403,6 +403,7 @@ $prvshcnt=$wkshowcnt;
 $prvaudcnt=$wkaudcnt;
 $prvgrs=$wkgrs;
 $prvnet=$wknt;
+$prvshr=$wshare;
 $wkthtr=0;
 $wkshowcnt=0;
 $wkaudcnt=0;
@@ -432,23 +433,29 @@ $wkgr=$wkgrs?$wkgrs/100000:'0';
 $wnt=$wknt?$wknt/100000:'0';
 $wksh=$wshare?$wshare/100000:'0';
 $thprc=$prvthcnt?((($wkthtr-$prvthcnt)/$prvthcnt)*100):0;
-$thprc="<span style='margin-left:10px;font-size:10px;".($thprc>0?"color:#28c31a;'>":"color:#c31a1a;'>").(round($thprc,2))." %</span>";
+$thprc="<span style='margin-left:10px;font-size:10px;".($thprc>0?"color:#28c31a;'>":"color:#c31a1a;'>").(round($thprc,2))."%</span>";
 $shprc=$prvshcnt?((($wkshowcnt-$prvshcnt)/$prvshcnt)*100):0;
-$shprc="<span style='margin-left:10px;font-size:10px;".($shprc>0?"color:#28c31a;'>":"color:#c31a1a;'>").(round($shprc,2))." %</span>";
+$shprc="<span style='margin-left:10px;font-size:10px;".($shprc>0?"color:#28c31a;'>":"color:#c31a1a;'>").(round($shprc,2))."%</span>";
 $audprc=$prvaudcnt?((($wkaudcnt-$prvaudcnt)/$prvaudcnt)*100):0;
-$audprc="<span style='margin-left:10px;font-size:10px;".($audprc>0?"color:#28c31a;'>":"color:#c31a1a;'>").(round($audprc,2))." %</span>";
+$audprc="<span style='margin-left:10px;font-size:10px;".($audprc>0?"color:#28c31a;'>":"color:#c31a1a;'>").(round($audprc,2))."%</span>";
+$grsprc=$prvgrs?((($wkgrs-$prvgrs)/$prvgrs)*100):0;
+$grsprc="<span style='margin-left:10px;font-size:10px;".($grsprc>0?"color:#28c31a;'>":"color:#c31a1a;'>").(round($grsprc,2))."%</span>";
+$netprc=$prvnet?((($wknt-$prvnet)/$prvnet)*100):0;
+$netprc="<span style='margin-left:10px;font-size:10px;".($netprc>0?"color:#28c31a;'>":"color:#c31a1a;'>").(round($netprc,2))."%</span>";
+$shrprc=$prvshr?((($wshare-$prvshr)/$prvshr)*100):0;
+$shrprc="<span style='margin-left:10px;font-size:10px;".($shrprc>0?"color:#28c31a;'>":"color:#c31a1a;'>").(round($shrprc,2))."%</span>";
 ?>
 <tr>
 
-<td><?php  
+<td><div style="width: 55px;"><?php  
 echo "Week : $curwk";
-?></td> 
+?></div></td> 
 <td><?php echo $wkthtr."<small>$thprc </small>"?></td>  
 <td><?php echo $wkshowcnt."<small>$shprc </small>"?></td> 
-<td><?php echo $wkaudcnt."<small>$audprc </small>"?></td> 
-<td><?php echo $wkgr?IND_money_format(round($wkgr,2))." L":'0L';?></td> 
-<td><?php echo $wnt?IND_money_format(round($wnt,2))." L":'0L';?></td>
-<td><?php echo $wksh?IND_money_format(round($wksh,2))." L":'0L';?></td> 
+<td><?php echo number_format($wkaudcnt,2)."<small>$audprc </small>"?></td> 
+<td><?php echo $wkgr?IND_money_format(round($wkgr,2))."L"."<small>$grsprc </small>":'0L';?></td> 
+<td><?php echo $wnt?IND_money_format(round($wnt,2))."L"."<small>$netprc </small>":'0L';?></td>
+<td><?php echo $wksh?IND_money_format(round($wksh,2))."L"."<small>$shrprc </small>":'0L';?></td> 
 
 
 
@@ -464,12 +471,12 @@ echo "Week : $curwk";
 <table id="tblCollection" class="table table-bordered table-hover">
 <thead>
 <tr>
-<th>Date</th>    
-<th>Theatres</th>  
-<th>Shows</th> 
-<th>Audience</th>
-<th>Gross</th> 
-<th>Net</th>  
+<th >Date</th>    
+<th >Theatres</th>  
+<th >Shows</th> 
+<th >Audience</th>
+<th >Gross</th> 
+<th >Net</th>  
 <th>Share</th>   
 
 </tr>
@@ -483,8 +490,26 @@ $totgross=0;
 $totnet=0;
 $totshare=0;
 for($i=0;$i<=6;$i++){
-$curwdy=date("D : d",strtotime($latfdrday."+$i Day"));
+$curwdy=date("D: d",strtotime($latfdrday."+$i Day"));
 $date=$share?array_keys($share)[$i]:date("d-m-Y");
+$prvdythcnt=$dythtr;
+$prvdyshcnt=$dyshowcnt;
+$prvdyaudcnt=$dyaudcnt;
+$prvdygrs=$dygrs;
+$prvdynet=$dynt;
+$prvdyshr=$dyshare;
+$dythtr=0;
+$dyshowcnt=0;
+$dyaudcnt=0;
+$dyshare=0;  
+$dygrs=0;
+$dynt=0;
+$dythtr=$dtth[$date]?$dtth[$date]:'0';
+$dyshowcnt=$dtshow[$date]?$dtshow[$date]:'0';
+$dyaudcnt=$dtaud[$date]?$dtaud[$date]:'0';
+$dyshare=$share[$date]?$share[$date]:'0';  
+$dygrs=$dtgross[$date]?$dtgross[$date]:'0';
+$dynt=$dtnet[$date]?$dtnet[$date]:'0';
 $net=$dtnet[$date]?$dtnet[$date]/100000:'0';
 $gross=$dtgross[$date]?$dtgross[$date]/100000:'0';
 $shr=$share[$date]?$share[$date]/100000:'0';
@@ -494,15 +519,28 @@ $totaudience+=$dtaud[$date];
 $totgross+=IND_money_format(round($gross,2));
 $totnet+=IND_money_format(round($net,2));
 $totshare+=IND_money_format(round($shr,2));
+$thdyprc=$prvdythcnt?((($dythtr-$prvdythcnt)/$prvdythcnt)*100):0;
+$thdyprc="<span style='margin-left:10px;font-size:10px;".($thdyprc>0?"color:#28c31a;'>":"color:#c31a1a;'>").(round($thdyprc,2))."%</span>";
+$shcntdyprc=$prvdyshcnt?((($dyshowcnt-$prvdyshcnt)/$prvdyshcnt)*100):0;
+$shcntdyprc="<span style='margin-left:10px;font-size:10px;".($shcntdyprc>0?"color:#28c31a;'>":"color:#c31a1a;'>").(round($shcntdyprc,2))."%</span>";
+$auddyprc=$prvdyaudcnt?((($dyaudcnt-$prvdyaudcnt)/$prvdyaudcnt)*100):0;
+$auddyprc="<span style='margin-left:10px;font-size:10px;".($auddyprc>0?"color:#28c31a;'>":"color:#c31a1a;'>").(round($auddyprc,2))."%</span>";
+$grossdyprc=$prvdygrs?((($dygrs-$prvdygrs)/$prvdygrs)*100):0;
+$grossdyprc="<span style='margin-left:10px;font-size:10px;".($grossdyprc>0?"color:#28c31a;'>":"color:#c31a1a;'>").(round($grossdyprc,2))."%</span>";
+$shrdyprc=$prvdyshr?((($dyshare-$prvdyshr)/$prvdyshr)*100):0;
+$shrdyprc="<span style='margin-left:10px;font-size:10px;".($shrdyprc>0?"color:#28c31a;'>":"color:#c31a1a;'>").(round($shrdyprc,2))."%</span>";
+$netdyprc=$prvdynet?((($dynt-$prvdynet)/$prvdynet)*100):0;
+$netdyprc="<span style='margin-left:10px;font-size:10px;".($netdyprc>0?"color:#28c31a;'>":"color:#c31a1a;'>").(round($netdyprc,2))."%</span>";
 ?>
+
 <tr>
-<td><?php echo $curwdy?></td>
-<td><?php echo $dtth[$date]?$dtth[$date]:'0'?></td>
-<td><?php echo $dtshow[$date]?$dtshow[$date]:'0'?></td>
-<td><?php echo $dtaud[$date]?$dtaud[$date]:'0'?></td>
-<td><?php echo $gross?IND_money_format(round($gross,2))." L":'0L';?></td>
-<td><?php echo $net?IND_money_format(round($net,2))." L":'0L';?></td>
-<td><?php echo $shr?IND_money_format(round($shr,2))." L":'0L';?></td>
+<td><div style="width:52px"><a href="<?php echo ADMINROOT?>daily-collection/<?php echo $date?>"><?php echo $curwdy?></a></div></td>
+<td><?php echo $dtth[$date]?$dtth[$date]."<small>$thdyprc </small>":'0'?></td>
+<td><?php echo $dtshow[$date]?$dtshow[$date]."<small>$shcntdyprc </small>":'0'?></td>
+<td><?php echo $dtaud[$date]?number_format($dtaud[$date],2)."<small>$auddyprc </small>":'0'?></td>
+<td><?php echo $gross?IND_money_format(round($gross,2))."L"."<small>$grossdyprc </small>":'0L';?></td>
+<td><?php echo $net?IND_money_format(round($net,2))."L"."<small>$netdyprc </small>":'0L';?></td>
+<td><?php echo $shr?IND_money_format(round($shr,2))."L"."<small>$shrdyprc </small>":'0L';?></td>
 </tr>
 <?php }
 ?>
@@ -510,7 +548,7 @@ $totshare+=IND_money_format(round($shr,2));
 <th colspan="2">Total</th>
 
 <th><?php echo $totshows?></th>
-<th><?php echo $totaudience?></th>
+<th><?php echo number_format($totaudience,2)?></th>
 <th><?php echo $totgross?$totgross." L":'0L';?></th>
 <th><?php echo $totnet?$totnet." L":'0L';?></th>
 <th><?php echo $totshare?$totshare." L":'0L';?></th>
