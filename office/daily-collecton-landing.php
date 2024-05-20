@@ -8,13 +8,24 @@ $today=date("Y-m-d");
 <style type="text/css">
 
 .dropleft{right: 100%!important;left: auto!important;top: -10px!important;}
+.table-child th{background-color: #811;color:#fff;font-size: 11px;padding: 5px;}
+.table-child td{padding: 5px;font-size: 10px;border-bottom: 1px dashed #c1c1c1 !important;}
+#dispWrp tr{cursor: pointer;}
 </style>
 <script src="<?php echo ROOT?>js/bootstrap-datepaginator.js"></script>
 <link rel="stylesheet" href="<?php echo ROOT?>plugins/datatables/dataTables.bootstrap.css">
+<link rel="stylesheet" href="<?php echo ROOT?>css/flatpickr.css"/>
+
 <script src="<?php echo ROOT?>plugins/datatables/jquery.dataTables.min.js"></script>
 <script src="<?php echo ROOT?>plugins/datatables/dataTables.bootstrap.min.js"></script>
+<script src="<?php echo ROOT?>js/flatpickr.js"></script>
+
 <script>
 $(document).ready(function(){
+  $(".tpckr").flatpickr({enableTime: true,
+    noCalendar: true,
+    dateFormat: "h:i K",
+    disableMobile:true});
 otable=$('#tblDcm').DataTable({
 "paging": true,
 "lengthChange": false,
@@ -26,6 +37,8 @@ otable=$('#tblDcm').DataTable({
 "aaSorting": []
 });    
 var rptdt="<?php echo date("d-m-Y",strtotime($date));?>";
+
+
 /*DATEPAGINATOR*/
 var options = {
 highlightToday: true,
@@ -264,7 +277,7 @@ $grttl+=$colrpt["ttl"];
 
 <!-- <td><?php echo $colrpt["th_user"];?></td> -->
 
-<td><a href="#" style="color: black;font-weight: 600;text-decoration: underline;text-decoration-color: #c30001;" class='openModal' data-thid=<?php echo $colrpt["th_id"]?> data-mvid=<?php echo $colrpt["mv_id"]?>> <?php echo $colrpt["th_sname"]?> </a></td>
+<td><a href="#" style="color: black;font-weight: 600;text-decoration: underline;text-decoration-color: #c30001;" class='openModal' data-thid=<?php echo $colrpt["th_id"]?> data-mvid=<?php echo $colrpt["mv_id"]?> data-thname="<?php echo $colrpt["th_sname"]?>"> <?php echo $colrpt["th_sname"]?> </a></td>
 <!-- <td><?php echo $colrpt["th_sname"];?></td> -->
 
 <!-- <td><?php echo $colrpt["mv_title"];?></td> -->
@@ -327,6 +340,9 @@ echo $disbtn?"":"<button type='button' id='btnPrint' class='btn btn-success pull
 <?php }?>
 </div>
 <!-- /.content-wrapper -->
+
+<!--   MODAL DCR DETAILS  -->
+
 <div id="mdlDcr" class="modal fade">
 
     <div class="modal-dialog">
@@ -399,6 +415,8 @@ foreach ($dstar as $key => $dst) {
     </div>
 
 </div>
+<!--  END MODAL DCR DETAILS  -->
+
 <!-- IMAGE MODAL -->
 <div id="mdlDcrImg" class="modal fade">
 
@@ -427,13 +445,14 @@ foreach ($dstar as $key => $dst) {
     <input type="hidden" name="godcrmvid" id="godcrmvid">
 </form>
 
+<!-- MODAL PREVIOUSCOLLECTION DETAILS  -->
 
 
-<div class="modal fade " id="mdlShowDetail" data-backdrop="static" data-keyboard="false" tabindex="-1" aria-labelledby="mdlShowDetailLabel" aria-hidden="true">
+<div class="modal fade " id="mdlPrevCollection" data-backdrop="static" data-keyboard="false" tabindex="-1" aria-labelledby="mdlPrevCollectionLabel" aria-hidden="true">
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title pull-left" id="mdlShowDetailLabel"><b>Previous Collection</b></h5>
+        <h5 class="modal-title pull-left" id="mdlPrevCollectionLabel"><b>Previous Collection</b></h5>
         <button type="button" class="close" data-dismiss="modal" aria-label="Close">
           <span aria-hidden="true">&times;</span>
         </button>
@@ -471,13 +490,99 @@ foreach ($dstar as $key => $dst) {
   </div>
 </div>
 
+<!-- END MODAL PREVIOUSCOLLECTION DETAILS  -->
+
+<!-- MODAL SHOW DETAILS AND EDIT -->
+
+<div class="modal fade " id="mdlShowDetail" data-backdrop="static" data-keyboard="false" tabindex="-1" aria-labelledby="mdlShowDetailLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title pull-left" id="mdlShowDetailLabel">Show details</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      
+      <form name="frmshwdet" id="frmshwdet" method="post" >
+  <input type="hidden" name="action" value="inputData">
+        <input type="hidden" name="shid" id="shid" >
+        <input type="hidden" name="selTheatre" id="selTheatre" >
+        <input type="hidden" name="selScreen" id="selScreen" > 
+        <input type="hidden" name="selMovie" id="selMovie" value="<?php echo $_COOKIE["movieid"]?>" >
+        <input type="hidden" name="txtdt" id="txtdt" value="<?php echo $date?>" >
+      <div class="modal-body">
+        
+
+<div class="col-xs-12 text-left ">
+<div class="form-group">
+<div class="row">
+<div class="col-xs-12 nopad mt20">
+<div class="col-xs-6 padl5 p-3"><span class="fontw"> Movie : </span> <span class="colred" id="mvname">  </span></div>
+
+<div class="col-xs-6 padl5" >
+    <span class="fontw"> Screen :
+ </span> <span class="" id="scname">  </span>
+</div>
+</div>
+</div>
+<div class="row">
+<div class="col-xs-12 nopad mt20">
+<div class="col-xs-6 padl5" style="font-size: 14px;"><span class="fontw"> Date : 
+ </span> <span class="" id="shdat">  </span></div>
+
+<div class="col-xs-6 padl5" style="font-size: 14px;"><input type="text" name="txtStime" id="txtStime" class="inputsty form-control tpckr" placeholder="Showtime"></div>
+</div>
+</div>
+<div class="row">
+<div class="col-xs-12 nopad mt20">
+  
+</div>
+</div>
+</div>
+<div style="clear: both;"></div>
+<div id="clsWrpr"></div>
+
+
+
+
+</div>
+<div class="clearfix"></div>
+        <div class="col-md-12" id="delWrap">
+      <button type="button" class="btn btn-danger" id='btnDel'><i class="fa fa-trash"></i></button>
+<button type="button" id="canDel" class="btn btn-sm btn-secondary">Cancel</button>      
+<button type="button" class="btn btn-sm btn-danger" id='cnfDel'><i class="fa fa-trash"></i> Yes confirm delete</button>
+  </div>
+<hr>
+  
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+        <button type="submit" class="btn bg-green" id='btnConfirm'>Save</button>
+        <div id="pageNot" class="pt10"></div>
+      </div>
+  </form>
+    </div>
+  </div>
+</div>
+<!--  END MODAL SHOW DETAILS AND EDIT -->
+
+
 <a id="exprtTag" class="hide"></a>
 
 <?php footer();?>
 <script>
+
+  // PREVIOUS 7 DAYS COLLECTION
+
+
     $(document).on("click",".openModal",function(evt){
     evt.preventDefault();
     $("#dispWrp").html("");  
+    thname=$(this).data("thname");
+
+    $("#mdlPrevCollectionLabel").html("Previous Collection at "+thname);
+
     thid=$(this).data("thid");
     mvid=$(this).data("mvid");
    
@@ -501,22 +606,28 @@ foreach ($dstar as $key => $dst) {
             cnt=elm.cnt;
             scnt=elm.scnt;
             exp=elm.exp;
-            ttl=elm.exp;
+            ttl=elm.ttl;
             admin=elm.admin;
             net=admin-(exp/scnt);
             net = parseFloat(net).toFixed(2);
-            admin = parseFloat(admin).toFixed(2)
+            ttl = parseFloat(ttl).toFixed(2)
             
-            tr=$("<tr>").appendTo("#dispWrp");
+            // tr=$("<tr>").appendTo("#dispWrp");
+            var tr = $("<tr>").attr({
+                        "data-thid": thid,
+                        "data-mvid": mvid,
+                        "data-date": date
+                    }).appendTo("#dispWrp");
+
             $("<td>").html(index+1).appendTo(tr);
             $("<td>").html(date).appendTo(tr);
             $("<td>").html(cnt).appendTo(tr);
 
             $("<td>").html(net).appendTo(tr);
-            $("<td>").html(admin).appendTo(tr);
+            $("<td>").html(ttl).appendTo(tr);
 });
 if(jsnresp.data.length){
-$("#mdlShowDetail").modal("show");
+$("#mdlPrevCollection").modal("show");
 }
 
         }else{
@@ -526,7 +637,223 @@ $("<div class='alert alert-danger'>Something went wrong</div>").appendTo("#pageN
 }catch(exp){
 $("<div class='alert alert-danger'>Something went wrong</div>").appendTo("#pageNot");
 }      
-    }); 
+  }); 
+});
+
+
+  // SHOWS IN SPECIFIC DATES
+
+$(document).on("click","#dispWrp tr",function(){ 
+   
+    var tr = $(this);
+    var thid = tr.data("thid");
+    var mvid = tr.data("mvid");
+    var date = tr.data("date");
+
+    if($(this).hasClass("iamparent")){
+      $(this).next(".iamchild").remove();
+    }
+    else{
+
+      $.ajax({
+        url: '<?php echo ROOT?>ajax/theatre-ajax.php',
+        type: 'POST',
+        data: {"action": 'getShowtime', "thid": thid, "mvid": mvid, "date": date},
+    })
+    .done(function(response) {
+      console.log("response");
+
+      console.log(response);
+      jsnresp=$.parseJSON(response);
+      console.log(jsnresp);
+      
+
+      chldrw=$("<tr class='iamchild'>").insertAfter(tr);
+      chldcel=$("<td>").appendTo(chldrw);
+      chldcel=$("<td colspan='4'>").appendTo(chldrw);
+      chldtbl=$("<table class='table table-child'>").appendTo(chldcel);
+      hedarw=$("<tr>").appendTo(chldtbl);
+      // $("<th>").html("Si.No").appendTo(hedarw);
+      $("<th>").html("Show Time").appendTo(hedarw);
+      $("<th>").html("Audience").appendTo(hedarw);
+      $("<th>").html("Net").appendTo(hedarw);
+      $("<th>").html("Gross").appendTo(hedarw);
+      $("<th>").html("Action").appendTo(hedarw);
+
+
+      $.each(jsnresp.data, function(index, show) {
+        
+            cnt=show.cnt;
+            ttl=show.ttl;
+            admin=show.admin;  
+            net = parseFloat(admin).toFixed(2);
+            ttl = parseFloat(ttl).toFixed(2)
+                    var bdrow = $("<tr>").appendTo(chldtbl);
+                    $("<td>").html(show.shtime).appendTo(bdrow);
+
+                    $("<td>").html(cnt).appendTo(bdrow);
+                    $("<td>").html(net).appendTo(bdrow);
+                    $("<td>").html(ttl).appendTo(bdrow);
+                    $("<td>").html('<a class="btn btn-info btn-sm openShwModal" style="font-size: 10px;" data-toggle="modal"><i class="fa fa-pencil-square-o" data-toggle="tooltip" title="Edit" data-placement="top"></i></a>').appendTo(bdrow);
+                    
+
+                });
+
+
     });
+
+          }
+    $(this).toggleClass("iamparent");
+  });
+
+// EDITING SHOW DETAILS
+
+  var rptdt="<?php echo date("d-m-Y",strtotime($date));?>";
+
+  $(document).on("click",".openShwModal",function(evt){
+
+    evt.preventDefault();
+    /*if(clicked){
+      return false;
+    }
+    clicked=true;*/
+    console.log("hi iam here");
+    // $("#mdlShowDetail").modal("show");
+
+    $("#pageNot,#shtime,#scname").html("");
+    $("#delWrap,#cnfDel,#canDel").hide();
+    isedit=false;
+    $("#shdat").html(rptdt);
+    shid=$(this).data("id");
+    thname=$(this).data("th");
+    scname=$(this).data("screen");
+    mvnm=$(".selCookMov option:selected").html();
+    scid=$(this).data("scid");
+    thid=$(this).data("thid");
+    stime=$(this).data("time");
+    //mangerShow shid selTheatre selScreen selMovie txtdt btnUpdateDetail
+    var isedit=shid?true:false;
+    if(isedit){
+    $("#delWrap,#btnDel").show();
+    }
+    //delWrap btnDel cnfDel
+    $("#mdlShowDetailLabel").html("Show details at "+thname);
+    $("#shid").val(shid);
+    $("#selTheatre").val(thid);
+    $("#selScreen").val(scid);
+    $("#txtStime").val(stime);
+    /*$("#inptStime").val(stime);
+    $("#inptSold").val(cnt);
+    $("#inptNet").val(net);
+    $("#inptGross").val(gross);*/
+
+    $("#scname").html(scname);
+    $("#mvname").html(mvnm);
+    $.ajax({
+  url: '<?php echo ROOT?>ajax/rep-ajax.php',
+  type: 'POST',
+  data: {"action": 'getSoldCls',"scid":scid,"shid":shid},
+})
+.done(function(resposne) {
+  try{
+    jsn=$.parseJSON(resposne);
+    if(jsn.status=='logout'){
+      $("<div style='clear:both' class='alert alert-danger'>").html(jsn.msg).appendTo("#pageNot");
+  return false;
+    }
+    jsclass=jsn.classes;
+    jsrate=jsn.tickets;
+    if(jsn.status=="done"){
+    drowClass();    
+    $("#mdlShowDetail").modal("show");
+}
+}catch(exp){console.log(exp)}})
+  });
+function drowClass(){
+$("#btnConfirm").hide();
+$("#clsWrpr").html("");
+if(Object.keys(jsclass).length)
+{
+  loopclass=jsclass;
+  $.each(loopclass,function(index,cl){
+    /*console.log(cls)
+  $.each(cls,function(key,cl){*/
+wrpr=$("<div class='row classrow'>").appendTo("#clsWrpr");
+$("<div class='fontw col-md-12 clsdisp'>").html(cl.name).appendTo(wrpr);
+admwrp=$("<div class='col-md-6 col-xs-6 padr5'>").appendTo(wrpr);
+curate=jsrate?jsrate[index]["rate"]:"";
+cucnt=jsrate?jsrate[index]["cnt"]:"";
+if(cl.rate){
+  try{
+actrate=$.parseJSON(cl.rate)[0];
+ratelen=actrate.length;
+ratesel=$("<select name='clsadmin[]' class='form-control inputsty inptadmin' >").appendTo(admwrp);
+if(ratelen>1){
+  $("<option value=''>").html("Ticket Charge").appendTo(ratesel);
+
+}
+$(actrate).each(function(ind,itm){
+  jsnrate=JSON.stringify(itm);
+  cladmin=itm.adm?parseFloat(itm.adm):0;
+  clgst=itm.gst?parseFloat(itm.gst):0;
+  clent=itm.ent?parseFloat(itm.ent):0;
+  cltot=cladmin+clgst+clent+5;
+  $("<option value='"+jsnrate+"'>").html(cltot).appendTo(ratesel);
+    
+  });
+  }catch(exp){
+    console.log(exp)
+  }
+ ratesel.find("option").each(function(key,itm){
+    if(curate==$(this).html()){
+      $(this).attr("selected","selected");
+    }
+ });
+}else{
+   
+$("<input type='number' name='clsadmin[]' class='form-control inputsty numeric inptadmin' placeholder='Ticket Charge'>").val(curate).appendTo(admwrp);
+}
+
+fldwrp=$("<div class='col-md-6 col-xs-6 padl5 '>").appendTo(wrpr);
+$("<input type='hidden' name='clsid[]'>").val(index).appendTo(fldwrp);
+$("<input type='number' name='clscnt[]' class='form-control inputsty numeric inptsold' placeholder='No. of Tickets'>").val(cucnt).appendTo(fldwrp);
+  /*});*/
+$("#btnConfirm").show();
+});}
+
+  }
+$(document).on("click","#btnConfirm",function(e){
+    e.preventDefault();
+    $("#pageNot").html("");
+    btn=$(this);
+    btn.attr("disabled","disabled").html("Please wait..");
+    $.ajax({
+      url: '<?php echo ROOT?>ajax/rep-ajax.php',
+      type: 'post',
+      data: $("#frmshwdet").serialize(),
+    })
+    .done(function(response) {
+    btn.removeAttr("disabled").html("Save");
+jsnresp=$.parseJSON(response);
+if(jsnresp.status=='done'){
+  $("<div style='clear:both' class='alert alert-success'>").html("Show details submitted succesfully").appendTo("#pageNot");
+  location.reload();
+  //window.location.href='<?php echo ROOT?>rep/previous-records';
+}
+
+if(jsnresp.status=='exist'){
+  $("<div style='clear:both' class='alert alert-danger'>").html(jsnresp.msg).appendTo("#pageNot");
+setTimeout(function(){$("#pageNot").html("");},3000);
+}
+
+if(jsnresp.status=='logout'){
+  $("<div style='clear:both' class='alert alert-danger'>").html(jsnresp.msg).appendTo("#pageNot");
+setTimeout(function(){location.reload()},3000);
+}
+    });
+    
+  });
+
+
 </script>
 

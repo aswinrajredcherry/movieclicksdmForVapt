@@ -306,6 +306,7 @@ switch ($action):
 		if($_SESSION['UTYPE']!=8){
     	$joinqry=" JOIN mv_usertheatre ut ON ut.th_id=td.th_id AND ut.u_id='$_SESSION[LOGGED]'";
 		}
+
 		$collrptarr = "SELECT  DATE_FORMAT(dm.dm_date,'%b %d,%Y') as dmdate ,th_sname,SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS admin,SUM(dm.dm_bata+dm.dm_kfc) as exp,COUNT(sh.sh_id) as scnt,SUM(td_cnt*td_total) AS ttl,dm.dm_percent,dm.dm_bata,dm.dm_kfc,dm.dm_id,dm.dist_id FROM mv_ticket td  JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_theatre th ON th.th_id=td.th_id JOIN mv_dcrmaster dm on dm.th_id=td.th_id AND dm.dm_date=sh.sh_date
 		 $joinqry 
 		WHERE  sh.mv_id=$mvid and td.th_id=$thid  GROUP BY dm.dm_date ORDER BY td_id DESC LIMIT 7";
@@ -317,15 +318,36 @@ switch ($action):
 		$out["status"] = "done";
 		echo json_encode($out);
 		break;
-		case "editPaydetail":
+	case "editPaydetail":
 		$pid = $_POST["payIds"];
 		$thobj = new MysqliDb(HOST, USER, PWD, DB);
 		$thobj->where("dp_id", $pid,"IN");
-$thobj->delete("mv_dist_payment");
-$thobj->getLastQuery();
+		$thobj->delete("mv_dist_payment");
+		$thobj->getLastQuery();
 		$out["status"] = "done";
- 			echo json_encode($out);
+ 		echo json_encode($out);
 		break;
+	case "getShowtime":
+
+			$thid = $_POST["thid"];
+			$mvid = $_POST["mvid"];
+			$date =$_POST["date"]; 
+			$formattedDate = date('Y-m-d', strtotime($date));
+		
+			// print_r($_POST);exit;
+			$dcobj = new MysqliDb(HOST, USER, PWD, DB);
+			if($_SESSION['UTYPE']!=8){
+			$joinqry=" JOIN mv_usertheatre ut ON ut.th_id=td.th_id AND ut.u_id='$_SESSION[LOGGED]'";
+			}
+			$collrptarr = "SELECT SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS admin,SUM(dm.dm_bata+dm.dm_kfc) as exp,DATE_FORMAT(sh.sh_ftime, '%h:%i %p') as shtime,SUM(td_cnt*td_total) AS ttl FROM mv_ticket td  JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_theatre th ON th.th_id=td.th_id JOIN mv_dcrmaster dm on dm.th_id=td.th_id AND dm.dm_date=sh.sh_date
+			 $joinqry 
+			WHERE  sh.mv_id=$mvid and td.th_id=$thid AND  dm.dm_date LIKE '%$formattedDate%' GROUP BY sh.sh_ftime ORDER BY sh.sh_id ";
+			//  echo$collrptarr;
+			$showdata = $dcobj->rawQuery($collrptarr);
+			$out["data"] = $showdata;
+			$out["status"] = "done";
+			echo json_encode($out);
+			break;
 
 
 endswitch;
