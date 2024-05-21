@@ -117,7 +117,7 @@ if($shid){
 $thobj->where("sh_id",$shid,"!=");
 }
 $exist=$thobj->getValue("mv_show","COUNT(sh_id)");
-//echo $thobj->getLastQuery();exit;
+// echo $thobj->getLastQuery();exit;
 if($exist){
 echo json_encode(Array("status"=>"exist","msg"=>"Sorry show exists on same time"));
 exit;	
@@ -181,7 +181,7 @@ echo $ex;
 }
 
 $sql="INSERT INTO  mv_ticket (u_id,r_id,sh_id,cl_id,mv_id,th_id,dist_id,sc_id,td_total,td_taxrate,td_gst,td_admin,td_cess,td_sc,td_cnt,td_entax) VALUES ".implode(",",$qry);
-//echo $sql;exit;
+// echo $sql;exit;
 $thobj->rawQuery($sql);
 echo json_encode(Array("status"=>"done"));
 break;
