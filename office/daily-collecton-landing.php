@@ -6,6 +6,22 @@ $date=$_GET["txtDate"]?$_GET["txtDate"]:date("Y-m-d");
 $today=date("Y-m-d");
 ?>
 <style type="text/css">
+  .padicon{float: right;color: #811;}
+
+.padlr5{padding-left: 5px !important;
+padding-right: 5px!important;}
+.padl5{padding-left: 5px !important;
+}
+.pt10{padding-top: 10px!important;}
+.padr5{
+padding-right: 5px!important;}
+.colred{color: #ff2121 !important;}
+.fontw{font-weight: 700!important;}
+.inputsty{border: 1px solid #858585;box-shadow: none!important;
+
+color: #4a4a4a;margin: 10px 0px;font-size: 12px;
+padding-left: 10px;}
+.nopad{padding: 0px;}
 
 .dropleft{right: 100%!important;left: auto!important;top: -10px!important;}
 .table-child th{background-color: #811;color:#fff;font-size: 11px;padding: 5px;}
@@ -22,7 +38,7 @@ $today=date("Y-m-d");
 
 <script>
 $(document).ready(function(){
-  $(".tpckr").flatpickr({enableTime: true,
+ tp= $(".tpckr").flatpickr({enableTime: true,
     noCalendar: true,
     dateFormat: "h:i K",
     disableMobile:true});
@@ -510,7 +526,7 @@ foreach ($dstar as $key => $dst) {
         <input type="hidden" name="selTheatre" id="selTheatre" >
         <input type="hidden" name="selScreen" id="selScreen" > 
         <input type="hidden" name="selMovie" id="selMovie" value="<?php echo $_COOKIE["movieid"]?>" >
-        <input type="hidden" name="txtdt" id="txtdt" value="<?php echo $date?>" >
+        <input type="hidden" name="txtdt" id="txtdt">
       <div class="modal-body">
         
 
@@ -590,7 +606,7 @@ foreach ($dstar as $key => $dst) {
     $.ajax({
       url: '<?php echo ROOT?>ajax/theatre-ajax.php',
       type: 'POST',
-      data: {"action": 'get7shdetail',"thid":thid,"mvid":mvid},
+      data: {"action": 'get7shdetail',"thid":thid,"mvid":mvid,"curdate":"<?php echo $date?>"},
     })
     .done(function(response) {
       // console.log(response);
@@ -624,7 +640,7 @@ foreach ($dstar as $key => $dst) {
             $("<td>").html(cnt).appendTo(tr);
 
             $("<td>").html(net).appendTo(tr);
-            $("<td>").html(ttl).appendTo(tr);
+            $("<td>").html(ttl+'<i class="icon fa fa-caret-down padicon"></i>').appendTo(tr);
 });
 if(jsnresp.data.length){
 $("#mdlPrevCollection").modal("show");
@@ -661,13 +677,7 @@ $(document).on("click","#dispWrp tr",function(){
         data: {"action": 'getShowtime', "thid": thid, "mvid": mvid, "date": date},
     })
     .done(function(response) {
-      console.log("response");
-
-      console.log(response);
       jsnresp=$.parseJSON(response);
-      console.log(jsnresp);
-      
-
       chldrw=$("<tr class='iamchild'>").insertAfter(tr);
       chldcel=$("<td>").appendTo(chldrw);
       chldcel=$("<td colspan='4'>").appendTo(chldrw);
@@ -679,8 +689,7 @@ $(document).on("click","#dispWrp tr",function(){
       $("<th>").html("Net").appendTo(hedarw);
       $("<th>").html("Gross").appendTo(hedarw);
       $("<th>").html("Action").appendTo(hedarw);
-
-
+// console.log(response)
       $.each(jsnresp.data, function(index, show) {
         
             cnt=show.cnt;
@@ -692,45 +701,65 @@ $(document).on("click","#dispWrp tr",function(){
                     $("<td>").html(show.shtime).appendTo(bdrow);
 
                     $("<td>").html(cnt).appendTo(bdrow);
-                    $("<td>").html(net).appendTo(bdrow);
+                    $("<td>").html(net).appendTo(bdrow);  
                     $("<td>").html(ttl).appendTo(bdrow);
-                    $("<td>").html('<a class="btn btn-info btn-sm openShwModal" style="font-size: 10px;" data-toggle="modal"><i class="fa fa-pencil-square-o" data-toggle="tooltip" title="Edit" data-placement="top"></i></a>').appendTo(bdrow);
+                    $("<td>").html('<a class="btn btn-info btn-sm openShwModal" style="font-size: 10px;" data-id='+show.sh_id+' data-scrn="'+show.sc_name+'" data-thid='+show.th_id+' data-mvnm="'+show.mv_title+'" data-scid='+show.sc_id+' data-time="'+show.shtime+'" data-date="'+show.shdate+'"><i class="fa fa-pencil-square-o" data-toggle="tooltip" title="Edit" data-placement="top"></i></a>').appendTo(bdrow);
                     
 
                 });
-
-
     });
 
           }
     $(this).toggleClass("iamparent");
   });
+// DELETE CONFIRMATION OF SHOW
+shid="";
+$(document).on("click","#btnDel",function(evt){
+$(this).hide();
+$("#canDel").fadeIn();
+$("#cnfDel").html("Yes I understand the risk").removeAttr("disabled").fadeIn();    
+});
+$(document).on("click","#canDel",function(evt){
+$("#cnfDel,#canDel").hide();
+$("#btnDel").fadeIn();    
+});
+$(document).on("click","#cnfDel",function(evt){
+$("#cnfDel").html("Processing..").attr("disabled","disabled");    
+$.ajax({
+    url: '<?php echo ROOT?>ajax/delete-ajax.php',
+    type: 'POST',
+     data: {"action": 'delTick',"delid":shid},
+})
+.done(function(response) {
+    jsnresp=$.parseJSON(response);
+ if($(jsnresp.status=="done")){
+    location.reload();
+ }
+});
+
+});
 
 // EDITING SHOW DETAILS
 
-  var rptdt="<?php echo date("d-m-Y",strtotime($date));?>";
-
   $(document).on("click",".openShwModal",function(evt){
-
+    evt.stopPropagation();
     evt.preventDefault();
     /*if(clicked){
       return false;
     }
     clicked=true;*/
-    console.log("hi iam here");
-    // $("#mdlShowDetail").modal("show");
-
     $("#pageNot,#shtime,#scname").html("");
     $("#delWrap,#cnfDel,#canDel").hide();
     isedit=false;
-    $("#shdat").html(rptdt);
     shid=$(this).data("id");
-    thname=$(this).data("th");
-    scname=$(this).data("screen");
-    mvnm=$(".selCookMov option:selected").html();
-    scid=$(this).data("scid");
     thid=$(this).data("thid");
+    scid=$(this).data("scid");
+    mvnm=$(this).data("mvnm");
     stime=$(this).data("time");
+    scname=$(this).data("scrn");
+    shdate=$(this).data("date");
+
+
     //mangerShow shid selTheatre selScreen selMovie txtdt btnUpdateDetail
     var isedit=shid?true:false;
     if(isedit){
@@ -742,32 +771,30 @@ $(document).on("click","#dispWrp tr",function(){
     $("#selTheatre").val(thid);
     $("#selScreen").val(scid);
     $("#txtStime").val(stime);
-    /*$("#inptStime").val(stime);
-    $("#inptSold").val(cnt);
-    $("#inptNet").val(net);
-    $("#inptGross").val(gross);*/
+    $("#txtdt").val(shdate);
 
+    tp.setDate(stime);
+
+    $("#shdat").html(shdate);
     $("#scname").html(scname);
     $("#mvname").html(mvnm);
     $.ajax({
-  url: '<?php echo ROOT?>ajax/rep-ajax.php',
+  url: '<?php echo ROOT?>ajax/theatre-ajax.php',
   type: 'POST',
-  data: {"action": 'getSoldCls',"scid":scid,"shid":shid},
+  data: {"action": 'getClass',"scid":scid,"shid":shid},
 })
 .done(function(resposne) {
   try{
     jsn=$.parseJSON(resposne);
-    if(jsn.status=='logout'){
-      $("<div style='clear:both' class='alert alert-danger'>").html(jsn.msg).appendTo("#pageNot");
-  return false;
-    }
+    
     jsclass=jsn.classes;
     jsrate=jsn.tickets;
     if(jsn.status=="done"){
     drowClass();    
     $("#mdlShowDetail").modal("show");
 }
-}catch(exp){console.log(exp)}})
+}catch(exp){
+  console.log(exp)}})
   });
 function drowClass(){
 $("#btnConfirm").hide();
@@ -838,7 +865,6 @@ jsnresp=$.parseJSON(response);
 if(jsnresp.status=='done'){
   $("<div style='clear:both' class='alert alert-success'>").html("Show details submitted succesfully").appendTo("#pageNot");
   location.reload();
-  //window.location.href='<?php echo ROOT?>rep/previous-records';
 }
 
 if(jsnresp.status=='exist'){
