@@ -150,8 +150,6 @@ foreach($dcollrpt as $colrpt):
   $zonesar[$colrpt["th_zone"]]=Array("zone"=>$colrpt["zn_name"]);
   if($colrpt["sh_date"]){
   $net=$colrpt["scnt"]?$colrpt["admin"]-($colrpt["exp"]/$colrpt["scnt"]):0;
-  $valuesar[$colrpt["th_zone"]][$colrpt["sh_date"]]=Array("cnt"=>$colrpt["cnt"],"net"=>$net,"gross"=>$colrpt["ttl"],"date"=>$colrpt["sh_date"]);
-
   $shdatear[$colrpt["sh_date"]]=1;
   $grdttlgrs+=$colrpt["ttl"];
   $grdttlcnt+=$colrpt["cnt"];
@@ -160,14 +158,6 @@ $net=$colrpt["admin"]-($colrpt["exp"]/$colrpt["scnt"]);
 $netar[$colrpt["th_zone"]][$colrpt["sh_date"]]+=$net;
 $countar[$colrpt["th_zone"]][$colrpt["sh_date"]]+=$colrpt["cnt"];
 $grsar[$colrpt["th_zone"]][$colrpt["sh_date"]]+=$colrpt["ttl"];
-/*$countar[$colrpt["dst_id"]]+=$colrpt["cnt"];
-
-$shcnt[$colrpt["dst_id"]]+=$colrpt["shcnt"];
-$thcnt[$colrpt["dst_id"]]+=$colrpt["thcnt"];
-
-$theatres[$colrpt["dst_id"]]=Array("dist"=>$colrpt["th_district"]);
-$grttl+=$colrpt["ttl"];*/
-
 }
   
 endforeach; 
