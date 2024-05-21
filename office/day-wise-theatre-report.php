@@ -239,14 +239,14 @@ $dthead.="<th colspan='5' class='tblhd' style='text-align: center;'>Total</th>";
         ?>
                 <th class='tblhd <?php echo $cls?>'>Shows</th>
                 <th class='tblhd <?php echo $cls?>'>Aud</th>
-                <th class='tblhd <?php echo $cls?>' >Nett</th>
-                <th class='tblhd <?php echo $cls?>'>Gross</th>
+                <th class='tblhd <?php echo $cls?>' >Gross</th>
+                <th class='tblhd <?php echo $cls?>'>Nett</th>
                 <th class='tblhd <?php echo $cls?>'>Share</th>
 <?php }?>
 <th class='tblhd'>Total Shows</th>
                 <th class='tblhd'>Total Aud</th>
-                <th class='tblhd'>Total Nett</th>
                 <th class='tblhd'>Total Gross</th>
+                <th class='tblhd'>Total Nett</th>
                 <th class='tblhd'>Total Share</th>
           </tr>
          
@@ -304,14 +304,14 @@ $gshr+=$rowshr;
 ?>
     <td class='text-right <?php echo $cls?>'><?php echo $rowshow;?></td>
     <td class='text-right <?php echo $cls?>'><?php echo $rowaud?></td>
-    <td class='text-right <?php echo $cls?>'><?php echo $rownet?></td>
     <td class='text-right <?php echo $cls?>'><?php echo $rowgrs;?></td>
+    <td class='text-right <?php echo $cls?>'><?php echo $rownet?></td>
     <td class='text-right <?php echo $cls?>'><?php echo $rowshr;?></td>
 <?php }?>
 <th class='text-right'><?php echo $rowtotshw;?></th>
     <th class='text-right'><?php echo $rowtotaud?></th>
-    <th class='text-right'><?php echo number_format($rowtotnet,2);?></th>
     <th class='text-right'><?php echo number_format($rowtotgrs,2);?></th>
+    <th class='text-right'><?php echo number_format($rowtotnet,2);?></th>
     <th class='text-right'><?php echo number_format($rowtotshr,2);?></th>
 </tr> 
 <?php 
@@ -327,15 +327,15 @@ $resdt=date("Y-m-d",strtotime($fdt." + $i Day"));
 ?>
 <th class='text-right <?php echo $cls?>'><?php echo $dttotshw[$resdt]?></th>
 <th class='text-right <?php echo $cls?>'><?php echo $dttotaud[$resdt]?></th>
-<th class='text-right <?php echo $cls?>'><?php echo number_format($dttotnet[$resdt],2);?></th>
 <th class='text-right <?php echo $cls?>'><?php echo number_format($dttotgrs[$resdt],2);?></th>
+<th class='text-right <?php echo $cls?>'><?php echo number_format($dttotnet[$resdt],2);?></th>
 <th class='text-right <?php echo $cls?>'><?php echo number_format($dttotshr[$resdt],2);?></th>
 <?php 
 }?>
 <th class='text-right'><?php echo $gshow?></th>
 <th class='text-right'><?php echo $gaud?></th>
-<th class='text-right'><?php echo number_format($gnet,2);?></th>
 <th class='text-right'><?php echo number_format($ggrs,2);?></th>
+<th class='text-right'><?php echo number_format($gnet,2);?></th>
 <th class='text-right'><?php echo number_format($gshr,2);?></th>
     </tr>
 </tfoot>
