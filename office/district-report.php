@@ -196,24 +196,15 @@ $dcobj=new MysqliDb(HOST,USER,PWD,DB);
 if($_SESSION['UTYPE']!=8){
     $joinqry=" JOIN mv_usertheatre ut ON ut.th_id=th.th_id AND ut.u_id='$_SESSION[LOGGED]'";
 }
-
-// $collrptarr="SELECT SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS admin,SUM(dm.dm_bata+dm.dm_kfc) as exp,COUNT(DISTINCT td.th_id) as thcnt,COUNT(sh.sh_id) as scnt,COUNT(DISTINCT sh.sh_id) as shcnt,SUM(td_cnt*td_total) AS ttl,MAX(sh.sh_date)AS sh_date,ds.dst_name as th_district,MAX(td_id) AS td_id,dm.dm_bata,dm.dm_kfc,dm.dm_id,dm.dist_id,th.th_id,mv.mv_id FROM mv_ticket td  JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id JOIN mv_theatre th ON th.th_id=td.th_id LEFT JOIN mv_dcrmaster dm on dm.th_id=th.th_id AND mv.mv_id=dm.mv_id AND dm.dm_date =sh.sh_date JOIN  mv_district ds ON ds.dst_id = th.th_district $joinqry WHERE sh.sh_ftime LIKE '$date%' AND mv.mv_id='$_COOKIE[movieid]' GROUP BY th.th_district ORDER BY ds.dst_id ASC";
-
-//ini_set("display_errors", 1);
-// echo$fdt;
-
 $fdt_cnvt = date('Y-m-d', strtotime($fdt));
 $tdt_cnvt = date('Y-m-d', strtotime($tdt));
 
 $collrptarr="SELECT SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS admin,SUM(dm.dm_bata+dm.dm_kfc) as exp,COUNT(DISTINCT td.th_id) as thcnt,COUNT(sh.sh_id) as scnt,
-COUNT(DISTINCT sh.sh_id) as shcnt,SUM(td_cnt*td_total) AS ttl,MAX(sh.sh_date)AS sh_date,ds.dst_name as th_district,MAX(td_id) AS td_id,
-dm.dm_bata,dm.dm_kfc,dm.dm_id,dm.dist_id,th.th_id,ds.dst_id  FROM mv_district ds  LEFT JOIN  mv_theatre th ON ds.dst_id = th.th_district 
-LEFT JOIN mv_show sh ON sh.th_id=th.th_id AND sh.sh_date  >= '$fdt_cnvt' AND sh.sh_date  <= '$tdt_cnvt' AND sh.mv_id='$_COOKIE[movieid]' LEFT JOIN  mv_ticket td  ON th.th_id=td.th_id AND td.sh_id=sh.sh_id 
-AND td.mv_id='$_COOKIE[movieid]' LEFT JOIN mv_dcrmaster dm on dm.th_id=th.th_id AND td.mv_id=dm.mv_id AND dm.dm_date =sh.sh_date 
-$joinqry GROUP BY th.th_district ORDER BY ds.dst_id ASC";
-
-
-//  echo $collrptarr;
+COUNT(DISTINCT sh.sh_id) as shcnt,SUM(td_cnt*td_total) AS ttl,MAX(sh.sh_date)AS sh_date,ds.dst_name as th_district,MAX(td_id) AS td_id,ds.dst_id  FROM mv_district ds  JOIN  mv_theatre th ON ds.dst_id = th.th_district 
+ JOIN mv_show sh ON sh.th_id=th.th_id AND sh.sh_date  >= '$fdt_cnvt' AND sh.sh_date  <= '$tdt_cnvt' AND sh.mv_id='$_COOKIE[movieid]'  JOIN  mv_ticket td  ON th.th_id=td.th_id AND td.sh_id=sh.sh_id 
+AND td.mv_id='$_COOKIE[movieid]' LEFT JOIN mv_dcrmaster dm on dm.th_id=th.th_id AND td.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date  
+$joinqry  GROUP BY  th.th_district,td.th_id,sh.sh_date ORDER BY ds.dst_id ASC";
+//echo $collrptarr;
 //AND th.th_id=105
 $dcollrpt=$dcobj->rawQuery($collrptarr);
 
@@ -254,11 +245,15 @@ $grttl=0; $oftkt=0;$ttlnet=0;$ttlgst=0;
 $onttl=0;$ontkt=0;
 //print_r($dcollrpt);
 foreach($dcollrpt as $colrpt):
-$net=$colrpt["scnt"]?$colrpt["admin"]-($colrpt["exp"]/$colrpt["scnt"]):0;
+//$net=$colrpt["admin"]-($colrpt["scnt"]?$colrpt["exp"]/$colrpt["scnt"]:$colrpt["exp"]);
+$net=$colrpt["admin"]-($colrpt["exp"]/$colrpt["scnt"]);
 $countar[$colrpt["dst_id"]]+=$colrpt["cnt"];
 $netar[$colrpt["dst_id"]]+=$net;
 $grsar[$colrpt["dst_id"]]+=$colrpt["ttl"];
-$theatres[$colrpt["dst_id"]]=Array("dist"=>$colrpt["th_district"],"thcount"=>$colrpt["thcnt"],"showcnt"=>$colrpt["shcnt"]);
+$shcnt[$colrpt["dst_id"]]+=$colrpt["shcnt"];
+$thcnt[$colrpt["dst_id"]]+=$colrpt["thcnt"];
+
+$theatres[$colrpt["dst_id"]]=Array("dist"=>$colrpt["th_district"]);
 $grttl+=$colrpt["ttl"];
 endforeach;
 //print_r($theatres);exit;
@@ -267,8 +262,8 @@ $counter++;?>
 <tr>
 <td style="text-align: right;"><?php echo $counter?></td>
 <td style="text-align: center;"><?php echo $th["dist"];?></td>
-<td style="text-align: right;"><?php echo $th["thcount"];?></td>
-<td style="text-align: right;"><?php echo $th["showcnt"];?></td>
+<td style="text-align: right;"><?php echo $thcnt[$id];?></td>
+<td style="text-align: right;"><?php echo $shcnt[$id];?></td>
 <td style="text-align: right;"><?php echo IND_money_format($countar[$id]);?></td>
 <td style="text-align: right;"><?php echo IND_money_format($netar[$id]);?></td>
 <td style="text-align: right;"><?php echo IND_money_format($grsar[$id]);?></td>

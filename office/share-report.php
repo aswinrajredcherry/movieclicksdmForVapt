@@ -187,13 +187,12 @@ if($_SESSION['UTYPE']!=8){
 $chartobj->join("mv_usertheatre ut","ut.th_id=td.th_id AND ut.u_id='$_SESSION[LOGGED]'");
 }
 $chartobj->orderBy("dm.dm_date");
-$chartobj->groupBy("dm.dm_date,dm.dm_percent,dm.dm_bata");
+$chartobj->groupBy("td.th_id,dm.dm_date,dm.dm_percent");
 $chartobj->join("mv_show sh","sh.sh_id = td.sh_id");
 $chartobj->join("mv_class cl","cl.cl_id = td.cl_id");
 //$chartobj->where("td.th_id",381);
-$chartobj->join("mv_dcrmaster dm","dm.dist_id = td.dist_id AND td.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date AND sh.th_id=dm.th_id");
-$shreslt=$chartobj->get("mv_ticket td",null,"COUNT(sh.sh_id) as scnt,COUNT(DISTINCT sh.sc_id) as sccnt,SUM(cl.cl_count) as cnt,COUNT(DISTINCT sh.th_id) as thcnt,SUM(td.td_cnt) AS aud,SUM(td.td_total*td.td_cnt) AS gross,SUM((td.td_admin*td.td_cnt)) AS net,SUM(dm.dm_bata+dm.dm_kfc) AS totot,dm.dm_percent,dm.dm_date");
-//$out["qry"]=$chartobj->getLastQuery();
+$chartobj->join("mv_dcrmaster dm","dm.dist_id = td.dist_id AND td.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date AND sh.th_id=dm.th_id","LEFT");
+$shreslt=$chartobj->get("mv_ticket td",null,"COUNT(sh.sh_id) as scnt,COUNT(DISTINCT sh.sc_id) as sccnt,SUM(cl.cl_count) as cnt,COUNT(DISTINCT sh.th_id) as thcnt,SUM(td.td_cnt) AS aud,SUM(td.td_total*td.td_cnt) AS gross,SUM((td.td_admin*td.td_cnt)) AS net,SUM(dm.dm_bata+dm.dm_kfc) AS totot,dm.dm_percent,IF(dm.dm_date IS NULL,sh.sh_date,dm.dm_date) AS dm_date");
 //echo $chartobj->getLastQuery();
 //$share=0;
 $showocc=true;

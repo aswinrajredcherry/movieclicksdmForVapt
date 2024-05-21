@@ -136,27 +136,37 @@ if($_SESSION['UTYPE']!=8){
 $fdt_cnvt = date('Y-m-d', strtotime($fdt));
 $tdt_cnvt = date('Y-m-d', strtotime($tdt));
 
-$collrptarr="SELECT DATE_FORMAT(sh.sh_date,'%d-%m-%Y') AS sh_date,SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS admin,SUM(dm.dm_bata+dm.dm_kfc) as exp,COUNT(sh.sh_id) as scnt,SUM(td_cnt*td_total) AS ttl,
-zn.zn_name as th_zone,dm.dist_id FROM mv_zone zn LEFT JOIN mv_theatre th ON zn.zn_id = th.th_zone 
+$collrptarr="SELECT DATE_FORMAT(sh.sh_date,'%d-%m-%Y') AS sh_date,SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS admin,SUM(dm.dm_bata+dm.dm_kfc) as exp,COUNT(sh.sh_id) as scnt,SUM(td_cnt*td_total) AS ttl,th.th_zone,
+zn.zn_name,dm.dist_id FROM mv_zone zn LEFT JOIN mv_theatre th ON zn.zn_id = th.th_zone 
 LEFT JOIN mv_show sh ON sh.th_id=th.th_id AND sh.sh_date  >= '$fdt_cnvt' AND sh.sh_date  <= '$tdt_cnvt' AND sh.mv_id='$_COOKIE[movieid]' LEFT JOIN  mv_ticket td  ON th.th_id=td.th_id AND td.sh_id=sh.sh_id 
-AND td.mv_id='$_COOKIE[movieid]' LEFT JOIN mv_dcrmaster dm on dm.th_id=th.th_id AND td.mv_id=dm.mv_id AND dm.dm_date =sh.sh_date 
-$joinqry GROUP BY th.th_zone,sh.sh_date ORDER BY sh.sh_date,zn.zn_id ASC";
-
-// echo $collrptarr;
+AND td.mv_id='$_COOKIE[movieid]' LEFT JOIN mv_dcrmaster dm on dm.dist_id = td.dist_id AND td.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date AND sh.th_id=dm.th_id 
+$joinqry  GROUP BY th.th_zone,dm.dm_percent,dm.dm_date ORDER BY sh.sh_date,zn.zn_id ASC";
+//echo $collrptarr;
 
 $dcollrpt=$dcobj->rawQuery($collrptarr);
 //print_r($collrptarr);
 $grdttlgrs=0;
 foreach($dcollrpt as $colrpt):
-  $zonesar[$colrpt["th_zone"]]=Array("zone"=>$colrpt["th_zone"]);
+  $zonesar[$colrpt["th_zone"]]=Array("zone"=>$colrpt["zn_name"]);
   if($colrpt["sh_date"]){
   $net=$colrpt["scnt"]?$colrpt["admin"]-($colrpt["exp"]/$colrpt["scnt"]):0;
   $valuesar[$colrpt["th_zone"]][$colrpt["sh_date"]]=Array("cnt"=>$colrpt["cnt"],"net"=>$net,"gross"=>$colrpt["ttl"],"date"=>$colrpt["sh_date"]);
+
   $shdatear[$colrpt["sh_date"]]=1;
   $grdttlgrs+=$colrpt["ttl"];
   $grdttlcnt+=$colrpt["cnt"];
   $grdttlnet+=$net;
+$net=$colrpt["admin"]-($colrpt["exp"]/$colrpt["scnt"]);
+$netar[$colrpt["th_zone"]][$colrpt["sh_date"]]+=$net;
+$countar[$colrpt["th_zone"]][$colrpt["sh_date"]]+=$colrpt["cnt"];
+$grsar[$colrpt["th_zone"]][$colrpt["sh_date"]]+=$colrpt["ttl"];
+/*$countar[$colrpt["dst_id"]]+=$colrpt["cnt"];
 
+$shcnt[$colrpt["dst_id"]]+=$colrpt["shcnt"];
+$thcnt[$colrpt["dst_id"]]+=$colrpt["thcnt"];
+
+$theatres[$colrpt["dst_id"]]=Array("dist"=>$colrpt["th_district"]);
+$grttl+=$colrpt["ttl"];*/
 
 }
   
@@ -230,25 +240,25 @@ foreach($shdatear as $dt=>$sh){
   $rowcounter++;
   $cls=$rowcounter%2?"class='bgcell'":"";
 
-  $rowttlcnt+=$valuesar[$id][$dt]["cnt"];
-  $rowttlnet+=$valuesar[$id][$dt]["net"];
-  $rowttlgrs+=$valuesar[$id][$dt]["gross"];
+  $rowttlcnt+=$countar[$id][$dt];
+  $rowttlnet+=$netar[$id][$dt];
+  $rowttlgrs+=$grsar[$id][$dt];
 
-  $dateSums[$dt]['ttlcnt'] +=$valuesar[$id][$dt]["cnt"];
-  $dateSums[$dt]['ttlnet'] +=$valuesar[$id][$dt]["net"];
-  $dateSums[$dt]['ttlgrs'] +=$valuesar[$id][$dt]["gross"];
+  $dateSums[$dt]['ttlcnt'] +=$countar[$id][$dt];
+  $dateSums[$dt]['ttlnet'] +=$netar[$id][$dt];
+  $dateSums[$dt]['ttlgrs'] +=$grsar[$id][$dt];
 
 ?>
 
-<td style="text-align: right;" <?php echo $cls?>><?php echo $valuesar[$id][$dt]?IND_money_format($valuesar[$id][$dt]["cnt"]):"0" ;?></td>
-<td style="text-align: right;" <?php echo $cls?>><?php echo $valuesar[$id][$dt]?IND_money_format($valuesar[$id][$dt]["net"]/100000)."L":"0" ;?></td>
-<td style="text-align: right;" <?php echo $cls?>><?php echo $valuesar[$id][$dt]?IND_money_format($valuesar[$id][$dt]["gross"]/100000)."L":"0" ;?></td>
+<td style="text-align: right;" <?php echo $cls?>><?php echo $countar[$id][$dt]?IND_money_format($countar[$id][$dt]):"0" ;?></td>
+<td style="text-align: right;" <?php echo $cls?>><?php echo $netar[$id][$dt]?IND_money_format($netar[$id][$dt]/100000)."L":"0" ;?></td>
+<td style="text-align: right;" <?php echo $cls?>><?php echo $grsar[$id][$dt]?IND_money_format($grsar[$id][$dt]/100000)."L":"0" ;?></td>
 
 <?php }?>
 
-<td style="text-align: right;"><?php echo $valuesar[$id][$dt]?IND_money_format($rowttlcnt):"0" ;?></td>
-<td style="text-align: right;"><?php echo $valuesar[$id][$dt]?IND_money_format($rowttlnet/100000)."L":"0" ;?></td>
-<td style="text-align: right;"><?php echo $valuesar[$id][$dt]?IND_money_format($rowttlgrs/100000)."L":"0"; ?></td>
+<td style="text-align: right;"><?php echo $rowttlcnt?IND_money_format($rowttlcnt):"0" ;?></td>
+<td style="text-align: right;"><?php echo $rowttlnet?IND_money_format($rowttlnet/100000)."L":"0" ;?></td>
+<td style="text-align: right;"><?php echo $rowttlgrs?IND_money_format($rowttlgrs/100000)."L":"0"; ?></td>
 <td style="text-align: right;"><?php echo  $grdttlgrs?IND_money_format(($rowttlgrs/$grdttlgrs)*100):"--" ;?></td>
 </tr>
 

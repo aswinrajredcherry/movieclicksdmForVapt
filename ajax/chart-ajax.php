@@ -177,7 +177,7 @@ $chartobj->groupBy("dm.dm_date,dm.dm_percent,dm.dm_bata");
 $chartobj->join("mv_show sh","sh.sh_id = td.sh_id");
 $chartobj->join("mv_dcrmaster dm","dm.dist_id = td.dist_id AND td.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date AND sh.th_id=dm.th_id");
 $shreslt=$chartobj->get("mv_ticket td",null,"COUNT(sh.sh_id) as scnt,SUM(td.td_cnt) AS cnt,SUM(td.td_total*td.td_cnt) AS gross,SUM((td.td_admin*td.td_cnt)) AS net,SUM(dm.dm_bata+dm.dm_kfc) AS totot,dm.dm_percent");
-$out["qry"]=$chartobj->getLastQuery();
+//$out["qry"]=$chartobj->getLastQuery();
 $share=0;
 foreach($shreslt as $shr){
 $net=$shr["net"];
