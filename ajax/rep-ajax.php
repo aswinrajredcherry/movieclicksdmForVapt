@@ -19,6 +19,7 @@ $myth=$_POST["myth"];
 $mvobj=new MysqliDb(HOST,USER,PWD,DB);
 $mvobj->where("mv.mv_status",0);
 $mvobj->where("mt.th_id",$myth);
+$mvobj->where("mv.mv_date",date("Y-m-d"),"<=");
 $mvobj->where("JSON_CONTAINS(mt.mt_rep,'$_SESSION[RPUSER]')");
 $mvobj->join("mv_mvtheatre mt","mt.mv_id=mv.mv_id");
 $out["movies"]=$mvobj->get("mv_movie mv",null,"mv.mv_id,mv_title"); 

@@ -24,6 +24,21 @@ color: #4a4a4a;margin: 10px 0px;font-size: 12px;
 padding-left: 10px;}
 .nopad{padding: 0px;}
 .dropleft{right: 100%!important;left: auto!important;top: -10px!important;}
+.blink-bg{
+        animation: blinkingBackground 1s infinite;
+        border-radius: 15px;
+        color: #fff;padding: 5px;
+        font-size: 8px;
+        width: auto;
+        display: inline-block;
+    }
+    @keyframes blinkingBackground{
+        0%      { background-color: #800307;}
+        25%     { background-color: #b83d41;}
+        50%     { background-color: #632224;}
+        75%     { background-color: #b83d41;}
+        100%     { background-color: #800307;}
+    }
 </style>
 <link rel="stylesheet" href="<?php echo ROOT?>css/flatpickr.css"/>
 <script src="<?php echo ROOT?>js/bootstrap-datepaginator.js"></script>
@@ -55,9 +70,8 @@ var exportThis = (function () {
 
 
 $(document).ready(function(){
-    $(".dp").flatpickr({defaultDate:"<?php echo date("Y-m-d")?>",dateFormat: "Y-m-d",maxDate:"today"});
-  $(".tpckr").flatpickr({enableTime: true,
-    noCalendar: true,
+    sdp=$(".dp").flatpickr({defaultDate:"<?php echo date("Y-m-d")?>",dateFormat: "Y-m-d",maxDate:"today"});
+  tp=$(".tpckr").flatpickr({enableTime: true, noCalendar: true,
     dateFormat: "h:i K",
     disableMobile:true});
     let rupee = new Intl.NumberFormat('en-IN');
@@ -180,7 +194,9 @@ $(document).on("click",".openModal",function(evt){
     $("#shDetailId").val(shid);
     $("#scname").html(scname);
     $("#txtdt").val(dt);
+    sdp.setDate(dt);
     $("#txtStime").val(tm);
+    tp.setDate(tm);
     $("#mvname").html(mvnm);
     $.ajax({
       url: '<?php echo ROOT?>ajax/theatre-ajax.php',
@@ -309,7 +325,8 @@ if($_SESSION['UTYPE']!=8){
     $joinqry=" JOIN mv_usertheatre ut ON ut.th_id=th.th_id AND ut.u_id='$_SESSION[LOGGED]'";
 }
  //mv_usertheatre
-$collrptarr="SELECT mv.mv_title,sh.sh_ftime,th.th_town, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,SUM(td_entax*td_cnt) AS entax,sc.sc_name,sh.sh_date,th.th_sname,ds.dst_name as th_district,th.th_town,th.th_zone,MAX(td_id) AS td_id,sh.sh_id,DATE_FORMAT(sh.sh_ftime,'%b %d,%Y %h:%i %p') as shtime,mz.zn_name FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id JOIN mv_screen sc ON sc.sc_id=sh.sc_id JOIN mv_theatre th ON th.th_id=sc.th_id $joinqry JOIN mv_zone mz ON mz.zn_id = th.th_zone JOIN  mv_district ds ON ds.dst_id = th.th_district WHERE  sh.sh_ftime LIKE '$date%' AND mv.mv_id='$_COOKIE[movieid]'  GROUP BY sh.sh_id ORDER BY mz.zn_id,th.th_district ASC";
+$collrptarr="SELECT mv.mv_title,sh.sh_ftime,th.th_town, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,SUM(td_entax*td_cnt) AS entax,sc.sc_name,sh.sh_date,th.th_sname,ds.dst_name as th_district,th.th_town,th.th_zone,MAX(td_id) AS td_id,sh.sh_id,DATE_FORMAT(sh.sh_ftime,'%b %d,%Y %h:%i %p') as shtime,TIMESTAMPDIFF(HOUR, sh_ftime, td.td_time) AS hours,DATE_FORMAT(td.td_time,'%b %d,%Y %h:%i %p') as uptime,mz.zn_name FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id JOIN mv_screen sc ON sc.sc_id=sh.sc_id JOIN mv_theatre th ON th.th_id=sc.th_id $joinqry JOIN mv_zone mz ON mz.zn_id = th.th_zone JOIN  mv_district ds ON ds.dst_id = th.th_district WHERE  sh.sh_ftime LIKE '$date%' AND mv.mv_id='$_COOKIE[movieid]'  GROUP BY sh.sh_id ORDER BY mz.zn_id,th.th_district ASC";
+//echo $collrptarr;
 $dcollrpt=$dcobj->rawQuery($collrptarr);
 
 $editperm=check_access("edit_show_detail");
@@ -367,7 +384,9 @@ $grttl+=$colrpt["ttl"];
 
 <td><?php echo $colrpt["th_sname"];?></td>
 <td><?php echo $colrpt["sc_name"];?></td>
-<td><?php echo  date("h:i a",strtotime($colrpt["sh_ftime"]));?></td>
+<td><?php echo $colrpt["hours"]>10 || $colrpt["hours"]<-10?"<div class='blink-bg'>$colrpt[uptime]</div><br>":"";
+ echo  date("h:i a",strtotime($colrpt["sh_ftime"]));
+?></td>
 <!-- <td><?php echo $colrpt["mv_title"];?></td> -->
 <td><?php echo $colrpt["cnt"];?></td>
 <td><?php echo number_format($colrpt["net"],2);?></td>
