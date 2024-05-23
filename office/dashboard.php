@@ -275,6 +275,7 @@ echo $thtr["sccnt"]?$thtr["sccnt"]:"--";
             </div>
             <!-- /.box-body -->
             <div class="box-footer text-black table-responsive" style="max-height:470px;overflow-y: auto;">
+              <table class="table table-bordered">
               <?php 
 $dmdt=date("d-m-Y");
 // $dmdt="30-04-2024";
@@ -327,16 +328,15 @@ $curwkobj->join("mv_dcrmaster dm","dm.dist_id = td.dist_id AND td.mv_id=dm.mv_id
 $curwkobj->where("mv.mv_id","$_COOKIE[movieid]");
 $curwkobj->where("sh.sh_date","$latthrsday",">=");
 $curwkobj->where("sh.sh_date","$nxtthsday","<=");
-$shreslt=$curwkobj->get("mv_ticket td",null,"COUNT(sh.sh_id) as scnt,COUNT(DISTINCT sh.sc_id) as sccnt,SUM(cl.cl_count) as cnt,COUNT(DISTINCT sh.th_id) as thcnt,SUM(td_cnt*td_admin) AS admin,SUM(td.td_cnt) AS aud,SUM(td.td_total*td.td_cnt) AS gross,SUM((td.td_admin*td.td_cnt)) AS net,SUM(dm.dm_bata+dm.dm_kfc) AS totot,dm.dm_percent,sh.sh_date");
+$shreslt=$curwkobj->get("mv_ticket td",null,"COUNT(sh.sh_id) as scnt,COUNT(DISTINCT sh.sh_id) as showcnt,COUNT(DISTINCT sh.sc_id) as sccnt,SUM(cl.cl_count) as cnt,COUNT(DISTINCT sh.th_id) as thcnt,SUM(td_cnt*td_admin) AS admin,SUM(td.td_cnt) AS aud,SUM(td.td_total*td.td_cnt) AS gross,SUM((td.td_admin*td.td_cnt)) AS net,SUM(dm.dm_bata+dm.dm_kfc) AS totot,dm.dm_percent,sh.sh_date");
 // echo $curwkobj->getLastQuery();
 foreach($shreslt as $shr){
 $net=$shr["net"];
-$scnt=$shr["scnt"];
 $otamt=$shr["scnt"]?$shr["totot"]/$shr["scnt"]:$shr["totot"];
 $prc=$shr["dm_percent"];
 $dtsc[$shr["sh_date"]]+=($shr["sccnt"]);
 $dtth[$shr["sh_date"]]+=($shr["thcnt"]);
-$dtshow[$shr["sh_date"]]+=($shr["scnt"]);
+$dtshow[$shr["sh_date"]]+=($shr["showcnt"]);
 $dtcnt[$shr["sh_date"]]+=($shr["cnt"]);
 $dtaud[$shr["sh_date"]]+=($shr["aud"]);
 $dtgross[$shr["sh_date"]]+=($shr["gross"]);
@@ -356,16 +356,15 @@ $curwkobj->where("mv.mv_id","$_COOKIE[movieid]");
 $curwkobj->where("sh.sh_date",$allsql,"<");
 $curwkobj->join("mv_class cl","cl.cl_id = td.cl_id");
 $curwkobj->join("mv_dcrmaster dm","dm.dist_id = td.dist_id AND td.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date AND sh.th_id=dm.th_id","LEFT");
-$shreslt=$curwkobj->get("mv_ticket td",null,"COUNT(sh.sh_id) as scnt,SUM(cl.cl_count) as cnt,COUNT(DISTINCT sh.th_id) as thcnt,SUM(td_cnt*td_admin) AS admin,SUM(td.td_cnt) AS aud,SUM(td.td_total*td.td_cnt) AS gross,SUM((td.td_admin*td.td_cnt)) AS net,SUM(dm.dm_bata+dm.dm_kfc) AS totot,dm.dm_percent,sh.sh_date,dm.dm_id");
+$shreslt=$curwkobj->get("mv_ticket td",null,"COUNT(sh.sh_id) as scnt,COUNT(DISTINCT sh.sh_id) as showcnt,SUM(cl.cl_count) as cnt,COUNT(DISTINCT sh.th_id) as thcnt,SUM(td_cnt*td_admin) AS admin,SUM(td.td_cnt) AS aud,SUM(td.td_total*td.td_cnt) AS gross,SUM((td.td_admin*td.td_cnt)) AS net,SUM(dm.dm_bata+dm.dm_kfc) AS totot,dm.dm_percent,sh.sh_date,dm.dm_id");
 //echo $curwkobj->getLastQuery();
 if($curwkobj->count>0){
 foreach($shreslt as $shr){
 $wnet=$shr["net"];
-$wkscnt=$shr["scnt"];
 $wkotamt=$shr["scnt"]?$shr["totot"]/$shr["scnt"]:$shr["totot"];
 $wkprc=$shr["dm_percent"];
 $wkth[$shr["sh_date"]]+=($shr["thcnt"]);
-$wkshow[$shr["sh_date"]]+=($shr["scnt"]);
+$wkshow[$shr["sh_date"]]+=($shr["showcnt"]);
 $wkcnt[$shr["sh_date"]]+=($shr["cnt"]);
 $wkaud[$shr["sh_date"]]+=($shr["aud"]);
 $wkgross[$shr["sh_date"]]+=($shr["gross"]);
@@ -382,7 +381,7 @@ $looptime=strtotime($latfdrday);
 $fshtm=strtotime($fshdt);
 $ffdtime=strtotime($fstfrdy);
               ?>
-<table class="table table-bordered">
+
 <thead>
 <tr style="background: #c30001;color: white;">
 

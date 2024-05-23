@@ -94,7 +94,8 @@ $("#btnMvThUpdate").removeAttr("disabled").html("Save");
               $movobj->where("th.th_status",9,"!=");
               //$movobj->where("mt.mv_id",$mvid);
               $movobj->join("mv_mvtheatre mt","th.th_id=mt.th_id AND mt.dist_id=$curdist AND mt.mv_id=$mvid","LEFT");
-              $tharray=$movobj->get("mv_theatre th",null,"th.th_id,CONCAT(th.th_sname,' ',th.th_town) AS th_sname,mt.mt_id");
+              $movobj->join("mv_zone zn","zn.zn_id=th.th_zone");
+              $tharray=$movobj->get("mv_theatre th",null,"th.th_id,CONCAT(th.th_sname,' ',th.th_town,'-',zn.zn_name) AS th_sname,mt.mt_id");
               //echo $movobj->getLastQuery();
               if($movobj->count){?>
                 <select id="selTheatre" name="selTheatre[]" multiple="multiple">

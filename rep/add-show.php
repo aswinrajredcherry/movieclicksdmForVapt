@@ -214,9 +214,10 @@ $.ajax({
     $.each(jsn.movies,function(index,mv){
       $("<option value='"+mv.mv_id+"'>").html(mv.mv_title).appendTo("#selMovie");
     });
-    if(jsn.screens.length>1){
+    if(Object.keys(jsn.screens).length>1){
       $("<option value=''>").html("Select Screen").appendTo("#selScreen");
     }
+    console.log(jsn.screens.length);
     $.each(jsn.screens,function(index,scr){
       $("<option value='"+index+"'>").html(scr).appendTo("#selScreen");
     });
