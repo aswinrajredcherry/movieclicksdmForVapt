@@ -310,7 +310,7 @@ switch ($action):
 
 		$collrptarr = "SELECT  DATE_FORMAT(sh.sh_date,'%b %d,%Y') as dmdate ,th_sname,SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS admin,SUM(dm.dm_bata+dm.dm_kfc) as exp,COUNT(sh.sh_id) as scnt,SUM(td_cnt*td_total) AS ttl,dm.dm_percent,dm.dm_bata,dm.dm_kfc,dm.dm_id,dm.dist_id FROM mv_ticket td  JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_theatre th ON th.th_id=td.th_id LEFT JOIN mv_dcrmaster dm on dm.th_id=td.th_id AND dm.dm_date=sh.sh_date AND sh.mv_id=dm.mv_id
 		 $joinqry 
-		WHERE sh.sh_date <='$curdt' AND sh.mv_id=$mvid and td.th_id=$thid  GROUP BY sh.sh_date ORDER BY sh.sh_date DESC LIMIT 7";
+		WHERE sh.sh_date <='$curdt' AND sh.mv_id=$mvid and td.th_id=$thid  GROUP BY sh.sh_date ORDER BY sh.sh_date DESC";
 		//  echo$collrptarr;
 		$data = $dcobj->rawQuery($collrptarr);
 		// $out["dataq"] = $dcobj->getLastQuery();

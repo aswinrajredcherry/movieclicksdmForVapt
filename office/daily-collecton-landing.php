@@ -27,6 +27,12 @@ padding-left: 10px;}
 .table-child th{background-color: #811;color:#fff;font-size: 11px;padding: 5px;}
 .table-child td{padding: 5px;font-size: 10px;border-bottom: 1px dashed #c1c1c1 !important;}
 #dispWrp tr{cursor: pointer;}
+
+.thead-dark  th{
+position: sticky;
+top: 0;
+background-color: #c30001;
+}
 </style>
 <script src="<?php echo ROOT?>js/bootstrap-datepaginator.js"></script>
 <link rel="stylesheet" href="<?php echo ROOT?>plugins/datatables/dataTables.bootstrap.css">
@@ -486,11 +492,10 @@ foreach ($dstar as $key => $dst) {
       <th scope="col">Audience</th>
       <th scope="col">Net</th>
       <th scope="col">Gross</th>
-      <!-- <th scope="col">Share</th> -->
-
+     
     </tr>
   </thead>
-  <tbody id="dispWrp">
+  <tbody id="dispWrp" style="max-height: 100px;overflow-y: auto;">
   </tbody>
  
 </table>
