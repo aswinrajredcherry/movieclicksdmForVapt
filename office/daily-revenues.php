@@ -384,7 +384,7 @@ $grttl+=$colrpt["ttl"];
 
 <td><?php echo $colrpt["th_sname"];?></td>
 <td><?php echo $colrpt["sc_name"];?></td>
-<td><?php echo $colrpt["hours"]>9 || $colrpt["hours"]<-9?"<div class='blink-bg'>$colrpt[uptime]</div><br>":"";
+<td><?php echo $colrpt["hours"]>9 || $colrpt["hours"]<-1?"<div class='blink-bg'>$colrpt[uptime]</div><br>":"";
  echo  date("h:i a",strtotime($colrpt["sh_ftime"]));
 ?></td>
 <!-- <td><?php echo $colrpt["mv_title"];?></td> -->
