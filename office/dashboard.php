@@ -288,8 +288,8 @@ $fstfrdy= date("w",strtotime($fshdt))==5?$fshdt:date("d-m-Y",strtotime('last Fri
 
 $curtmstp=strtotime($dmdt);
 $latfdrday= date('Y-m-d',(date("w",$curtmstp)==5?$curtmstp:strtotime('last Friday',$curtmstp)) );
-$latthrsday= date('Y-m-d',(date("w",$curtmstp)==5?$curtmstp:strtotime('last Thursday',$curtmstp)) );
-
+$latthrsday= date('Y-m-d',(date("w",$curtmstp)==4?$curtmstp:strtotime('last Thursday',$curtmstp)) );
+echo $latthrsday;
 $nxtmstmp=strtotime($latfdrday+"7 Days");
 $nxtthsday=date('Y-m-d',($nxtmstmp>$curtmstp?$curtmstp:$nxtmstmp));
 $sdt=$fshdt;
