@@ -308,7 +308,7 @@ switch ($action):
     	$joinqry=" JOIN mv_usertheatre ut ON ut.th_id=td.th_id AND ut.u_id='$_SESSION[LOGGED]'";
 		}
 
-		$collrptarr = "SELECT  DATE_FORMAT(sh.sh_date,'%b %d,%Y') as dmdate ,th_sname,SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS admin,SUM(dm.dm_bata+dm.dm_kfc) as exp,COUNT(sh.sh_id) as scnt,SUM(td_cnt*td_total) AS ttl,dm.dm_percent,dm.dm_bata,dm.dm_kfc,dm.dm_id,dm.dist_id FROM mv_ticket td  JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_theatre th ON th.th_id=td.th_id LEFT JOIN mv_dcrmaster dm on dm.th_id=td.th_id AND dm.dm_date=sh.sh_date
+		$collrptarr = "SELECT  DATE_FORMAT(sh.sh_date,'%b %d,%Y') as dmdate ,th_sname,SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS admin,SUM(dm.dm_bata+dm.dm_kfc) as exp,COUNT(sh.sh_id) as scnt,SUM(td_cnt*td_total) AS ttl,dm.dm_percent,dm.dm_bata,dm.dm_kfc,dm.dm_id,dm.dist_id FROM mv_ticket td  JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_theatre th ON th.th_id=td.th_id LEFT JOIN mv_dcrmaster dm on dm.th_id=td.th_id AND dm.dm_date=sh.sh_date AND sh.mv_id=dm.mv_id
 		 $joinqry 
 		WHERE sh.sh_date <='$curdt' AND sh.mv_id=$mvid and td.th_id=$thid  GROUP BY sh.sh_date ORDER BY sh.sh_date DESC LIMIT 7";
 		//  echo$collrptarr;
@@ -340,9 +340,9 @@ switch ($action):
 			if($_SESSION['UTYPE']!=8){
 			$joinqry=" JOIN mv_usertheatre ut ON ut.th_id=td.th_id AND ut.u_id='$_SESSION[LOGGED]'";
 			}
-			$collrptarr = "SELECT SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS admin,SUM(dm.dm_bata+dm.dm_kfc) as exp,mv.mv_title,sc.sc_name,DATE_FORMAT(sh.sh_ftime, '%h:%i %p') as shtime,DATE_FORMAT(sh.sh_ftime, '%Y-%m-%d') as shdate,SUM(td_cnt*td_total) AS ttl,th.th_id,sh.sh_id,td.sc_id,td.mv_id FROM mv_ticket td  JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_screen sc ON sc.sc_id=td.sc_id JOIN mv_movie mv ON mv.mv_id=td.mv_id JOIN mv_theatre th ON th.th_id=td.th_id left JOIN mv_dcrmaster dm on dm.th_id=td.th_id AND dm.dm_date=sh.sh_date $joinqry 
+			$collrptarr = "SELECT SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS admin,SUM(dm.dm_bata+dm.dm_kfc) as exp,mv.mv_title,sc.sc_name,DATE_FORMAT(sh.sh_ftime, '%h:%i %p') as shtime,DATE_FORMAT(sh.sh_ftime, '%Y-%m-%d') as shdate,SUM(td_cnt*td_total) AS ttl,th.th_id,sh.sh_id,td.sc_id,td.mv_id FROM mv_ticket td  JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_screen sc ON sc.sc_id=td.sc_id JOIN mv_movie mv ON mv.mv_id=td.mv_id JOIN mv_theatre th ON th.th_id=td.th_id left JOIN mv_dcrmaster dm on dm.th_id=td.th_id AND mv.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date $joinqry 
 			WHERE sh.mv_id=$mvid and th.th_id=$thid AND  sh.sh_date LIKE '%$formattedDate%' GROUP BY sh.sh_id ORDER BY sh.sh_ftime ASC ";
-			/// echo$collrptarr;
+			//  echo$collrptarr;
 			$showdata = $dcobj->rawQuery($collrptarr);
 			$out["data"] = $showdata;
 			$out["status"] = "done";
