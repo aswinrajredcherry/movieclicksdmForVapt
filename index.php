@@ -62,7 +62,7 @@ html,body{
     <input type="hidden" name="action" value="thlogin">
  <div class="form-group " style="padding-top: 50%;">
   
-  <a class="btn-block btn btn-lg btn-danger mb-20 btn-big" href="<?php echo ROOT?>exhibitor">THEATRE LOGIN</a>
+  <!-- <a class="btn-block btn btn-lg btn-danger mb-20 btn-big" href="<?php echo ROOT?>exhibitor">THEATRE LOGIN</a> -->
   <a class="btn-block btn btn-lg btn-primary mb-20 btn-big" href="<?php echo ROOT?>rep">REP. LOGIN</a>
   
 </div>
