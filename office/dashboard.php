@@ -58,28 +58,28 @@ font-size: 9px;
              <a class="pieOpener" href="#" data-title="Shows by District" data-action="shows"> 
               <p>Shows</p>
               <h4>Today : <?php 
-
+if($_COOKIE["movieid"]){
 $dashbj->where("sh.sh_date",date("Y-m-d"));
 if($_SESSION['UTYPE']!=8){
 $dashbj->join("mv_usertheatre ut","ut.th_id=sh.th_id AND ut.u_id='$_SESSION[LOGGED]'");
 }
-if($_COOKIE["movieid"]){
+
 $dashbj->where("sh.mv_id",$_COOKIE["movieid"]);
-}
+
 $dashbj->join("mv_mvdistributor md","sh.mv_id=md.mv_id");
 $shcnt=$dashbj->getValue("mv_show sh","COUNT(sh.sh_id)");
-echo $shcnt?$shcnt:"--";
+echo $shcnt?$shcnt:"--";}
             ?></h4>
               <h4>Overall : <?php 
-if($_SESSION['UTYPE']!=8){
+if($_COOKIE["movieid"]){if($_SESSION['UTYPE']!=8){
 $dashbj->join("mv_usertheatre ut","ut.th_id=sh.th_id AND ut.u_id='$_SESSION[LOGGED]'");
 }
-if($_COOKIE["movieid"]){
+
 $dashbj->where("sh.mv_id",$_COOKIE["movieid"]);
-}
+
 $dashbj->join("mv_mvdistributor md","sh.mv_id=md.mv_id");
 $shcnt=$dashbj->getValue("mv_show sh","COUNT(sh.sh_id)");
-echo $shcnt?$shcnt:"--";
+echo $shcnt?$shcnt:"--";}
             ?></h4>
           </a>
             </div>
@@ -93,26 +93,25 @@ echo $shcnt?$shcnt:"--";
              <a class="pieOpener" href="#" data-title="Audience" data-action="auience"> 
               <p>Audience</p>
               <h4 id="wid2">Today : <?php 
-$dashbj->where("sh.sh_date",date("Y-m-d"),"LIKE");
+if($_COOKIE["movieid"]){$dashbj->where("sh.sh_date",date("Y-m-d"),"LIKE");
 if($_SESSION['UTYPE']!=8){
 $dashbj->join("mv_usertheatre ut","ut.th_id=td.th_id AND ut.u_id='$_SESSION[LOGGED]'");
 }
-if($_COOKIE["movieid"]){
+
 $dashbj->where("sh.mv_id",$_COOKIE["movieid"]);
-}
+
 $dashbj->join("mv_show sh","td.sh_id=sh.sh_id");
 $audience=$dashbj->getValue("mv_ticket td","SUM(td.td_cnt)");
-echo $audience?IND_money_format($audience):"--";?></h4>
+echo $audience?IND_money_format($audience):"--";}?></h4>
        <h4 id="wid2">Overall : <?php 
-if($_SESSION['UTYPE']!=8){
+if($_COOKIE["movieid"]){if($_SESSION['UTYPE']!=8){
 $dashbj->join("mv_usertheatre ut","ut.th_id=td.th_id AND ut.u_id='$_SESSION[LOGGED]'");
 }
-if($_COOKIE["movieid"]){
 $dashbj->where("sh.mv_id",$_COOKIE["movieid"]);
-}
+
 $dashbj->join("mv_show sh","td.sh_id=sh.sh_id");
 $audience=$dashbj->getValue("mv_ticket td","SUM(td.td_cnt)");
-echo $audience?IND_money_format($audience):"--";?></h4>        
+echo $audience?IND_money_format($audience):"--";}?></h4>        
             </a></div>
 
           </div>
@@ -126,29 +125,29 @@ echo $audience?IND_money_format($audience):"--";?></h4>
              <a class="pieOpener" href="#" data-title="Gross by District" data-action="gross"> 
               <p>Gross</p>
               <h4>Today : <?php 
-             $dashbj->where("sh.sh_date",date("Y-m-d"),"LIKE");
+             if($_COOKIE["movieid"]){$dashbj->where("sh.sh_date",date("Y-m-d"),"LIKE");
 if($_SESSION['UTYPE']!=8){
 $dashbj->join("mv_usertheatre ut","ut.th_id=td.th_id AND ut.u_id='$_SESSION[LOGGED]'");
 }
-if($_COOKIE["movieid"]){
+
 $dashbj->where("sh.mv_id",$_COOKIE["movieid"]);
-}
 $dashbj->join("mv_show sh","sh.sh_id=td.sh_id");
 $res=$dashbj->getOne("mv_ticket td","SUM(td.td_cnt*td.td_total) AS gross,SUM(td.td_cnt*td.td_admin) AS net");
 $grs=$res["gross"]?$res["gross"]/100000:0;
 echo $grs?IND_money_format($grs)." L":"--";
-            ?></h4>
+            }
+?></h4>
             <h4>Overall : <?php 
-if($_SESSION['UTYPE']!=8){
+if($_COOKIE["movieid"]){if($_SESSION['UTYPE']!=8){
 $dashbj->join("mv_usertheatre ut","ut.th_id=td.th_id AND ut.u_id='$_SESSION[LOGGED]'");
 }
-if($_COOKIE["movieid"]){
+
 $dashbj->where("sh.mv_id",$_COOKIE["movieid"]);
-}
+
 $dashbj->join("mv_show sh","sh.sh_id=td.sh_id");
 $tres=$dashbj->getOne("mv_ticket td","SUM(td.td_cnt*td.td_total) AS gross,SUM(td.td_cnt*td.td_admin) AS net");
 $tgrs=$tres["gross"]?$tres["gross"]/100000:0;
-echo $tgrs?IND_money_format($tgrs)." L":"--";
+echo $tgrs?IND_money_format($tgrs)." L":"--";}
             ?></h4>
             </a>  
             </div>
@@ -179,17 +178,17 @@ echo $tgrs?IND_money_format($tgrs)." L":"--";
               
              <p>Stations</p>
               <a class="pieOpener" href="#" data-title="Theatres by District" data-action="theatre"><h4>Theatres: <?php 
-              if($_SESSION['UTYPE']!=8){
+              if($_COOKIE["movieid"]){if($_SESSION['UTYPE']!=8){
 $dashbj->join("mv_usertheatre ut","ut.th_id=td.th_id AND ut.u_id='$_SESSION[LOGGED]'");
 }
-if($_COOKIE["movieid"]){
+
 $dashbj->where("td.mv_id",$_COOKIE["movieid"]);
-}
+
 $dashbj->join("mv_show sh","sh.sh_id=td.sh_id");
 $dashbj->where("sh.sh_date",date("Y-m-d"),"LIKE");
 $thtr=$dashbj->getOne("mv_ticket td","COUNT(DISTINCT td.th_id) AS thcnt,COUNT(DISTINCT td.sc_id) AS sccnt");
 echo $thtr["thcnt"]?$thtr["thcnt"]:"--";
-            ?></h4> </a>
+            }?></h4> </a>
             <a class="pieOpener" href="#" data-title="Screens by District" data-action="screen"> 
               <h4>Screens: <?php 
 echo $thtr["sccnt"]?$thtr["sccnt"]:"--";

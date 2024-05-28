@@ -4,13 +4,12 @@ head("Movieclick - Weekly Report");
 main_nav();
 ?>
 <style type="text/css">
-  .table-bordered thead {
+.table-bordered thead {
   background-color: #c3000114 !important;
   color: #b62a2b !important;
 }
-    .padbt5{padding-bottom: 5px;
+.padbt5{padding-bottom: 5px;
 padding-top: 5px;}
-
 .padlr5{padding-left: 5px !important;
 padding-right: 5px!important;}
 .padl5{padding-left: 5px !important;
@@ -21,10 +20,11 @@ padding-right: 5px!important;}
 .colred{color: #ff2121 !important;}
 .fontw{font-weight: 700!important;}
 .inputsty{border: 1px solid #858585;box-shadow: none!important;
-
 color: #4a4a4a;margin: 10px 0px;font-size: 12px;
 padding-left: 10px;}
 .dropleft{right: 100%!important;left: auto!important;top: -10px!important;}
+.padicon{float: right;color: #811;}
+#weekTbdy tr{cursor: pointer;}
 </style>
 <script src="<?php echo ROOT?>js/bootstrap-datepaginator.js"></script>
 <link rel="stylesheet" href="<?php echo ROOT?>plugins/datatables/dataTables.bootstrap.css">
@@ -32,20 +32,7 @@ padding-left: 10px;}
 <script src="<?php echo ROOT?>plugins/datatables/dataTables.bootstrap.min.js"></script>
 <script>
 $(document).on("click","#btnExcel",function () { });
-var exportThis = (function () {  
-            var uri = 'data:application/vnd.ms-excel;base64,',  
-                template = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"  xmlns="http://www.w3.org/TR/REC-html40"><head> <!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets> <x:ExcelWorksheet><x:Name>{worksheet}</x:Name> <x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions> </x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook> </xml><![endif]--></head><body> <table>{table}</table></body></html>',  
-                base64 = function (s) {  
-                    return window.btoa(unescape(encodeURIComponent(s)))  
-                },  
-                format = function (s, c) {  
-                    return s.replace(/{(\w+)}/g, function (m, p) { return c[p]; })  
-                }  
-            return function () {  
-                var ctx = { worksheet:'weekly-report'|| 'Worksheet', table: document.getElementById("tblDcm").innerHTML }  
-                window.location.href = uri + base64(format(template, ctx))  
-            }  
-        })();
+
 </script>
 <!-- Content Wrapper. Contains page content -->
 <div class="content-wrapper">
@@ -233,7 +220,7 @@ $netdyprc=$prvdynet?((($dynt-$prvdynet)/$prvdynet)*100):0;
 $netdyprc="<span style='margin-left:10px;font-size:10px;".($netdyprc>0?"color:#28c31a;'>":"color:#c31a1a;'>").(round($netdyprc,2))." %</span>";
 ?>
 <tr>
-<td><a href="<?php echo ADMINROOT?>daily-collection/<?php echo $date?>"><?php echo $curwdy?></a></td>
+<td><a href="<?php echo $date?ADMINROOT."daily-collection/$date":"javascript:void(0)"?>"><?php echo $curwdy?></a></td>
 <td><?php echo $dtth[$date]?$dtth[$date]."<small>$thdyprc </small>":'0'?></td>
 <td><?php echo $dtshow[$date]?$dtshow[$date]."<small>$shcntdyprc </small>":'0'?></td>
 <td><?php echo $dtaud[$date]?number_format($dtaud[$date],2)."<small>$auddyprc </small>":'0'?></td>
@@ -341,6 +328,7 @@ $ffdtime=strtotime($fstfrdy);
 
 </tr>   
 </thead>
+<tbody id="weekTbdy">
 <?php
 while($ffdtime<$lstftim ){
 $alshcnt=0;
@@ -406,12 +394,9 @@ echo "Week : $curwk";
 <td><?php echo number_format($wkaudcnt,2)."<small>$audprc </small>"?></td>	
 <td><?php echo $wkgr?IND_money_format(round($wkgr,2))." L"."<small>$grsprc </small>":'0L';?></td>	
 <td><?php echo $wnt?IND_money_format(round($wnt,2))." L"."<small>$netprc </small>":'0L';?></td>
-<td><?php echo $wksh?IND_money_format(round($wksh,2))." L"."<small>$shrprc </small>":'0L';?></td>	
-
-
-
+<td><?php echo $wksh?IND_money_format(round($wksh,2))." L"."<small>$shrprc </small>":'0L';?><i class="icon fa fa-caret-down padicon"></i></td>	
 </tr>
-<?php
+</tbody><?php
 }
 
 ?>	
