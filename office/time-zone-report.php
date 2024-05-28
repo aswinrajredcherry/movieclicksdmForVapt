@@ -51,7 +51,6 @@ var exportThis = (function () {
 $(document).ready(function(){
 /*DATEPAGINATOR*/
 
-var rptdt="<?php echo date("d-m-Y",strtotime($date));?>";
 wekdt="<?php echo $wekdt?>";
 fdt="<?php echo $fdt?>";
 tdt="<?php echo $tdt?>";
@@ -87,9 +86,7 @@ return [ day, mnth, date.getFullYear()  ].join("-");
 <!-- Content Wrapper. Contains page content -->
 <div class="content-wrapper">
 <!-- Content Header (Page header) -->
-<form id="frmDate" method="post" action="">
-<input type="hidden" name="txtDate" id="txtDate" value="<?php echo $date;?>" >
-</form>
+
 <section class="content-header">
 <h1>Time Wise Zone Report</h1>
 <ol class="breadcrumb">
@@ -304,7 +301,7 @@ $disbtn=true;
 <div class="clearfix"></div>
 <div class="callout callout-danger row">
 <h4><i class="icon fa fa-warning"></i> Alert!</h4>
-Oops No Report on <?php echo date("d-m-Y",strtotime($date))?>.
+Oops No Report on <?php echo date("d-m-Y",strtotime($fdt))." to ".date("d-m-Y",strtotime($tdt))?>.
 </div><br>
 <?php } 
 echo $disbtn?"":"<button type='button' id='btnExcel' onclick='exportThis()' class='btn btn-success pull-right'>Export to Excel</button>";

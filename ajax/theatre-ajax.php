@@ -390,13 +390,23 @@ switch ($action):
 					COUNT(DISTINCT sh.sh_id) as shcnt,SUM(td_cnt*td_total) AS ttl FROM mv_district ds JOIN  mv_theatre th ON ds.dst_id = th.th_district 
 					JOIN mv_show sh ON sh.th_id=th.th_id AND sh.sh_date  >= '$fdt' AND sh.sh_date <= '$tdt' AND sh.mv_id='$mvid' JOIN  mv_ticket td ON th.th_id=td.th_id AND td.sh_id=sh.sh_id 
 					AND td.mv_id='$mvid' LEFT JOIN mv_dcrmaster dm on dm.th_id=th.th_id AND td.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date $joinqry 
-					WHERE ds.dst_id='$dstid' GROUP BY td.th_id ORDER BY td.th_id ASC";
+					WHERE ds.dst_id='$dstid' GROUP BY td.th_id,sh.sh_date ORDER BY td.th_id ASC";
 					//  echo$distharr;
 					$data = $dcobj->rawQuery($distharr);
 					// $out["dataq"] = $dcobj->getLastQuery();
+
+					foreach ($data as $dt) {
+						$net = $dt["admin"] - ($dt["exp"] / $dt["scnt"]);
+						$netar[$dt["thname"]] += $net;
+						$cntar[$dt["thname"]] += $dt["cnt"];
+						$grsar[$dt["thname"]] += $dt["ttl"];
+						$shcnt[$dt["thname"]] += $dt["shcnt"];
+						$theatres[$dt["thname"]] = ["thname" => $dt["thname"],"net" => $netar[$dt["thname"]],"gross" => $grsar[$dt["thname"]],"shwcnt" => $shcnt[$dt["thname"]],"count" => $cntar[$dt["thname"]]];
+					}
+					// print_r($theatres);
 				
-					
-					$out["data"] = $data;
+					$out["data"]=$theatres;
+
 					$out["status"] = "done";
 					echo json_encode($out);
 					break;

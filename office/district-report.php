@@ -378,40 +378,36 @@ $(document).on("click",".openModal",function(evt){
        data: {"action": 'getDistrictTheatres',"dstid":dstid,"mvid":mvid,"fdt":"<?php echo $fdt_cnvt ?>","tdt":"<?php echo $tdt_cnvt ?>"}
      })
      .done(function(response) {
-        console.log(response);
+        // console.log(response);
         try{
 
           jsnresp = $.parseJSON(response);
+        console.log(jsnresp);
+
           if(jsnresp.status=="done"){
+            count=1;
 
             $.each(jsnresp.data,function(index,elm){
  
-             net = parseFloat(elm.admin).toFixed(2);
-             ttl = parseFloat(elm.ttl).toFixed(2)
+             net = parseFloat(elm.net).toFixed(2);
+             ttl = parseFloat(elm.gross).toFixed(2)
             
             tr=$("<tr>").appendTo("#dispWrp");
-             $("<td>").html(index+1).appendTo(tr);
+             $("<td>").html(count).appendTo(tr);
              $("<td>").html(elm.thname).appendTo(tr);
-             $("<td>").html(elm.shcnt).appendTo(tr);
-             
-             $("<td>").html(elm.cnt).appendTo(tr);
-
+             $("<td>").html(elm.shwcnt).appendTo(tr); 
+             $("<td>").html(elm.count).appendTo(tr);
              $("<td>").html(net).appendTo(tr);
              $("<td>").html(ttl).appendTo(tr);
-
-            
-            });
-     
-
-            if(jsnresp.data.length){
-
+             count++;            
+            });    
+            if(jsnresp.data){
             $("#mdlShowTheatres").modal("show");
             }
 
           }else{
               $("<div class='alert alert-danger'>Something went wrong</div>").appendTo("#pageNot");
-          }
-          
+          }      
         }catch(exp){
             $("<div class='alert alert-danger'>Something went wrong</div>").appendTo("#pageNot");
         }      
