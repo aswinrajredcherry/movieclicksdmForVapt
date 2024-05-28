@@ -340,7 +340,10 @@ switch ($action):
 			if($_SESSION['UTYPE']!=8){
 			$joinqry=" JOIN mv_usertheatre ut ON ut.th_id=td.th_id AND ut.u_id='$_SESSION[LOGGED]'";
 			}
-			$collrptarr = "SELECT SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS admin,SUM(dm.dm_bata+dm.dm_kfc) as exp,mv.mv_title,sc.sc_name,DATE_FORMAT(sh.sh_ftime, '%h:%i %p') as shtime,DATE_FORMAT(sh.sh_ftime, '%Y-%m-%d') as shdate,SUM(td_cnt*td_total) AS ttl,th.th_id,sh.sh_id,td.sc_id,td.mv_id FROM mv_ticket td  JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_screen sc ON sc.sc_id=td.sc_id JOIN mv_movie mv ON mv.mv_id=td.mv_id JOIN mv_theatre th ON th.th_id=td.th_id left JOIN mv_dcrmaster dm on dm.th_id=td.th_id AND mv.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date $joinqry 
+			$collrptarr = "SELECT SUM(td_cnt) AS cnt,SUM(cl.cl_count) as capacity,SUM(td_cnt*td_admin) AS admin,SUM(dm.dm_bata+dm.dm_kfc) as exp,mv.mv_title,sc.sc_name,DATE_FORMAT(sh.sh_ftime, '%h:%i %p') as shtime,
+			DATE_FORMAT(sh.sh_ftime, '%Y-%m-%d') as shdate,SUM(td_cnt*td_total) AS ttl,th.th_id,sh.sh_id,td.sc_id,td.mv_id FROM mv_ticket td  
+			JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_screen sc ON sc.sc_id=td.sc_id JOIN mv_movie mv ON mv.mv_id=td.mv_id JOIN mv_class cl ON td.cl_id=cl.cl_id JOIN mv_theatre th ON th.th_id=td.th_id 
+			left JOIN mv_dcrmaster dm on dm.th_id=td.th_id AND mv.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date $joinqry 
 			WHERE sh.mv_id=$mvid and th.th_id=$thid AND  sh.sh_date LIKE '%$formattedDate%' GROUP BY sh.sh_id ORDER BY sh.sh_ftime ASC ";
 			//  echo$collrptarr;
 			$showdata = $dcobj->rawQuery($collrptarr);
@@ -384,16 +387,27 @@ switch ($action):
 					if($_SESSION['UTYPE']!=8){
 					$joinqry=" JOIN mv_usertheatre ut ON ut.th_id=td.th_id AND ut.u_id='$_SESSION[LOGGED]'";
 					}
-					$distharr="SELECT SUM(td_cnt) AS cnt,td.mv_id,SUM(td_cnt*td_admin) AS admin,td.th_id,SUM(dm.dm_bata+dm.dm_kfc) as exp,COUNT(sh.sh_id) as scnt,
-					COUNT(DISTINCT sh.sh_id) as shcnt,SUM(td_cnt*td_total) AS ttl,MAX(sh.sh_date)AS sh_date,ds.dst_id FROM mv_district ds JOIN  mv_theatre th ON ds.dst_id = th.th_district 
+					$distharr="SELECT SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS admin,td.th_id,th.th_sname as thname,SUM(dm.dm_bata+dm.dm_kfc) as exp,COUNT(sh.sh_id) as scnt,
+					COUNT(DISTINCT sh.sh_id) as shcnt,SUM(td_cnt*td_total) AS ttl FROM mv_district ds JOIN  mv_theatre th ON ds.dst_id = th.th_district 
 					JOIN mv_show sh ON sh.th_id=th.th_id AND sh.sh_date  >= '$fdt' AND sh.sh_date <= '$tdt' AND sh.mv_id='$mvid' JOIN  mv_ticket td ON th.th_id=td.th_id AND td.sh_id=sh.sh_id 
 					AND td.mv_id='$mvid' LEFT JOIN mv_dcrmaster dm on dm.th_id=th.th_id AND td.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date $joinqry 
 					WHERE ds.dst_id='$dstid' GROUP BY td.th_id,sh.sh_date ORDER BY td.th_id ASC";
 					//  echo$distharr;
 					$data = $dcobj->rawQuery($distharr);
 					// $out["dataq"] = $dcobj->getLastQuery();
-					
-					$out["data"] = $data;
+
+					foreach ($data as $dt) {
+						$net = $dt["admin"] - ($dt["exp"] / $dt["scnt"]);
+						$netar[$dt["thname"]] += $net;
+						$cntar[$dt["thname"]] += $dt["cnt"];
+						$grsar[$dt["thname"]] += $dt["ttl"];
+						$shcnt[$dt["thname"]] += $dt["shcnt"];
+						$theatres[$dt["thname"]] = ["thname" => $dt["thname"],"net" => $netar[$dt["thname"]],"gross" => $grsar[$dt["thname"]],"shwcnt" => $shcnt[$dt["thname"]],"count" => $cntar[$dt["thname"]]];
+					}
+					// print_r($theatres);
+				
+					$out["data"]=$theatres;
+
 					$out["status"] = "done";
 					echo json_encode($out);
 					break;

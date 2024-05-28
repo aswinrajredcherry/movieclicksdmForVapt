@@ -258,15 +258,11 @@ $dcollrpt=$dcobj->rawQuery($collrptarr);
 <th width="15%" >Theatre</th>
 <!-- <th width="15%" >Movie</th> -->
 <th width="10%" >Audience</th>
-
 <th width="10%" >Shows</th>
-
-
 <th width="10%" >Net</th>
 <th width="10%" >Gross</th>
 <th width="10%" >Occupancy</th>
 <th width="10%" >GST</th>
-
 <th width="10%" >Bata</th>
 <th width="10%" >KFC</th>
 <th width="10%" class='noprint'>Action</th>
@@ -298,12 +294,8 @@ $grttl+=$colrpt["ttl"];
 <td><?php echo $colrpt["th_district"];?></td>
 <td><?php echo $colrpt["th_town"];?></td>
 
-<!-- <td><?php echo $colrpt["th_user"];?></td> -->
-
 <td><a href="#" style="color: black;font-weight: 600;text-decoration: underline;text-decoration-color: #c30001;" class='openModal' data-thid=<?php echo $colrpt["th_id"]?> data-mvid=<?php echo $colrpt["mv_id"]?> data-thname="<?php echo $colrpt["th_sname"]?>"> <?php echo $colrpt["th_sname"]?> </a></td>
-<!-- <td><?php echo $colrpt["th_sname"];?></td> -->
 
-<!-- <td><?php echo $colrpt["mv_title"];?></td> -->
 <td><?php echo $colrpt["cnt"];?></td>
  <!-- <td><?php echo $colrpt["occ"];?></td> -->
 
@@ -605,7 +597,7 @@ foreach ($dstar as $key => $dst) {
     $("#dispWrp").html("");  
     thname=$(this).data("thname");
 
-    $("#mdlPrevCollectionLabel").html("Previous Collection at "+thname);
+    $("#mdlPrevCollectionLabel").html("Previous Collection at <b>"+thname+"</b>");
 
     thid=$(this).data("thid");
     mvid=$(this).data("mvid");
@@ -693,24 +685,29 @@ $(document).on("click","#dispWrp tr",function(){
       hedarw=$("<tr>").appendTo(chldtbl);
       // $("<th>").html("Si.No").appendTo(hedarw);
       $("<th>").html("Show Time").appendTo(hedarw);
+      $("<th>").html("Screen").appendTo(hedarw);
       $("<th>").html("Audience").appendTo(hedarw);
       $("<th>").html("Net").appendTo(hedarw);
       $("<th>").html("Gross").appendTo(hedarw);
+      $("<th>").html("Occupancy").appendTo(hedarw);
       $("<th>").html("Action").appendTo(hedarw);
 // console.log(response)
       $.each(jsnresp.data, function(index, show) {
         
             cnt=show.cnt;
             ttl=show.ttl;
-            admin=show.admin;  
+            admin=show.admin;
+            occupancy = show.capacity==0?"<span style='color:#c30001;'>Nil</span>":((show.cnt/show.capacity)*100).toPrecision(3)+" %";
             net = parseFloat(admin).toFixed(2);
             ttl = parseFloat(ttl).toFixed(2)
                     var bdrow = $("<tr>").appendTo(chldtbl);
                     $("<td>").html(show.shtime).appendTo(bdrow);
-
+                    $("<td>").html(show.sc_name).appendTo(bdrow);
                     $("<td>").html(cnt).appendTo(bdrow);
                     $("<td>").html(net).appendTo(bdrow);  
                     $("<td>").html(ttl).appendTo(bdrow);
+                    $("<td>").html(occupancy).appendTo(bdrow);
+
                     $("<td>").html('<a class="btn btn-info btn-sm openShwModal" style="font-size: 10px;" data-id='+show.sh_id+' data-scrn="'+show.sc_name+'" data-thid='+show.th_id+' data-mvnm="'+show.mv_title+'" data-scid='+show.sc_id+' data-time="'+show.shtime+'" data-date="'+show.shdate+'"><i class="fa fa-pencil-square-o" data-toggle="tooltip" title="Edit" data-placement="top"></i></a>').appendTo(bdrow);
                     
 
@@ -822,7 +819,7 @@ if(cl.rate){
   try{
 actrate=$.parseJSON(cl.rate)[0];
 ratelen=actrate.length;
-ratesel=$("<select name='clsadmin[]' class='form-control inputsty inptadmin' >").appendTo(admwrp);
+ratesel=$("<select name='clsadmin[]' class='form-control inputsty inptadmin'>").appendTo(admwrp);
 if(ratelen>1){
   $("<option value=''>").html("Ticket Charge").appendTo(ratesel);
 
