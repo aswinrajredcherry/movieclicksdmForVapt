@@ -5,8 +5,6 @@ head("Movieclick - Day Wise District Report");
 main_nav();
 ini_set("display_errors",0);
 
-// $date=$_GET["txtDate"]?$_GET["txtDate"]:date("Y-m-d");
-// $today=date("Y-m-d");
 $dtarr=explode("to",$_GET["txtDate"]);
 // print_r($dtarr);
 

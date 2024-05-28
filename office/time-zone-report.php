@@ -4,8 +4,13 @@ include("template.php");
 head("Movieclick - Zone Wise Report");
 main_nav();
 ini_set("display_errors",0);
-$date=$_GET["txtDate"]?$_GET["txtDate"]:date("Y-m-d");
-$today=date("Y-m-d");
+
+
+$dtarr=explode("to",$_GET["txtDate"]);
+// print_r($dtarr);
+
+$tdt=$dtarr[1]?$dtarr[1]:date('d-m-Y');
+$fdt = $dtarr[0]?$dtarr[0]:date("d-m-Y");
 
 ?>
 <style type="text/css">
@@ -44,22 +49,36 @@ var exportThis = (function () {
             }  
         })();
 $(document).ready(function(){
-    /*DATEPAGINATOR*/
-var options = {
-highlightToday: true,
-selectedDate: '<?php echo $date;?>',
-selectedDateFormat:  'YYYY-MM-DD',
-"autoclose": true,
-endDate:'<?php echo $today;?>',
-onSelectedDateChanged: function(event, date) {
-var curdate=moment(date).format("YYYY-MM-DD");
-$("#txtDate").val(curdate);
-//$("#frmDate").submit();
-location.href='<?php echo ADMINROOT?>time-zone-report?txtDate='+encodeURIComponent(curdate);
+/*DATEPAGINATOR*/
+
+var rptdt="<?php echo date("d-m-Y",strtotime($date));?>";
+wekdt="<?php echo $wekdt?>";
+fdt="<?php echo $fdt?>";
+tdt="<?php echo $tdt?>";
+flatpickr("#txtdt", { mode: "range",
+maxDate: "today",
+dateFormat: "d-m-Y",
+defaultDate: [fdt, tdt],
+// defaultDate: "today",
+
+onChange: function(selectedDates, dateStr, instance){
+var fdt=selectedDates[0]?convert(selectedDates[0]):"";
+var tdt=selectedDates[1]?convert(selectedDates[1]):"";
+if(fdt && tdt){
+
+location.href = '<?php echo ADMINROOT ?>time-zone-report?txtDate=' + encodeURIComponent(fdt + 'to' + tdt);
 
 }
+},
+});
+function convert(str) {
+var date = new Date(str),
+mnth = ("0" + (date.getMonth()+1)).slice(-2),
+day  = ("0" + date.getDate()).slice(-2);
+console.log( [ date.getFullYear(), mnth,day  ].join("-"));
+return [ day, mnth, date.getFullYear()  ].join("-");
 }
-$('#dtpage').datepaginator(options);
+
 /*DATEPAGINATOR ENDS*/
 
 
@@ -104,6 +123,8 @@ $('#dtpage').datepaginator(options);
 <?php }else{?> 
 <section class="content">
 <?php
+$fdt_cnvt = date('Y-m-d', strtotime($fdt));
+$tdt_cnvt = date('Y-m-d', strtotime($tdt));
 $disbtn=false; 
 $dcobj=new MysqliDb(HOST,USER,PWD,DB);
 if($_SESSION['UTYPE']!=8){
@@ -118,12 +139,13 @@ COUNT(DISTINCT sh.sh_id) as shcnt,SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS adm
 zn.zn_name,dm.dist_id FROM mv_zone zn LEFT JOIN mv_theatre th ON zn.zn_id = th.th_zone 
 LEFT JOIN mv_show sh ON sh.th_id=th.th_id AND sh.mv_id='$_COOKIE[movieid]' LEFT JOIN  mv_ticket td  ON th.th_id=td.th_id AND td.sh_id=sh.sh_id 
 AND td.mv_id='$_COOKIE[movieid]' LEFT JOIN mv_dcrmaster dm on dm.th_id=th.th_id AND td.mv_id=dm.mv_id AND dm.dm_date =sh.sh_date 
-$joinqry WHERE sh.sh_ftime LIKE '$date%' GROUP BY th.th_id,dm.dm_percent,time_slot ORDER BY time_slot,zn.zn_id ASC";
+$joinqry WHERE sh.sh_date  >= '$fdt_cnvt' AND sh.sh_date  <= '$tdt_cnvt' GROUP BY th.th_id,dm.dm_percent,time_slot ORDER BY time_slot,zn.zn_id ASC";
 
-//echo $collrptarr;
+// echo $collrptarr;
+
 
 $dcollrpt=$dcobj->rawQuery($collrptarr);
-// print_r($dcollrpt);
+
 $grdttlgrs=0;$grdttlcnt=0;$grdttlnet=0;$grdttlshw=0;
 $timear=Array("0"=>"Morning","1"=>"Noon","2"=>"Matinee","3"=>"Evening","4"=>"Night","5"=>"Special Night");
 
@@ -154,11 +176,16 @@ endforeach;
 <div class="col-xs-12">
 <div class="box">
 <div class="box-body">
+
 <div class=" col-md-4" >
+<div id="dtpage"><input type="text" class="form-control" name="txtdt" id="txtdt"></div>
+<br>    
+</div>
+<!-- <div class=" col-md-4" >
 <div id="dtpage"></div>
 
 <br>    
-</div>
+</div> -->
 
 
 <?php if($dcobj->count){?>
