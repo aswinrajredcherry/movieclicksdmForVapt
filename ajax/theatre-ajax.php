@@ -371,6 +371,32 @@ switch ($action):
 				$out["status"]="done";  
 				echo json_encode($out);
 				break;
+	case "getDistrictTheatres":
+
+				$dstid = $_POST["dstid"];
+				$mvid = $_POST["mvid"];
+				$fdt = $_POST["fdt"];
+				$tdt = $_POST["tdt"];
+
+				// print_r($_POST);exit;
+
+					$dcobj = new MysqliDb(HOST, USER, PWD, DB);
+					if($_SESSION['UTYPE']!=8){
+					$joinqry=" JOIN mv_usertheatre ut ON ut.th_id=td.th_id AND ut.u_id='$_SESSION[LOGGED]'";
+					}
+					$distharr="SELECT SUM(td_cnt) AS cnt,td.mv_id,SUM(td_cnt*td_admin) AS admin,td.th_id,SUM(dm.dm_bata+dm.dm_kfc) as exp,COUNT(sh.sh_id) as scnt,
+					COUNT(DISTINCT sh.sh_id) as shcnt,SUM(td_cnt*td_total) AS ttl,MAX(sh.sh_date)AS sh_date,ds.dst_id FROM mv_district ds JOIN  mv_theatre th ON ds.dst_id = th.th_district 
+					JOIN mv_show sh ON sh.th_id=th.th_id AND sh.sh_date  >= '$fdt' AND sh.sh_date <= '$tdt' AND sh.mv_id='$mvid' JOIN  mv_ticket td ON th.th_id=td.th_id AND td.sh_id=sh.sh_id 
+					AND td.mv_id='$mvid' LEFT JOIN mv_dcrmaster dm on dm.th_id=th.th_id AND td.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date $joinqry 
+					WHERE ds.dst_id='$dstid' GROUP BY td.th_id,sh.sh_date ORDER BY td.th_id ASC";
+					//  echo$distharr;
+					$data = $dcobj->rawQuery($distharr);
+					// $out["dataq"] = $dcobj->getLastQuery();
+					
+					$out["data"] = $data;
+					$out["status"] = "done";
+					echo json_encode($out);
+					break;
 
 
 endswitch;

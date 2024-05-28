@@ -199,13 +199,13 @@ if($_SESSION['UTYPE']!=8){
 $fdt_cnvt = date('Y-m-d', strtotime($fdt));
 $tdt_cnvt = date('Y-m-d', strtotime($tdt));
 
-$collrptarr="SELECT SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS admin,SUM(dm.dm_bata+dm.dm_kfc) as exp,COUNT(DISTINCT td.th_id) as thcnt,COUNT(sh.sh_id) as scnt,
+$collrptarr="SELECT SUM(td_cnt) AS cnt,td.mv_id,SUM(td_cnt*td_admin) AS admin,td.th_id,SUM(dm.dm_bata+dm.dm_kfc) as exp,COUNT(DISTINCT td.th_id) as thcnt,COUNT(sh.sh_id) as scnt,
 COUNT(DISTINCT sh.sh_id) as shcnt,SUM(td_cnt*td_total) AS ttl,MAX(sh.sh_date)AS sh_date,ds.dst_name as th_district,MAX(td_id) AS td_id,ds.dst_id  FROM mv_district ds  JOIN  mv_theatre th ON ds.dst_id = th.th_district 
  JOIN mv_show sh ON sh.th_id=th.th_id AND sh.sh_date  >= '$fdt_cnvt' AND sh.sh_date  <= '$tdt_cnvt' AND sh.mv_id='$_COOKIE[movieid]'  JOIN  mv_ticket td  ON th.th_id=td.th_id AND td.sh_id=sh.sh_id 
 AND td.mv_id='$_COOKIE[movieid]' LEFT JOIN mv_dcrmaster dm on dm.th_id=th.th_id AND td.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date  
 $joinqry  GROUP BY  th.th_district,td.th_id,sh.sh_date ORDER BY ds.dst_id ASC";
-//echo $collrptarr;
-//AND th.th_id=105
+echo $collrptarr;
+//AND th.th_id=105 | 
 $dcollrpt=$dcobj->rawQuery($collrptarr);
 
   ?>
@@ -240,29 +240,28 @@ $dcollrpt=$dcobj->rawQuery($collrptarr);
 </thead>
 <tbody>
 <?php
-$counter=0;$ongttl=0;
-$grttl=0; $oftkt=0;$ttlnet=0;$ttlgst=0;
-$onttl=0;$ontkt=0;
+$counter=0;
 //print_r($dcollrpt);
+
 foreach($dcollrpt as $colrpt):
-//$net=$colrpt["admin"]-($colrpt["scnt"]?$colrpt["exp"]/$colrpt["scnt"]:$colrpt["exp"]);
 $net=$colrpt["admin"]-($colrpt["exp"]/$colrpt["scnt"]);
 $countar[$colrpt["dst_id"]]+=$colrpt["cnt"];
+
 $netar[$colrpt["dst_id"]]+=$net;
 $grsar[$colrpt["dst_id"]]+=$colrpt["ttl"];
 $shcnt[$colrpt["dst_id"]]+=$colrpt["shcnt"];
 $thcnt[$colrpt["dst_id"]]+=$colrpt["thcnt"];
-
-$theatres[$colrpt["dst_id"]]=Array("dist"=>$colrpt["th_district"]);
+$maxthcnt[$colrpt["dst_id"]][$colrpt["sh_date"]]+=$colrpt["thcnt"];
+$dist[$colrpt["dst_id"]]=Array("dist"=>$colrpt["th_district"],"distid"=>$colrpt["dst_id"],"mvid"=>$colrpt["mv_id"]);
 $grttl+=$colrpt["ttl"];
+
 endforeach;
-//print_r($theatres);exit;
-foreach($theatres as $id=>$th):
+foreach($dist as $id=>$ds):
 $counter++;?>
 <tr>
 <td style="text-align: right;"><?php echo $counter?></td>
-<td style="text-align: center;"><?php echo $th["dist"];?></td>
-<td style="text-align: right;"><?php echo $thcnt[$id];?></td>
+<td><a href="#" style="text-align: center;color: black;font-weight: 600;text-decoration: underline;text-decoration-color: #c30001;" class='openModal' data-id='<?php echo $ds["distid"]?>' data-dstnm='<?php echo $ds["dist"]?>' data-mvid='<?php echo $ds["mvid"]?>'><?php echo $ds["dist"]?> </a></td>
+<td style="text-align: right;"><?php echo $maxthcnt[$id]?max(array_values($maxthcnt[$id])):""; ?></td>
 <td style="text-align: right;"><?php echo $shcnt[$id];?></td>
 <td style="text-align: right;"><?php echo IND_money_format($countar[$id]);?></td>
 <td style="text-align: right;"><?php echo IND_money_format($netar[$id]);?></td>
@@ -314,6 +313,150 @@ echo $disbtn?"":"<button type='button' id='btnExcel' onclick='exportThis()' clas
 </div>
 <!-- /.content-wrapper -->
 
+
+<!-- MODAL THEATRES IN DISTRICT  -->
+
+
+<div class="modal fade " id="mdlShowTheatres" data-backdrop="static" data-keyboard="false" tabindex="-1" aria-labelledby="mdlShowTheatresLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title pull-left" id="mdlShowTheatresLabel"></h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+       
+      <table class="table table-bordered table-hover table-striped">
+  <thead class="thead-dark">
+    <tr style="background-color: #c30001;color: white;">
+      <th scope="col">#</th>
+      <th scope="col">Theatre</th>
+      <th scope="col">Shows</th>
+      <th scope="col">Audience</th>
+      <th scope="col">Net</th>
+      <th scope="col">Gross</th>
+
+    </tr>
+  </thead>
+  <tbody id="dispWrp">
+  </tbody>
+ 
+</table>
+
+
+<div class="clearfix"></div>
+
+  </div>
+  <div id="pageNot"></div>
+  <div class="modal-footer">
+        <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+      </div>
+      </div>
+      
+    </div>
+  </div>
+</div>
+
+<!-- END MODAL THEATRES IN DISTRICT  -->
+
+
 <?php footer();?>
+<script>
+  
+  // THEATRES IN DISTRICT
+
+  console.log("hiii");
+
+$(document).on("click",".openModal",function(evt){
+    evt.preventDefault();
+    // console.log(fdt,tdt);
+    console.log("hiii");
+
+    $("#dispWrp").html("");  
+     dstname=$(this).data("dstnm");
+
+$("#mdlShowTheatresLabel").html("Theatres in <b>"+dstname+"</b>");
+
+dstid=$(this).data("id");
+mvid=$(this).data("mvid");
+console.log(dstid);
+console.log(mvid);
+
+
+
+
+// $("#mdlShowTheatres").modal("show");
+
+     $.ajax({
+       url: '<?php echo ROOT?>ajax/theatre-ajax.php',
+       type: 'POST',
+       data: {"action": 'getDistrictTheatres',"dstid":dstid,"mvid":mvid,"fdt":"<?php echo $fdt_cnvt ?>","tdt":"<?php echo $tdt_cnvt ?>"}
+     })
+     .done(function(response) {
+        console.log(response);
+       
+      
+      });
+
+
+
+
+});
+    
+//     $.ajax({
+//       url: '<?php echo ROOT?>ajax/theatre-ajax.php',
+//       type: 'POST',
+//       data: {"action": 'get7shdetail',"thid":thid,"mvid":mvid,"curdate":"<?php echo $date?>"},
+//     })
+//     .done(function(response) {
+//       // console.log(response);
+//           // clicked=false;
+//           try{
+//           jsnresp=$.parseJSON(response);
+//           if(jsnresp.status=="done"){
+
+
+           
+//           $.each(jsnresp.data,function(index,elm){
+//             date=elm.dmdate;
+//             cnt=elm.cnt;
+//             scnt=elm.scnt;
+//             exp=elm.exp;
+//             ttl=elm.ttl;
+//             admin=elm.admin;
+//             net=admin-(exp/scnt);
+//             net = parseFloat(net).toFixed(2);
+//             ttl = parseFloat(ttl).toFixed(2)
+            
+//             // tr=$("<tr>").appendTo("#dispWrp");
+//             var tr = $("<tr>").attr({
+//                         "data-thid": thid,
+//                         "data-mvid": mvid,
+//                         "data-date": date
+//                     }).appendTo("#dispWrp");
+
+//             $("<td>").html(index+1).appendTo(tr);
+//             $("<td>").html(date).appendTo(tr);
+//             $("<td>").html(cnt).appendTo(tr);
+
+//             $("<td>").html(net).appendTo(tr);
+//             $("<td>").html(ttl+'<i class="icon fa fa-caret-down padicon"></i>').appendTo(tr);
+// });
+// if(jsnresp.data.length){
+// $("#mdlShowTheatres").modal("show");
+// }
+
+//         }else{
+// $("<div class='alert alert-danger'>Something went wrong</div>").appendTo("#pageNot");
+// }
+          
+// }catch(exp){
+// $("<div class='alert alert-danger'>Something went wrong</div>").appendTo("#pageNot");
+// }      
+//   }); 
+// });
+</script>
 
 
