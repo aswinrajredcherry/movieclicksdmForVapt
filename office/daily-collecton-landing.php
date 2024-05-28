@@ -600,7 +600,7 @@ foreach ($dstar as $key => $dst) {
     $("#dispWrp").html("");  
     thname=$(this).data("thname");
 
-    $("#mdlPrevCollectionLabel").html("Previous Collection at "+thname);
+    $("#mdlPrevCollectionLabel").html("Previous Collection at <b>"+thname+"</b>");
 
     thid=$(this).data("thid");
     mvid=$(this).data("mvid");
@@ -688,6 +688,7 @@ $(document).on("click","#dispWrp tr",function(){
       hedarw=$("<tr>").appendTo(chldtbl);
       // $("<th>").html("Si.No").appendTo(hedarw);
       $("<th>").html("Show Time").appendTo(hedarw);
+      $("<th>").html("Screen").appendTo(hedarw);
       $("<th>").html("Audience").appendTo(hedarw);
       $("<th>").html("Net").appendTo(hedarw);
       $("<th>").html("Gross").appendTo(hedarw);
@@ -702,7 +703,7 @@ $(document).on("click","#dispWrp tr",function(){
             ttl = parseFloat(ttl).toFixed(2)
                     var bdrow = $("<tr>").appendTo(chldtbl);
                     $("<td>").html(show.shtime).appendTo(bdrow);
-
+                    $("<td>").html(show.sc_name).appendTo(bdrow);
                     $("<td>").html(cnt).appendTo(bdrow);
                     $("<td>").html(net).appendTo(bdrow);  
                     $("<td>").html(ttl).appendTo(bdrow);
