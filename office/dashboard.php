@@ -287,7 +287,7 @@ $fstfrdy= date("w",strtotime($fshdt))==5?$fshdt:date("d-m-Y",strtotime('last Fri
 
 $curtmstp=strtotime($dmdt);
 $latfdrday= date('Y-m-d',(date("w",$curtmstp)==5?$curtmstp:strtotime('last Friday',$curtmstp)) );
-$latthrsday= date('Y-m-d',(date("w",$curtmstp)==4?$curtmstp:strtotime('last Thursday',$curtmstp)) );
+$latthrsday= date('Y-m-d',strtotime('last Thursday',$curtmstp));
 // echo $latthrsday;
 $nxtmstmp=strtotime($latfdrday+"7 Days");
 $nxtthsday=date('Y-m-d',($nxtmstmp>$curtmstp?$curtmstp:$nxtmstmp));
@@ -325,8 +325,8 @@ $curwkobj->join("mv_movie mv","mv.mv_id = sh.mv_id");
 $curwkobj->join("mv_class cl","cl.cl_id = td.cl_id");
 $curwkobj->join("mv_dcrmaster dm","dm.dist_id = td.dist_id AND td.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date AND sh.th_id=dm.th_id","LEFT");
 $curwkobj->where("mv.mv_id","$_COOKIE[movieid]");
-$curwkobj->where("sh.sh_date","$latthrsday",">=");
-$curwkobj->where("sh.sh_date","$nxtthsday","<=");
+$curwkobj->where("sh.sh_date",$latthrsday,">=");
+$curwkobj->where("sh.sh_date",$nxtthsday,"<=");
 $shreslt=$curwkobj->get("mv_ticket td",null,"COUNT(sh.sh_id) as scnt,COUNT(DISTINCT sh.sh_id) as showcnt,COUNT(DISTINCT sh.sc_id) as sccnt,SUM(cl.cl_count) as cnt,COUNT(DISTINCT sh.th_id) as thcnt,SUM(td_cnt*td_admin) AS admin,SUM(td.td_cnt) AS aud,SUM(td.td_total*td.td_cnt) AS gross,SUM((td.td_admin*td.td_cnt)) AS net,SUM(dm.dm_bata+dm.dm_kfc) AS totot,dm.dm_percent,sh.sh_date");
 // echo $curwkobj->getLastQuery();
 foreach($shreslt as $shr){
