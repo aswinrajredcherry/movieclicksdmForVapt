@@ -57,10 +57,15 @@ otable=$('#tblDcm').DataTable({
 "autoWidth": false,
 "pageLength": 100,
 "aaSorting": []
-});    
+
+});  
+otable.on('order.dt search.dt', function () {
+    otable.column(0, { search: 'applied', order: 'applied' }).nodes().each(function (cell, i) {
+        cell.innerHTML = i + 1;
+    });
+}).draw();
+
 var rptdt="<?php echo date("d-m-Y",strtotime($date));?>";
-
-
 /*DATEPAGINATOR*/
 var options = {
 highlightToday: true,
@@ -506,7 +511,7 @@ foreach ($dstar as $key => $dst) {
   </div>
 </div>
 
-<!-- END MODAL PREVIOUSCOLLECTION DETAILS  -->
+<!-- END MODAL PREVIOUS COLLECTION DETAILS  -->
 
 <!-- MODAL SHOW DETAILS AND EDIT -->
 
@@ -589,7 +594,7 @@ foreach ($dstar as $key => $dst) {
 <?php footer();?>
 <script>
 
-  // PREVIOUS 7 DAYS COLLECTION
+  // PREVIOUS DAYS COLLECTION
 
 
     $(document).on("click",".openModal",function(evt){
@@ -606,17 +611,14 @@ foreach ($dstar as $key => $dst) {
     $.ajax({
       url: '<?php echo ROOT?>ajax/theatre-ajax.php',
       type: 'POST',
-      data: {"action": 'get7shdetail',"thid":thid,"mvid":mvid,"curdate":"<?php echo $date?>"},
+      data: {"action": 'getPrevCollection',"thid":thid,"mvid":mvid,"curdate":"<?php echo $date?>"},
     })
     .done(function(response) {
       // console.log(response);
           // clicked=false;
           try{
           jsnresp=$.parseJSON(response);
-          if(jsnresp.status=="done"){
-
-
-           
+          if(jsnresp.status=="done"){    
           $.each(jsnresp.data,function(index,elm){
             date=elm.dmdate;
             cnt=elm.cnt;

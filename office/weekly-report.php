@@ -24,6 +24,8 @@ color: #4a4a4a;margin: 10px 0px;font-size: 12px;
 padding-left: 10px;}
 .dropleft{right: 100%!important;left: auto!important;top: -10px!important;}
 .padicon{float: right;color: #811;}
+.table-child th{background-color: #b83132;color:#fff;font-size: 15px;padding: 5px;}
+.table-child td{padding: 5px;font-size: 12px;border-bottom: 1px dashed #c1c1c1 !important;}
 #weekTbdy tr{cursor: pointer;}
 </style>
 <script src="<?php echo ROOT?>js/bootstrap-datepaginator.js"></script>
@@ -123,7 +125,7 @@ $curwkobj->where("mv.mv_id","$_COOKIE[movieid]");
 $curwkobj->where("sh.sh_date","$latfdrday",">=");
 $curwkobj->where("sh.sh_date","$nxtthsday","<=");
 $shreslt=$curwkobj->get("mv_ticket td",null,"COUNT(sh.sh_id) as scnt,COUNT(DISTINCT sh.sh_id) as showcnt,COUNT(DISTINCT sh.sc_id) as sccnt,SUM(cl.cl_count) as cnt,COUNT(DISTINCT sh.th_id) as thcnt,SUM(td_cnt*td_admin) AS admin,SUM(td.td_cnt) AS aud,SUM(td.td_total*td.td_cnt) AS gross,SUM((td.td_admin*td.td_cnt)) AS net,SUM(dm.dm_bata+dm.dm_kfc) AS totot,dm.dm_percent,sh.sh_date");
-//echo $curwkobj->getLastQuery();
+// echo $curwkobj->getLastQuery();
 foreach($shreslt as $shr){
 $net=$shr["net"];
 $scnt=$shr["scnt"];
@@ -138,10 +140,9 @@ $dtgross[$shr["sh_date"]]+=($shr["gross"]);
 // $dtnet[$shr["sh_date"]]+=($net-$otamt);
 $dtnet[$shr["sh_date"]]+=($shr["admin"]);
 $share[$shr["sh_date"]]+=(($net-$otamt)*($prc/100));
-// if($shr["cnt"]<=0){
-//  $showocc=false;   
-// }
+
 }
+// print_r($share);
 ?>
 <div class="row">
 <div class="col-xs-12">
@@ -159,7 +160,8 @@ $share[$shr["sh_date"]]+=(($net-$otamt)*($prc/100));
 <thead>
 <tr>
 <th>Date</th>    
-<th>Theatres</th>  
+<th>Theatres</th>
+<th>Screens</th>  
 <th>Shows</th> 
 <th>Audience</th>
 <th>Gross</th> 
@@ -171,6 +173,8 @@ $share[$shr["sh_date"]]+=(($net-$otamt)*($prc/100));
 <tbody>
 <?php
 $tottheatre=0;
+$totscreen=0;
+
 $totshows=0;
 $totaudience=0;
 $totgross=0;
@@ -180,18 +184,23 @@ for($i=0;$i<=6;$i++){
 $curwdy=date("D : d",strtotime($latfdrday."+$i Day"));
 $date=$share?array_keys($share)[$i]:date("d-m-Y");
 $prvdythcnt=$dythtr;
+$prvdysccnt=$dyscrn;
 $prvdyshcnt=$dyshowcnt;
 $prvdyaudcnt=$dyaudcnt;
 $prvdygrs=$dygrs;
 $prvdynet=$dynt;
 $prvdyshr=$dyshare;
 $dythtr=0;
+$dyscrn=0;
+
 $dyshowcnt=0;
 $dyaudcnt=0;
 $dyshare=0;  
 $dygrs=0;
 $dynt=0;
 $dythtr=$dtth[$date]?$dtth[$date]:'0';
+$dyscrn=$dtsc[$date]?$dtsc[$date]:'0';
+
 $dyshowcnt=$dtshow[$date]?$dtshow[$date]:'0';
 $dyaudcnt=$dtaud[$date]?$dtaud[$date]:'0';
 $dyshare=$share[$date]?$share[$date]:'0';  
@@ -201,11 +210,15 @@ $net=$dtnet[$date]?$dtnet[$date]/100000:'0';
 $gross=$dtgross[$date]?$dtgross[$date]/100000:'0';
 $shr=$share[$date]?$share[$date]/100000:'0';
 $tottheatre+=$dtth[$date];
+$totscreen+=$dtsc[$date];
+
 $totshows+=$dtshow[$date];
 $totaudience+=$dtaud[$date];
 $totgross+=IND_money_format(round($gross,2));
 $totnet+=IND_money_format(round($net,2));
 $totshare+=IND_money_format(round($shr,2));
+$scdyprc=$prvdythcnt?((($dyscrn-$prvdysccnt)/$prvdysccnt)*100):0;
+$scdyprc="<span style='margin-left:10px;font-size:10px;".($scdyprc>0?"color:#28c31a;'>":"color:#c31a1a;'>").(round($scdyprc,2))." %</span>";
 $thdyprc=$prvdythcnt?((($dythtr-$prvdythcnt)/$prvdythcnt)*100):0;
 $thdyprc="<span style='margin-left:10px;font-size:10px;".($thdyprc>0?"color:#28c31a;'>":"color:#c31a1a;'>").(round($thdyprc,2))." %</span>";
 $shcntdyprc=$prvdyshcnt?((($dyshowcnt-$prvdyshcnt)/$prvdyshcnt)*100):0;
@@ -222,6 +235,7 @@ $netdyprc="<span style='margin-left:10px;font-size:10px;".($netdyprc>0?"color:#2
 <tr>
 <td><a href="<?php echo $date?ADMINROOT."daily-collection/$date":"javascript:void(0)"?>"><?php echo $curwdy?></a></td>
 <td><?php echo $dtth[$date]?$dtth[$date]."<small>$thdyprc </small>":'0'?></td>
+<td><?php echo $dtsc[$date]?$dtsc[$date]."<small>$scdyprc </small>":'0'?></td>
 <td><?php echo $dtshow[$date]?$dtshow[$date]."<small>$shcntdyprc </small>":'0'?></td>
 <td><?php echo $dtaud[$date]?number_format($dtaud[$date],2)."<small>$auddyprc </small>":'0'?></td>
 <td><?php echo $gross?IND_money_format(round($gross,2))." L"."<small>$grossdyprc </small>":'0L';?></td>
@@ -233,6 +247,7 @@ $netdyprc="<span style='margin-left:10px;font-size:10px;".($netdyprc>0?"color:#2
 <tfoot>
 <th colspan="2">Total</th>
 
+<th><?php echo $totscreen?></th>
 <th><?php echo $totshows?></th>
 <th><?php echo number_format($totaudience,2)?></th>
 <th><?php echo $totgross?$totgross." L":'0L';?></th>
@@ -280,13 +295,14 @@ $curwkobj->where("mv.mv_id","$_COOKIE[movieid]");
 $curwkobj->where("sh.sh_date",$allsql,"<");
 $curwkobj->join("mv_class cl","cl.cl_id = td.cl_id");
 $curwkobj->join("mv_dcrmaster dm","dm.dist_id = td.dist_id AND td.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date AND sh.th_id=dm.th_id","LEFT");
-$shreslt=$curwkobj->get("mv_ticket td",null,"COUNT(sh.sh_id) as scnt,COUNT(DISTINCT sh.sh_id) as showcnt,SUM(cl.cl_count) as cnt,COUNT(DISTINCT sh.th_id) as thcnt,SUM(td_cnt*td_admin) AS admin,SUM(td.td_cnt) AS aud,SUM(td.td_total*td.td_cnt) AS gross,SUM((td.td_admin*td.td_cnt)) AS net,SUM(dm.dm_bata+dm.dm_kfc) AS totot,dm.dm_percent,sh.sh_date,dm.dm_id");
-//echo $curwkobj->getLastQuery();
+$shreslt=$curwkobj->get("mv_ticket td",null,"COUNT(sh.sh_id) as scnt,COUNT(DISTINCT sh.sc_id) as sccnt,COUNT(DISTINCT sh.sh_id) as showcnt,SUM(cl.cl_count) as cnt,COUNT(DISTINCT sh.th_id) as thcnt,SUM(td_cnt*td_admin) AS admin,SUM(td.td_cnt) AS aud,SUM(td.td_total*td.td_cnt) AS gross,SUM((td.td_admin*td.td_cnt)) AS net,SUM(dm.dm_bata+dm.dm_kfc) AS totot,dm.dm_percent,sh.sh_date,dm.dm_id");
+// echo $curwkobj->getLastQuery();
 foreach($shreslt as $shr){
 $wnet=$shr["net"];
 $wkotamt=$shr["scnt"]?$shr["totot"]/$shr["scnt"]:$shr["totot"];
 $wkprc=$shr["dm_percent"];
 $wkth[$shr["sh_date"]]+=($shr["thcnt"]);
+$wksc[$shr["sh_date"]]+=($shr["sccnt"]);
 $wkshow[$shr["sh_date"]]+=($shr["showcnt"]);
 $wkcnt[$shr["sh_date"]]+=($shr["cnt"]);
 $wkaud[$shr["sh_date"]]+=($shr["aud"]);
@@ -319,7 +335,8 @@ $ffdtime=strtotime($fstfrdy);
 <thead>
 <tr>
 <th>Week</th>    
-<th>Theatres</th>    
+<th>Theatres</th>  
+<th>Screens</th>    
 <th>Shows</th> 
 <th>Audience</th> 
 <th>Gross</th> 
@@ -338,24 +355,30 @@ $alnet=0;
 $ffdtime+=604800;
 $curwk++;
 $prvthcnt=$wkthtr;
+$prvsccnt=$wkscrn;
+
 $prvshcnt=$wkshowcnt;
 $prvaudcnt=$wkaudcnt;
 $prvgrs=$wkgrs;
 $prvnet=$wknt;
 $prvshr=$wshare;
 $wkthtr=0;
+$wkscrn=0;
 $wkshowcnt=0;
 $wkaudcnt=0;
 $wshare=0;	
 $wkgrs=0;
 $wknt=0;
 $wkarr=Array();
+
 foreach($wkshow as $tmstmp=> $crwk){
 if(strtotime($tmstmp)<$ffdtime){
 array_push($wkarr,$wkth[$tmstmp]);
 $wkthtr=max($wkarr);
 // $wkthtr+=$wkth[$tmstmp]?$wkth[$tmstmp]:0;
 unset($wkth[$tmstmp]);	
+$wkscrn+=$wksc[$tmstmp]?$wksc[$tmstmp]:0;
+unset($wksc[$tmstmp]);
 $wkshowcnt+=$wkshow[$tmstmp]?$wkshow[$tmstmp]:0;
 unset($wkshow[$tmstmp]);
 $wkaudcnt+=$wkaud[$tmstmp]?$wkaud[$tmstmp]:0;
@@ -364,8 +387,11 @@ $wkgrs+=$wkgross[$tmstmp]?$wkgross[$tmstmp]:0;
 unset($wkgross[$tmstmp]);
 $wknt+=$wknet[$tmstmp]?$wknet[$tmstmp]:0;
 unset($wknet[$tmstmp]);
+// print_r($wkshare[$tmstmp]);
 $wshare+=$wkshare[$tmstmp]?$wkshare[$tmstmp]:0;
 unset($wkshare[$tmstmp]);
+
+
 }
 }
 $wkgr=$wkgrs?$wkgrs/100000:'0';
@@ -373,6 +399,8 @@ $wnt=$wknt?$wknt/100000:'0';
 $wksh=$wshare?$wshare/100000:'0';
 $thprc=$prvthcnt?((($wkthtr-$prvthcnt)/$prvthcnt)*100):0;
 $thprc="<span style='margin-left:10px;font-size:10px;".($thprc>0?"color:#28c31a;'>":"color:#c31a1a;'>").(round($thprc,2))." %</span>";
+$scprc=$prvsccnt?((($wkscrn-$prvsccnt)/$prvsccnt)*100):0;
+$scprc="<span style='margin-left:10px;font-size:10px;".($scprc>0?"color:#28c31a;'>":"color:#c31a1a;'>").(round($scprc,2))." %</span>";
 $shprc=$prvshcnt?((($wkshowcnt-$prvshcnt)/$prvshcnt)*100):0;
 $shprc="<span style='margin-left:10px;font-size:10px;".($shprc>0?"color:#28c31a;'>":"color:#c31a1a;'>").(round($shprc,2))." %</span>";
 $audprc=$prvaudcnt?((($wkaudcnt-$prvaudcnt)/$prvaudcnt)*100):0;
@@ -384,32 +412,28 @@ $netprc="<span style='margin-left:10px;font-size:10px;".($netprc>0?"color:#28c31
 $shrprc=$prvshr?((($wshare-$prvshr)/$prvshr)*100):0;
 $shrprc="<span style='margin-left:10px;font-size:10px;".($shrprc>0?"color:#28c31a;'>":"color:#c31a1a;'>").(round($shrprc,2))." %</span>";
 ?>
-<tr>
 
-<td><?php  
-echo "Week : $curwk";
-?></td>	
+<tr id="drpdown" data-mvid=<?php echo "$_COOKIE[movieid]" ?> data-wkstart='<?php echo date("Y-m-d",$ffdtime-604800); ?>' data-wkend='<?php echo date("Y-m-d",($ffdtime)); ?>' >
+
+<td><?php echo "Week : $curwk"; ?></td>	
 <td><?php echo $wkthtr."<small>$thprc </small>"?></td>	
+<td><?php echo $wkscrn."<small>$scprc </small>"?></td>	
 <td><?php echo $wkshowcnt."<small>$shprc </small>"?></td>	
 <td><?php echo number_format($wkaudcnt,2)."<small>$audprc </small>"?></td>	
 <td><?php echo $wkgr?IND_money_format(round($wkgr,2))." L"."<small>$grsprc </small>":'0L';?></td>	
 <td><?php echo $wnt?IND_money_format(round($wnt,2))." L"."<small>$netprc </small>":'0L';?></td>
 <td><?php echo $wksh?IND_money_format(round($wksh,2))." L"."<small>$shrprc </small>":'0L';?><i class="icon fa fa-caret-down padicon"></i></td>	
 </tr>
-</tbody><?php
-}
 
-?>	
+<?php } ?>	
+</tbody>
 <?php
 
  }  else { 
 $disbtn=true; 
 ?>
 <div class="clearfix"></div>
-<!-- <div class="callout callout-danger row">
-<h4><i class="icon fa fa-warning"></i> Alert!</h4>
-Oops No Report
-</div><br> -->
+
 <?php
  } 
 ?>
@@ -431,4 +455,64 @@ Oops No Report
 
   
 
-<?php footer();
+<?php footer();?>
+<script>
+  
+$(document).on("click","#weekTbdy #drpdown",function(){ 
+   
+   var tr = $(this);
+   var mvid = $(this).data("mvid");
+   var wkstart = tr.data("wkstart");
+   var wkend = tr.data("wkend");
+
+
+   if($(this).hasClass("iamparent")){
+     $(this).next(".iamchild").remove();
+   }
+   else{
+
+     $.ajax({
+       url: '<?php echo ROOT?>ajax/theatre-ajax.php',
+       type: 'POST',
+       data: {"action": 'getWeekdates', "wkstart": wkstart, "mvid": mvid, "wkend": wkend},
+   })
+   .done(function(response) {
+     jsnresp=$.parseJSON(response);
+     chldrw=$("<tr class='iamchild'>").insertAfter(tr);
+     chldcel=$("<td>").appendTo(chldrw);
+     chldcel=$("<td colspan='7'>").appendTo(chldrw);
+     chldtbl=$("<table class='table table-child'>").appendTo(chldcel);
+     hedarw=$("<tr>").appendTo(chldtbl);
+     // $("<th>").html("Si.No").appendTo(hedarw);
+     $("<th>").html("Date").appendTo(hedarw);
+     $("<th>").html("Theatres").appendTo(hedarw);
+     $("<th>").html("Screens").appendTo(hedarw);
+     $("<th>").html("Shows").appendTo(hedarw);
+     $("<th>").html("Audience").appendTo(hedarw);
+     $("<th>").html("Gross").appendTo(hedarw);
+     $("<th>").html("Net").appendTo(hedarw);
+     $("<th>").html("Share").appendTo(hedarw);
+
+console.log(response)
+     $.each(jsnresp.data, function(index,wkdt) {
+            gross=(wkdt.gross?wkdt.gross/100000:'0').toFixed(2);
+            net=(wkdt.net?wkdt.net/100000:'0').toFixed(2);
+            share=(wkdt.share?wkdt.share/100000:'0').toFixed(2);
+
+                   var bdrow = $("<tr>").appendTo(chldtbl);
+                   $("<td>").html(wkdt.dates).appendTo(bdrow);
+                   $("<td>").html(wkdt.theatres).appendTo(bdrow);
+                   $("<td>").html(wkdt.screens).appendTo(bdrow);
+                   $("<td>").html(wkdt.shows).appendTo(bdrow);
+                   $("<td>").html(wkdt.audience).appendTo(bdrow);  
+                   $("<td>").html(gross+" L").appendTo(bdrow);
+                   $("<td>").html(net+" L").appendTo(bdrow);
+                   $("<td>").html(share+" L").appendTo(bdrow); 
+
+               });
+   });
+
+         }
+   $(this).toggleClass("iamparent");
+ });
+</script>
