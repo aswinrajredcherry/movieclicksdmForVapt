@@ -141,7 +141,7 @@ zn.zn_name,dm.dist_id FROM mv_zone zn LEFT JOIN mv_theatre th ON zn.zn_id = th.t
 LEFT JOIN mv_show sh ON sh.th_id=th.th_id AND sh.sh_date  >= '$fdt_cnvt' AND sh.sh_date  <= '$tdt_cnvt' AND sh.mv_id='$_COOKIE[movieid]' LEFT JOIN  mv_ticket td  ON th.th_id=td.th_id AND td.sh_id=sh.sh_id 
 AND td.mv_id='$_COOKIE[movieid]' LEFT JOIN mv_dcrmaster dm on dm.dist_id = td.dist_id AND td.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date AND sh.th_id=dm.th_id 
 $joinqry  GROUP BY th.th_zone,dm.dm_percent,dm.dm_date ORDER BY sh.sh_date,zn.zn_id ASC";
-//echo $collrptarr;
+// echo $collrptarr;
 
 $dcollrpt=$dcobj->rawQuery($collrptarr);
 //print_r($collrptarr);
