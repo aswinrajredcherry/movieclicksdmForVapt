@@ -134,7 +134,7 @@ $dcollrpt=$dcobj->rawQuery($collrptarr);
 <thead>
 <tr>
 <th width="5%" >Si NO</th>
-<th width="15%" >District</th>
+<th width="15%" >Zone</th>
 <th width="10%" style="text-align: right;">Audience</th>
 <th width="10%" style="text-align: right;">Net</th>
 <th width="10%" style="text-align: right;">Gross</th>
