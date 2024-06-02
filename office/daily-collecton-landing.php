@@ -36,10 +36,14 @@ background-color: #c30001;
 </style>
 <script src="<?php echo ROOT?>js/bootstrap-datepaginator.js"></script>
 <link rel="stylesheet" href="<?php echo ROOT?>plugins/datatables/dataTables.bootstrap.css">
+<link rel="stylesheet" type="text/css" href="<?php echo ROOT?>plugins/datatables/button-datatables.min.css"/> 
+
 <link rel="stylesheet" href="<?php echo ROOT?>css/flatpickr.css"/>
+<script src="<?php echo ROOT?>plugins/datatables/button.datatables.min.js"></script>
 
 <script src="<?php echo ROOT?>plugins/datatables/jquery.dataTables.min.js"></script>
 <script src="<?php echo ROOT?>plugins/datatables/dataTables.bootstrap.min.js"></script>
+
 <script src="<?php echo ROOT?>js/flatpickr.js"></script>
 
 <script>
@@ -48,6 +52,8 @@ $(document).ready(function(){
     noCalendar: true,
     dateFormat: "h:i K",
     disableMobile:true});
+  var clmnames = ['Si No', 'Zone', 'District', 'Town', 'Theatre', 'Audience',"Shows", 'Net', "Gross", "Occupancy", "GST", "Bata", "KFC", "Action"];   
+ 
 otable=$('#tblDcm').DataTable({
 "paging": true,
 "lengthChange": false,
@@ -56,7 +62,18 @@ otable=$('#tblDcm').DataTable({
 "info": true,
 "autoWidth": false,
 "pageLength": 100,
-"aaSorting": []
+"aaSorting": [],
+"dom": 'Bfrtip',
+"buttons": [
+            {
+                extend: 'colvis',
+                text: 'Filter by Column',
+                columns: ':not(.no-export)',
+                columnText: function(dt, idx, title) {
+                    return clmnames[idx];
+                }
+            }
+        ]
 
 });  
 otable.on('order.dt search.dt', function () {
@@ -64,6 +81,8 @@ otable.on('order.dt search.dt', function () {
         cell.innerHTML = i + 1;
     });
 }).draw();
+
+
 
 var rptdt="<?php echo date("d-m-Y",strtotime($date));?>";
 /*DATEPAGINATOR*/
