@@ -355,7 +355,7 @@ $curwkobj->where("mv.mv_id","$_COOKIE[movieid]");
 $curwkobj->where("sh.sh_date",$allsql,"<");
 $curwkobj->join("mv_class cl","cl.cl_id = td.cl_id");
 $curwkobj->join("mv_dcrmaster dm","dm.dist_id = td.dist_id AND td.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date AND sh.th_id=dm.th_id","LEFT");
-$shreslt=$curwkobj->get("mv_ticket td",null,"COUNT(sh.sh_id) as scnt,COUNT(DISTINCT sh.sh_id) as showcnt,SUM(cl.cl_count) as cnt,COUNT(DISTINCT sh.th_id) as thcnt,SUM(td_cnt*td_admin) AS admin,SUM(td.td_cnt) AS aud,SUM(td.td_total*td.td_cnt) AS gross,SUM((td.td_admin*td.td_cnt)) AS net,SUM(dm.dm_bata+dm.dm_kfc) AS totot,dm.dm_percent,sh.sh_date,dm.dm_id");
+$shreslt=$curwkobj->get("mv_ticket td",null,"COUNT(sh.sh_id) as scnt,COUNT(DISTINCT sh.sc_id) as sccnt,COUNT(DISTINCT sh.sh_id) as showcnt,SUM(cl.cl_count) as cnt,COUNT(DISTINCT sh.th_id) as thcnt,SUM(td_cnt*td_admin) AS admin,SUM(td.td_cnt) AS aud,SUM(td.td_total*td.td_cnt) AS gross,SUM((td.td_admin*td.td_cnt)) AS net,SUM(dm.dm_bata+dm.dm_kfc) AS totot,dm.dm_percent,sh.sh_date,dm.dm_id");
 //echo $curwkobj->getLastQuery();
 if($curwkobj->count>0){
 foreach($shreslt as $shr){
@@ -363,6 +363,8 @@ $wnet=$shr["net"];
 $wkotamt=$shr["scnt"]?$shr["totot"]/$shr["scnt"]:$shr["totot"];
 $wkprc=$shr["dm_percent"];
 $wkth[$shr["sh_date"]]+=($shr["thcnt"]);
+$wksc[$shr["sh_date"]]+=($shr["sccnt"]);
+
 $wkshow[$shr["sh_date"]]+=($shr["showcnt"]);
 $wkcnt[$shr["sh_date"]]+=($shr["cnt"]);
 $wkaud[$shr["sh_date"]]+=($shr["aud"]);
@@ -385,7 +387,8 @@ $ffdtime=strtotime($fstfrdy);
 <tr style="background: #c30001;color: white;">
 
 <th>Week</th>    
-<th>Theatres</th>    
+<th>Theatres</th> 
+<th>Screens</th>    
 <th>Shows</th> 
 <th>Audience</th> 
 <th>Gross</th> 
@@ -403,24 +406,34 @@ $alnet=0;
 $ffdtime+=604800;
 $curwk++;
 $prvthcnt=$wkthtr;
+$prvsccnt=$wkscrn;
+
 $prvshcnt=$wkshowcnt;
 $prvaudcnt=$wkaudcnt;
 $prvgrs=$wkgrs;
 $prvnet=$wknt;
 $prvshr=$wshare;
 $wkthtr=0;
+$wkscrn=0;
+
 $wkshowcnt=0;
 $wkaudcnt=0;
 $wshare=0;  
 $wkgrs=0;
 $wknt=0;
 $wkarr=Array();
+$wkscar=Array();
+
 foreach($wkshow as $tmstmp=> $crwk){
 if(strtotime($tmstmp)<$ffdtime){
 array_push($wkarr,$wkth[$tmstmp]);
 $wkthtr=max($wkarr);
-// $wkthtr+=$wkth[$tmstmp]?$wkth[$tmstmp]:0;
 unset($wkth[$tmstmp]);  
+
+array_push($wkscar,$wksc[$tmstmp]);
+$wkscrn=max($wkscar);
+unset($wksc[$tmstmp]); 
+
 $wkshowcnt+=$wkshow[$tmstmp]?$wkshow[$tmstmp]:0;
 unset($wkshow[$tmstmp]);
 $wkaudcnt+=$wkaud[$tmstmp]?$wkaud[$tmstmp]:0;
@@ -436,6 +449,8 @@ unset($wkshare[$tmstmp]);
 $wkgr=$wkgrs?$wkgrs/100000:'0';
 $wnt=$wknt?$wknt/100000:'0';
 $wksh=$wshare?$wshare/100000:'0';
+$scprc=$prvsccnt?((($wkscrn-$prvsccnt)/$prvsccnt)*100):0;
+$scprc="<span style='margin-left:10px;font-size:10px;".($scprc>0?"color:#28c31a;'>":"color:#c31a1a;'>").(round($scprc,2))."%</span>";
 $thprc=$prvthcnt?((($wkthtr-$prvthcnt)/$prvthcnt)*100):0;
 $thprc="<span style='margin-left:10px;font-size:10px;".($thprc>0?"color:#28c31a;'>":"color:#c31a1a;'>").(round($thprc,2))."%</span>";
 $shprc=$prvshcnt?((($wkshowcnt-$prvshcnt)/$prvshcnt)*100):0;
@@ -454,7 +469,9 @@ $shrprc="<span style='margin-left:10px;font-size:10px;".($shrprc>0?"color:#28c31
 <td><div style="width: 55px;"><?php  
 echo "Week : $curwk";
 ?></div></td> 
-<td><?php echo $wkthtr."<small>$thprc </small>"?></td>  
+<td><?php echo $wkscrn."<small>$thprc </small>"?></td>
+<td><?php echo $wkthtr."<small>$scprc </small>"?></td>  
+
 <td><?php echo $wkshowcnt."<small>$shprc </small>"?></td> 
 <td><?php echo number_format($wkaudcnt,2)."<small>$audprc </small>"?></td> 
 <td><?php echo $wkgr?IND_money_format(round($wkgr,2))."L"."<small>$grsprc </small>":'0L';?></td> 
@@ -475,6 +492,7 @@ echo "Week : $curwk";
 <tr style="background: #c30001;color: white;">
 <th >Date</th>    
 <th >Theatres</th>  
+<th >Screens</th>  
 <th >Shows</th> 
 <th >Audience</th>
 <th >Gross</th> 
@@ -486,6 +504,8 @@ echo "Week : $curwk";
 <tbody>
 <?php
 $tottheatre=0;
+$totscreens=0;
+
 $totshows=0;
 $totaudience=0;
 $totgross=0;
@@ -494,6 +514,8 @@ $totshare=0;
 
 $lpfdt=$dtth?array_keys($dtth)[0]:date("d-m-Y");
 $dythtr=$dtth[$lpfdt]?$dtth[$lpfdt]:'0';
+$dyscrn=$dtsc[$lpfdt]?$dtsc[$lpfdt]:'0';
+
 $dyshowcnt=$dtshow[$lpfdt]?$dtshow[$lpfdt]:'0';
 $dyaudcnt=$dtaud[$lpfdt]?$dtaud[$lpfdt]:'0';
 $dyshare=$share[$lpfdt]?$share[$lpfdt]:'0';  
@@ -507,18 +529,24 @@ $curwdy=date("D: d",strtotime($date));
 //$curwdy=date("D : d",strtotime($latfdrday."+$i Day"));
 
 $prvdythcnt=$dythtr;
+$prvdysccnt=$dyscrn;
+
 $prvdyshcnt=$dyshowcnt;
 $prvdyaudcnt=$dyaudcnt;
 $prvdygrs=$dygrs;
 $prvdynet=$dynt;
 $prvdyshr=$dyshare;
 $dythtr=0;
+$dyscrn=0;
+
 $dyshowcnt=0;
 $dyaudcnt=0;
 $dyshare=0;  
 $dygrs=0;
 $dynt=0;
 $dythtr=$dtth[$date]?$dtth[$date]:'0';
+$dyscrn=$dtsc[$date]?$dtsc[$date]:'0';
+
 $dyshowcnt=$dtshow[$date]?$dtshow[$date]:'0';
 $dyaudcnt=$dtaud[$date]?$dtaud[$date]:'0';
 $dyshare=$share[$date]?$share[$date]:'0';  
@@ -528,6 +556,8 @@ $net=$dtnet[$date]?$dtnet[$date]/100000:'0';
 $gross=$dtgross[$date]?$dtgross[$date]/100000:'0';
 $shr=$share[$date]?$share[$date]/100000:'0';
 $tottheatre+=$dtth[$date];
+$totscreens+=$dtsc[$date];
+
 $totshows+=$dtshow[$date];
 $totaudience+=$dtaud[$date];
 $totgross+=IND_money_format(round($gross,2));
@@ -535,6 +565,8 @@ $totnet+=IND_money_format(round($net,2));
 $totshare+=IND_money_format(round($shr,2));
 $thdyprc=$prvdythcnt?((($dythtr-$prvdythcnt)/$prvdythcnt)*100):0;
 $thdyprc="<span style='margin-left:10px;font-size:10px;".($thdyprc>0?"color:#28c31a;'>":"color:#c31a1a;'>").(round($thdyprc,2))."%</span>";
+$scdyprc=$prvdysccnt?((($dyscrn-$prvdysccnt)/$prvdysccnt)*100):0;
+$scdyprc="<span style='margin-left:10px;font-size:10px;".($scdyprc>0?"color:#28c31a;'>":"color:#c31a1a;'>").(round($scdyprc,2))."%</span>";
 $shcntdyprc=$prvdyshcnt?((($dyshowcnt-$prvdyshcnt)/$prvdyshcnt)*100):0;
 $shcntdyprc="<span style='margin-left:10px;font-size:10px;".($shcntdyprc>0?"color:#28c31a;'>":"color:#c31a1a;'>").(round($shcntdyprc,2))."%</span>";
 $auddyprc=$prvdyaudcnt?((($dyaudcnt-$prvdyaudcnt)/$prvdyaudcnt)*100):0;
@@ -550,6 +582,8 @@ $netdyprc="<span style='margin-left:10px;font-size:10px;".($netdyprc>0?"color:#2
 <tr>
 <td><div style="width:52px"><a href="<?php echo ADMINROOT?>daily-collection/<?php echo $date?>"><?php echo $curwdy?></a></div></td>
 <td><?php echo $dtth[$date]?$dtth[$date]."<small>$thdyprc </small>":'0'?></td>
+<td><?php echo $dtsc[$date]?$dtsc[$date]."<small>$scdyprc </small>":'0'?></td>
+
 <td><?php echo $dtshow[$date]?$dtshow[$date]."<small>$shcntdyprc </small>":'0'?></td>
 <td><?php echo $dtaud[$date]?number_format($dtaud[$date],2)."<small>$auddyprc </small>":'0'?></td>
 <td><?php echo $gross?IND_money_format(round($gross,2))."L"."<small>$grossdyprc </small>":'0L';?></td>
