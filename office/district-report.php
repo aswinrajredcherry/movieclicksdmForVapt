@@ -27,7 +27,9 @@ $fdt = $dtarr[0]?$dtarr[0]:date("d-m-Y",strtotime("-7 day". $tdt));
 <link rel="stylesheet" href="<?php echo ROOT?>css/flatpickr.min.css">
 <script src="<?php echo ROOT?>js/flatpickr.min.js"></script>
 <script>
-  $(document).on("click","#btnExcel",function () { });
+
+// EXCEL FOR DISTRICT REPORT
+$(document).on("click","#btnExcel",function () { });
 var exportThis = (function () {  
             var uri = 'data:application/vnd.ms-excel;base64,',  
                 template = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"  xmlns="http://www.w3.org/TR/REC-html40"><head> <!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets> <x:ExcelWorksheet><x:Name>{worksheet}</x:Name> <x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions> </x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook> </xml><![endif]--></head><body> <table>{table}</table><div style="text-align:center"><h4>Solution by <span style="color:red;"> MovieClicks</span></h4></div><div style="text-align:center"><small>Powered by Integrated Redcherry Solutions</small></div></body></html>',  
@@ -39,6 +41,24 @@ var exportThis = (function () {
                 }  
             return function () {  
                 var ctx = { worksheet:'district-report'|| 'Worksheet', table: document.getElementById("tblDcm").innerHTML }  
+                window.location.href = uri + base64(format(template, ctx))  
+            }  
+        })();
+
+// EXCEL FOR DISTRICT THEATRES
+
+$(document).on("click","#btnDist",function () { });
+var exportThis = (function () {  
+            var uri = 'data:application/vnd.ms-excel;base64,',  
+                template = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"  xmlns="http://www.w3.org/TR/REC-html40"><head> <!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets> <x:ExcelWorksheet><x:Name>{worksheet}</x:Name> <x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions> </x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook> </xml><![endif]--></head><body> <table>{table}</table><div style="text-align:center"><h4>Solution by <span style="color:red;"> MovieClicks</span></h4></div><div style="text-align:center"><small>Powered by Integrated Redcherry Solutions</small></div></body></html>',  
+                base64 = function (s) {  
+                    return window.btoa(unescape(encodeURIComponent(s)))  
+                },  
+                format = function (s, c) {  
+                    return s.replace(/{(\w+)}/g, function (m, p) { return c[p]; })  
+                }  
+            return function () {  
+                var ctx = { worksheet:'district-theatres-report'|| 'Worksheet', table: document.getElementById("DstTheatres").innerHTML }  
                 window.location.href = uri + base64(format(template, ctx))  
             }  
         })();
@@ -326,7 +346,7 @@ echo $disbtn?"":"<button type='button' id='btnExcel' onclick='exportThis()' clas
       </div>
       <div class="modal-body">
        
-      <table class="table table-bordered table-hover table-striped">
+      <table id="DstTheatres" class="table table-bordered table-hover table-striped">
   <thead class="thead-dark">
     <tr style="background-color: #c30001;color: white;">
       <th scope="col">#</th>
@@ -349,7 +369,10 @@ echo $disbtn?"":"<button type='button' id='btnExcel' onclick='exportThis()' clas
   </div>
   <div id="pageNot"></div>
   <div class="modal-footer">
-        <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+
+  <button type='button' id='btnDist' onclick='exportThis()' class='btn btn-success'>Export to Excel</button>
+  <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+
       </div>
       </div>
       

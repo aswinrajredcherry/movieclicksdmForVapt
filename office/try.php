@@ -1,112 +1,104 @@
-<?php
-include("../includes/config.php");
-include("../includes/MysqliDb.php");
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fixed Column Table</title>
+    <!-- DataTables CSS -->
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.21/css/jquery.dataTables.css">
+    <!-- DataTables FixedColumns CSS -->
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/fixedcolumns/3.3.2/css/fixedColumns.dataTables.min.css">
+    <style>
+        /* Custom styles to ensure the table fits nicely */
+        th, td {
+            white-space: nowrap;
+        }
+        div.dataTables_wrapper {
+            width: 100%;
+            margin: 0 auto;
+        }
+        table.dataTable thead th,
+        table.dataTable tbody td {
+            border: 1px solid #ddd;
+        }
+        table.dataTable {
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <table id="example" class="display nowrap" style="width:100%">
+        <thead>
+            <tr>
+                <th>Fixed Column</th>
+                <th>Column 1</th>
+                <th>Column 2</th>
+                <th>Column 3</th>
+                <th>Column 4</th>
+                <th>Column 5</th>
+                <th>Column 6</th>
+                <th>Column 7</th>
+                <th>Column 8</th>
+                <th>Column 9</th>
+                <th>Column 10</th>
+                <th>Column 11</th>
+                <th>Column 12</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Fixed Data 1</td>
+                <td>Data 1-1</td>
+                <td>Data 1-2</td>
+                <td>Data 1-3</td>
+                <td>Data 1-4</td>
+                <td>Data 1-5</td>
+                <td>Data 1-6</td>
+                <td>Data 1-7</td>
+                <td>Data 1-8</td>
+                <td>Data 1-9</td>
+                <td>Data 1-10</td>
+                <td>Data 1-11</td>
+                <td>Data 1-12</td>
+            </tr>
+            <tr>
+                <td>Fixed Data 2</td>
+                <td>Data 2-1</td>
+                <td>Data 2-2</td>
+                <td>Data 2-3</td>
+                <td>Data 2-4</td>
+                <td>Data 2-5</td>
+                <td>Data 2-6</td>
+                <td>Data 2-7</td>
+                <td>Data 2-8</td>
+                <td>Data 2-9</td>
+                <td>Data 2-10</td>
+                <td>Data 2-11</td>
+                <td>Data 2-12</td>
+            </tr>
+            <!-- Add more rows as needed -->
+        </tbody>
+    </table>
 
-// Define your start and end dates
-$start_date = '2024-04-22';
-$end_date = '2024-05-01';
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.5.1.js"></script>
+    <!-- DataTables JS -->
+    <script src="https://cdn.datatables.net/1.10.21/js/jquery.dataTables.min.js"></script>
+    <!-- DataTables FixedColumns JS -->
+    <script src="https://cdn.datatables.net/fixedcolumns/3.3.2/js/dataTables.fixedColumns.min.js"></script>
 
-// Initialize MysqliDb
-$dcobj = new MysqliDb(HOST, USER, PWD, DB);
-
-// Your SQL query
-$query = "SELECT 
-            zn.zn_name AS th_zone,
-            dm.dist_id,
-            sh.sh_date,
-            SUM(td_cnt) AS cnt,
-            SUM(td_cnt * td_admin) AS admin,
-            SUM(td_cnt * td_total) AS ttl
-          FROM 
-            mv_zone zn 
-          LEFT JOIN 
-            mv_theatre th ON zn.zn_id = th.th_zone 
-          LEFT JOIN 
-            mv_show sh ON sh.th_id = th.th_id AND sh.sh_date BETWEEN ? AND ? AND sh.mv_id = ? 
-          LEFT JOIN 
-            mv_ticket td ON th.th_id = td.th_id AND td.sh_id = sh.sh_id AND td.mv_id = ? 
-          LEFT JOIN 
-            mv_dcrmaster dm ON dm.th_id = th.th_id AND td.mv_id = dm.mv_id AND dm.dm_date = sh.sh_date 
-          GROUP BY 
-            zn.zn_name, dm.dist_id, sh.sh_date 
-          ORDER BY 
-            zn.zn_id ASC, sh.sh_date ASC";
-
-// Execute the query
-$result = $dcobj->rawQuery($query, array($start_date, $end_date, '1', '1'));
-// echo $dcobj->getLastQuery();
-
-
-// Array to hold the table data
-$tableData = array();
-
-// Loop through the result to organize data by zone and date
-foreach ($result as $row) {
-    $zone = $row['th_zone'];
-    $date = $row['sh_date'];
-
-    // Add zone if not already present
-    if (!isset($tableData[$zone])) {
-        $tableData[$zone] = array();
-    }
-
-    // Add date if not already present
-    if (!isset($tableData[$zone][$date])) {
-        $tableData[$zone][$date] = array(
-            'cnt' => $row['cnt'],
-            'admin' => $row['admin'],
-            'ttl' => $row['ttl']
-        );
-    }
-	echo "<br>".$zone."<br>".$date."<br>";
-print_r($tableData[$zone][$date]);
-}
-
-
-// Output the table
-echo '<div id="tblWrpr" class="table-responsive col-md-12"> 
-        <table id="tblDcm" class="table table-bordered table-hover">
-            <thead>
-                <tr>
-                    <th width="15%">Zone</th>';
-
-// Output the date columns
-foreach ($tableData[key($tableData)] as $date => $data) {
-	print_r($tableData[key($tableData)]);
-    echo '<th colspan="3">' . $date . '</th>';exit;
-
-}
-
-echo '</tr>
-        <tr>
-            <th></th>';
-
-// Output the column headers for cnt, admin, ttl for each date
-foreach ($tableData[key($tableData)] as $date => $data) {
-    echo '<th>Audience</th>
-          <th>Net</th>
-          <th>Gross</th>';
-}
-
-echo '</tr>
-    </thead>';
-
-// Output the table body
-echo '<tbody>';
-
-foreach ($tableData as $zone => $zoneData) {
-    echo '<tr>
-            <td>' . $zone . '</td>';
-
-    foreach ($zoneData as $dateData) {
-        echo '<td>' . $dateData['cnt'] . '</td>
-              <td>' . $dateData['admin'] . '</td>
-              <td>' . $dateData['ttl'] . '</td>';
-    }
-
-    echo '</tr>';
-}
-
-echo '</tbody></table></div>';
-
-?>
+    <script>
+        $(document).ready(function() {
+            var table = $('#example').DataTable({
+                scrollY: '400px',
+                scrollX: true,
+                scrollCollapse: true,
+                paging: false,
+                fixedColumns: {
+                    leftColumns: 1
+                }
+            });
+        });
+    </script>
+</body>
+</html>
