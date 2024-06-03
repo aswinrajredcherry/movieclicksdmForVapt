@@ -29,6 +29,14 @@ $fdt = $dtarr[0]?$dtarr[0]:date("d-m-Y",strtotime("-7 day". $tdt));
   background-color: #c3000114 !important;
 }
 .dropleft{right: 100%!important;left: auto!important;top: -10px!important;}
+.sticky{position: sticky;z-index: 10;background: white;}
+ th:nth-child(1),td:nth-child(1) {width: 40px;}
+ th:nth-child(2),td:nth-child(2) {width: 100px;}
+ th:nth-child(3),td:nth-child(3) {width: 200px;}
+ th:nth-child(4),td:nth-child(4) {width: 200px;}
+ th:nth-child(5),td:nth-child(5) {width: 200px;}
+ th:nth-child(6),td:nth-child(6) {width: 200px;}
+ 
 </style>
 <script src="<?php echo ROOT?>js/bootstrap-datepaginator.js"></script>
 <link rel="stylesheet" href="<?php echo ROOT?>plugins/datatables/dataTables.bootstrap.css">
@@ -40,6 +48,11 @@ $fdt = $dtarr[0]?$dtarr[0]:date("d-m-Y",strtotime("-7 day". $tdt));
 
 
 <script>
+    $(document).ready(function(){
+        $("#tblDcm th,#tblDcm td").each(function(celky,cell){
+            //$(this).css("left",$(cell).offset().left);
+        });
+    });
 function html_table_to_excel(type)
     {
         var data = document.getElementById('tblDcm');
@@ -180,8 +193,8 @@ endforeach;
 ?>
 <thead>
     <tr>
-    <th colspan='5' class='tblhd' style="vertical-align: middle;text-align: center;font-size: 20px;"></th>
-     <th  class='tblhd' ><div style="width: 200px;">Zone</div></th>
+    <th colspan='5' class='tblhd sticky' style="vertical-align: middle;text-align: center;font-size: 20px;"></th>
+     <th  class='tblhd sticky' ><div style="width: 200px;">Zone</div></th>
 <?php
 // foreach ($admn as $zone => $dates) {
 $lffdt=strtotime($fdt);
@@ -198,10 +211,10 @@ echo "<th colspan='5' class='tblhd' style='text-align: center;'>Total</th>";
 
 </tr>
 <tr>
-<th colspan='5' rowspan=<?php echo count($admn);?> class='tblhd' style="vertical-align: middle;text-align: center;font-size: 20px;"><?php echo$mvname['mv_title']?></th>
+<th colspan='5' rowspan=<?php echo count($admn);?> class='tblhd sticky' style="vertical-align: middle;text-align: center;font-size: 20px;"><?php echo$mvname['mv_title']?></th>
 <?php
 foreach ($admn as $zone => $dates) {
-    echo "<td class='tblhd'>$zone</td>";
+    echo "<td class='tblhd sticky'>$zone</td>";
 $dthead="";
 $dtcnt=0;
 $lffdt=strtotime($fdt);
@@ -224,12 +237,12 @@ $dthead.="<th colspan='5' class='tblhd' style='text-align: center;'>Total</th>";
 ?>
 
 <tr>
-<th width="8%" rowspan="2" class='tblhd'>Si NO</th>
-<th width="10%" rowspan="2" class='tblhd'>Theatre</th>
-<th width="10%" rowspan="2" class='tblhd'>Location</th>
-<th width="10%" rowspan="2" class='tblhd'>Integrator</th>
-<th width="10%" rowspan="2" class='tblhd'>Sub Circuit</th>
-<th width="25%" rowspan="2" class='tblhd'>Shows Timing</th> 
+<th  rowspan="2" class='tblhd sticky'>Si NO</th>
+<th  rowspan="2" class='tblhd sticky'>Theatre</th>
+<th  rowspan="2" class='tblhd sticky'>Location</th>
+<th  rowspan="2" class='tblhd sticky'>Integrator</th>
+<th  rowspan="2" class='tblhd sticky'>Sub Circuit</th>
+<th  rowspan="2" class='tblhd sticky'>Shows Timing</th> 
 
     <?php echo $dthead; ?>
               </tr>
@@ -263,12 +276,12 @@ $gshr=0;
 foreach($theatres as $id=>$th):
 $counter++;?>
 <tr>
-<td><?php echo $counter?></td>
-<td><?php echo $th["name"];?></td>
-<td><?php echo $th["town"];?></td>
-<td><?php echo $th["digital"];?></td>
-<td><?php echo $th["zone"];?></td>
-<td><?php echo $th["shtime"];?></td>
+<td class="sticky"><?php echo $counter?></td>
+<td class="sticky"><?php echo $th["name"];?></td>
+<td class="sticky"><?php echo $th["town"];?></td>
+<td class="sticky"><?php echo $th["digital"];?></td>
+<td class="sticky"><?php echo $th["zone"];?></td>
+<td class="sticky"><?php echo $th["shtime"];?></td>
 <?php
 $lptdt=strtotime($tdt); 
 $rowtotnet=0; 
@@ -320,7 +333,7 @@ endforeach;?>
 </tbody>
 <tfoot>
     <tr>
-        <th colspan="6">Total</th>
+        <th colspan="6" class="sticky">Total</th>
         <?php for ($i=0;$i<$dtcnt;$i++) {
     $cls=$i%2?"bgcell":"";
 $resdt=date("Y-m-d",strtotime($fdt." + $i Day"));
