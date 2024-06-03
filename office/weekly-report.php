@@ -296,7 +296,7 @@ $curwkobj->where("sh.sh_date",$allsql,"<");
 $curwkobj->join("mv_class cl","cl.cl_id = td.cl_id");
 $curwkobj->join("mv_dcrmaster dm","dm.dist_id = td.dist_id AND td.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date AND sh.th_id=dm.th_id","LEFT");
 $shreslt=$curwkobj->get("mv_ticket td",null,"COUNT(sh.sh_id) as scnt,COUNT(DISTINCT sh.sc_id) as sccnt,COUNT(DISTINCT sh.sh_id) as showcnt,SUM(cl.cl_count) as cnt,COUNT(DISTINCT sh.th_id) as thcnt,SUM(td_cnt*td_admin) AS admin,SUM(td.td_cnt) AS aud,SUM(td.td_total*td.td_cnt) AS gross,SUM((td.td_admin*td.td_cnt)) AS net,SUM(dm.dm_bata+dm.dm_kfc) AS totot,dm.dm_percent,sh.sh_date,dm.dm_id");
-// echo $curwkobj->getLastQuery();
+ echo $curwkobj->getLastQuery();
 foreach($shreslt as $shr){
 $wnet=$shr["net"];
 $wkotamt=$shr["scnt"]?$shr["totot"]/$shr["scnt"]:$shr["totot"];
@@ -370,15 +370,16 @@ $wshare=0;
 $wkgrs=0;
 $wknt=0;
 $wkarr=Array();
-
+$wkscar=Array();
 foreach($wkshow as $tmstmp=> $crwk){
 if(strtotime($tmstmp)<$ffdtime){
 array_push($wkarr,$wkth[$tmstmp]);
 $wkthtr=max($wkarr);
-// $wkthtr+=$wkth[$tmstmp]?$wkth[$tmstmp]:0;
 unset($wkth[$tmstmp]);	
-$wkscrn+=$wksc[$tmstmp]?$wksc[$tmstmp]:0;
-unset($wksc[$tmstmp]);
+
+array_push($wkscar,$wksc[$tmstmp]);
+$wkscrn=max($wkscar);
+unset($wksc[$tmstmp]);  
 $wkshowcnt+=$wkshow[$tmstmp]?$wkshow[$tmstmp]:0;
 unset($wkshow[$tmstmp]);
 $wkaudcnt+=$wkaud[$tmstmp]?$wkaud[$tmstmp]:0;
