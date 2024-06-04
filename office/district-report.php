@@ -405,21 +405,19 @@ $(document).on("click",".openModal",function(evt){
         try{
 
           jsnresp = $.parseJSON(response);
-        console.log(jsnresp);
 
           if(jsnresp.status=="done"){
             count=1;
-
-            $.each(jsnresp.data,function(index,elm){
- 
-             net = parseFloat(elm.net).toFixed(2);
-             ttl = parseFloat(elm.gross).toFixed(2)
+            arraykeys=jsnresp.keys;
+            $.each(arraykeys,function(index,itm){
+             net = parseFloat(jsnresp.data.netar[itm]).toFixed(2);
+             ttl = parseFloat(jsnresp.data.grsar[itm]).toFixed(2)
             
             tr=$("<tr>").appendTo("#dispWrp");
              $("<td>").html(count).appendTo(tr);
-             $("<td>").html(elm.thname).appendTo(tr);
-             $("<td>").html(elm.shwcnt).appendTo(tr); 
-             $("<td>").html(elm.count).appendTo(tr);
+             $("<td>").html(jsnresp.data.theatres[itm]).appendTo(tr);
+             $("<td>").html(jsnresp.data.shcnt[itm]).appendTo(tr); 
+             $("<td>").html(jsnresp.data.cntar[itm]).appendTo(tr);
              $("<td>").html(net).appendTo(tr);
              $("<td>").html(ttl).appendTo(tr);
              count++;            

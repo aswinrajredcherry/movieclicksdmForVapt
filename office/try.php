@@ -6,7 +6,7 @@
 <title>Fixed First Three Columns Table</title>
 <link rel="stylesheet" href="styles.css">
 <style>
-    .table-container {
+.table-container {
   width: 100%;
   overflow-x: auto;
 }

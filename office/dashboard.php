@@ -593,9 +593,13 @@ $netdyprc="<span style='margin-left:10px;font-size:10px;".($netdyprc>0?"color:#2
 <?php }
 ?>
 <tfoot>
-<th colspan="2">Total</th>
+<th colspan="1">Total</th>
 
+<th><?php echo $tottheatre?></th>
+
+<th><?php echo $totscreens?></th>
 <th><?php echo $totshows?></th>
+
 <th><?php echo number_format($totaudience,2)?></th>
 <th><?php echo $totgross?$totgross." L":'0L';?></th>
 <th><?php echo $totnet?$totnet." L":'0L';?></th>
