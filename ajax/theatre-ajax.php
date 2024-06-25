@@ -425,15 +425,15 @@ switch ($action):
 			// $curwkobj->groupBy("dm.dm_date");
 
 			$curwkobj->orderBy("sh.sh_date","ASC");
-			$curwkobj->groupBy("sh.sh_date,dm.dm_percent,dm.dm_bata");
-			$curwkobj->join("mv_show sh","sh.sh_id = td.sh_id");
-			$curwkobj->join("mv_movie mv","mv.mv_id = sh.mv_id");
-			$curwkobj->join("mv_class cl","cl.cl_id = td.cl_id");
-			$curwkobj->join("mv_dcrmaster dm","dm.dist_id = td.dist_id AND td.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date AND sh.th_id=dm.th_id","LEFT");
+$curwkobj->groupBy("dm_date,sh_date,td.th_id,dm_percent");
+$curwkobj->join("mv_show sh","sh.sh_id = td.sh_id");
+$curwkobj->join("mv_movie mv","mv.mv_id = sh.mv_id");
+$curwkobj->join("mv_class cl","cl.cl_id = td.cl_id");
+$curwkobj->join("mv_dcrmaster dm","dm.dist_id = td.dist_id AND td.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date AND sh.th_id=dm.th_id","LEFT");
 			$curwkobj->where("mv.mv_id","$mvid");
 			$curwkobj->where("sh.sh_date","$wkstart",">=");
 			$curwkobj->where("sh.sh_date","$wkend","<");
-			$shreslt=$curwkobj->get("mv_ticket td",null,"COUNT(sh.sh_id) as scnt,COUNT(DISTINCT sh.sh_id) as showcnt,COUNT(DISTINCT sh.sc_id) as sccnt,SUM(cl.cl_count) as cnt,COUNT(DISTINCT sh.th_id) as thcnt,SUM(td_cnt*td_admin) AS admin,SUM(td.td_cnt) AS aud,SUM(td.td_total*td.td_cnt) AS gross,SUM((td.td_admin*td.td_cnt)) AS net,SUM(dm.dm_bata+dm.dm_kfc) AS totot,dm.dm_percent,DATE_FORMAT(sh.sh_date,'%b %d,%Y') as sh_date");
+			$shreslt=$curwkobj->get("mv_ticket td",null,"COUNT(sh.sh_id) as scnt,COUNT(DISTINCT sh.sh_id) as showcnt,COUNT(DISTINCT sh.sc_id) as sccnt,SUM(cl.cl_count) as cnt,COUNT(DISTINCT sh.th_id) as thcnt,SUM(td.td_cnt) AS aud,SUM(td.td_total*td.td_cnt) AS gross,SUM((td.td_admin*td.td_cnt)) AS net,SUM(dm.dm_bata+dm.dm_kfc) AS totot,dm.dm_percent,DATE_FORMAT(sh.sh_date,'%b %d,%Y') as sh_date");
 			// echo $curwkobj->getLastQuery();
 			foreach($shreslt as $shr){
 				$net=$shr["net"];
@@ -446,7 +446,7 @@ switch ($action):
 				$dtcnt[$shr["sh_date"]]+=($shr["cnt"]);
 				$dtaud[$shr["sh_date"]]+=($shr["aud"]);
 				$dtgross[$shr["sh_date"]]+=($shr["gross"]);
-				$dtnet[$shr["sh_date"]]+=($shr["admin"]);
+				$dtnet[$shr["sh_date"]]+=($net-$otamt);
 				$share[$shr["sh_date"]]+=(($net-$otamt)*($prc/100));
 				$wkresult[$shr["sh_date"]]=["dates" =>$shr["sh_date"],"theatres" => $dtth[$shr["sh_date"]],"shows" =>$dtshow[$shr["sh_date"]],"gross" =>$dtgross[$shr["sh_date"]],"net" =>$dtnet[$shr["sh_date"]],"share" =>$share[$shr["sh_date"]],"audience" =>$dtaud[$shr["sh_date"]],"screens" =>$dtsc[$shr["sh_date"]]];
 				

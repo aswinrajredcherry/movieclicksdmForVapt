@@ -116,7 +116,7 @@ $curwkobj->join("mv_usertheatre ut","ut.th_id=td.th_id AND ut.u_id='$_SESSION[LO
 // $curwkobj->groupBy("dm.dm_date");
 
 $curwkobj->orderBy("sh.sh_date","ASC");
-$curwkobj->groupBy("sh.sh_date,dm.dm_percent,dm.dm_bata");
+$curwkobj->groupBy("dm_date,sh_date,td.th_id,dm_percent");
 $curwkobj->join("mv_show sh","sh.sh_id = td.sh_id");
 $curwkobj->join("mv_movie mv","mv.mv_id = sh.mv_id");
 $curwkobj->join("mv_class cl","cl.cl_id = td.cl_id");
@@ -124,7 +124,7 @@ $curwkobj->join("mv_dcrmaster dm","dm.dist_id = td.dist_id AND td.mv_id=dm.mv_id
 $curwkobj->where("mv.mv_id","$_COOKIE[movieid]");
 $curwkobj->where("sh.sh_date","$latfdrday",">=");
 $curwkobj->where("sh.sh_date","$nxtthsday","<=");
-$shreslt=$curwkobj->get("mv_ticket td",null,"COUNT(sh.sh_id) as scnt,COUNT(DISTINCT sh.sh_id) as showcnt,COUNT(DISTINCT sh.sc_id) as sccnt,SUM(cl.cl_count) as cnt,COUNT(DISTINCT sh.th_id) as thcnt,SUM(td_cnt*td_admin) AS admin,SUM(td.td_cnt) AS aud,SUM(td.td_total*td.td_cnt) AS gross,SUM((td.td_admin*td.td_cnt)) AS net,SUM(dm.dm_bata+dm.dm_kfc) AS totot,dm.dm_percent,sh.sh_date");
+$shreslt=$curwkobj->get("mv_ticket td",null,"COUNT(sh.sh_id) as scnt,COUNT(DISTINCT sh.sh_id) as showcnt,COUNT(DISTINCT sh.sc_id) as sccnt,SUM(cl.cl_count) as cnt,COUNT(DISTINCT sh.th_id) as thcnt,SUM(td.td_cnt) AS aud,SUM(td.td_total*td.td_cnt) AS gross,SUM((td.td_admin*td.td_cnt)) AS net,SUM(dm.dm_bata+dm.dm_kfc) AS totot,dm.dm_percent,sh.sh_date");
 // echo $curwkobj->getLastQuery();
 foreach($shreslt as $shr){
 $net=$shr["net"];
@@ -138,7 +138,7 @@ $dtcnt[$shr["sh_date"]]+=($shr["cnt"]);
 $dtaud[$shr["sh_date"]]+=($shr["aud"]);
 $dtgross[$shr["sh_date"]]+=($shr["gross"]);
 // $dtnet[$shr["sh_date"]]+=($net-$otamt);
-$dtnet[$shr["sh_date"]]+=($shr["admin"]);
+$dtnet[$shr["sh_date"]]+=($shr["net"]-$otamt);
 $share[$shr["sh_date"]]+=(($net-$otamt)*($prc/100));
 
 }
@@ -287,19 +287,22 @@ Oops No Report
 <?php
 
 $allsql=$latfdrday<$nxtthsday?$latfdrday:$nxtthsday;
+
 $curwkobj->orderBy("sh.sh_date","ASC");
-$curwkobj->groupBy("sh.sh_date,dm.dm_percent,dm.dm_bata");
+$curwkobj->groupBy("dm_date,sh_date,td.th_id,dm_percent");
 $curwkobj->join("mv_show sh","sh.sh_id = td.sh_id");
 $curwkobj->join("mv_movie mv","mv.mv_id = sh.mv_id");
-$curwkobj->where("mv.mv_id","$_COOKIE[movieid]");
-$curwkobj->where("sh.sh_date",$allsql,"<");
 $curwkobj->join("mv_class cl","cl.cl_id = td.cl_id");
 $curwkobj->join("mv_dcrmaster dm","dm.dist_id = td.dist_id AND td.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date AND sh.th_id=dm.th_id","LEFT");
-$shreslt=$curwkobj->get("mv_ticket td",null,"COUNT(sh.sh_id) as scnt,COUNT(DISTINCT sh.sc_id) as sccnt,COUNT(DISTINCT sh.sh_id) as showcnt,SUM(cl.cl_count) as cnt,COUNT(DISTINCT sh.th_id) as thcnt,SUM(td_cnt*td_admin) AS admin,SUM(td.td_cnt) AS aud,SUM(td.td_total*td.td_cnt) AS gross,SUM((td.td_admin*td.td_cnt)) AS net,SUM(dm.dm_bata+dm.dm_kfc) AS totot,dm.dm_percent,sh.sh_date,dm.dm_id");
- echo $curwkobj->getLastQuery();
+$curwkobj->where("mv.mv_id","$_COOKIE[movieid]");
+$curwkobj->where("sh.sh_date",$allsql,"<");
+
+$shreslt=$curwkobj->get("mv_ticket td",null,"COUNT(sh.sh_id) as scnt,COUNT(DISTINCT sh.sh_id) as showcnt,COUNT(DISTINCT sh.sc_id) as sccnt,SUM(cl.cl_count) as cnt,COUNT(DISTINCT sh.th_id) as thcnt,SUM(td.td_cnt) AS aud,SUM(td.td_total*td.td_cnt) AS gross,SUM((td.td_admin*td.td_cnt)) AS net,SUM(dm.dm_bata+dm.dm_kfc) AS totot,dm.dm_percent,sh.sh_date");
+//echo $curwkobj->getLastQuery();
 foreach($shreslt as $shr){
 $wnet=$shr["net"];
 $wkotamt=$shr["scnt"]?$shr["totot"]/$shr["scnt"]:$shr["totot"];
+//echo $wkotamt."<br>";
 $wkprc=$shr["dm_percent"];
 $wkth[$shr["sh_date"]]+=($shr["thcnt"]);
 $wksc[$shr["sh_date"]]+=($shr["sccnt"]);
@@ -308,7 +311,7 @@ $wkcnt[$shr["sh_date"]]+=($shr["cnt"]);
 $wkaud[$shr["sh_date"]]+=($shr["aud"]);
 $wkgross[$shr["sh_date"]]+=($shr["gross"]);
 // $dtnet[$shr["sh_date"]]+=($net-$otamt);
-$wknet[$shr["sh_date"]]+=($shr["admin"]);
+$wknet[$shr["sh_date"]]+=($shr["net"]-$wkotamt);
 $wkshare[$shr["sh_date"]]+=(($wnet-$wkotamt)*($wkprc/100));
 }
 $wshcnt=0;	
@@ -426,7 +429,22 @@ $shrprc="<span style='margin-left:10px;font-size:10px;".($shrprc>0?"color:#28c31
 <td><?php echo $wksh?IND_money_format(round($wksh,2))." L"."<small>$shrprc </small>":'0L';?><i class="icon fa fa-caret-down padicon"></i></td>	
 </tr>
 
-<?php } ?>	
+<?php
+$totshocnt+=$wkshowcnt;
+$totaudcnt+=$wkaudcnt;
+$totgrs+=$wkgr;
+$gtotnet+=$wnt;
+$totshr+=$wksh;
+ } ?>	
+<tr>
+    <th colspan="3"></th>
+    <th ><?php echo IND_money_format(round($totshocnt,2))." L"?></th>
+    <th ><?php echo IND_money_format(round($totaudcnt,2))." L"?></th>
+    <th ><?php echo IND_money_format(round($totgrs,2))." L"?></th>
+    <th ><?php echo IND_money_format(round($gtotnet,2))." L"?></th>
+    <th ><?php echo IND_money_format(round($totshr,2))." L"?></th>
+    
+</tr>
 </tbody>
 <?php
 
