@@ -82,13 +82,13 @@ otable=$('#tblCollection').DataTable({
                 .column( 5 ,{search:'applied', order:'applied'})
                 .data()
                 .reduce( function (a, b) {
-                    return  rupee.format(intVal(a?a.replace("L",""):0) + intVal(b?b.replace("L",""):0))+" L";
+                    return  rupee.format(intVal(a?a.replace("L",""):0) + intVal(b?b.replace("L",""):0));//+" L";
                 }, 0 ); 
             shar = api
                 .column( 6 ,{search:'applied', order:'applied'})
                 .data()
                 .reduce( function (a, b) {
-                    return rupee.format(intVal(a?a.replace("L",""):0) + intVal(b?b.replace("L",""):0))+" L";
+                    return rupee.format(intVal(a?a.replace("L",""):0) + intVal(b?b.replace("L",""):0));//+" L";
                 }, 0 );   
             aud = api
                 .column( 4 ,{search:'applied', order:'applied'})
@@ -187,7 +187,7 @@ if($_SESSION['UTYPE']!=8){
 $chartobj->join("mv_usertheatre ut","ut.th_id=td.th_id AND ut.u_id='$_SESSION[LOGGED]'");
 }
 $chartobj->orderBy("dm.dm_id,sh.sh_date");
-$chartobj->groupBy("td.th_id,dm_percent,dm_date,sh_date");
+$chartobj->groupBy("dm_date,sh_date,td.th_id,dm_percent");
 $chartobj->join("mv_show sh","sh.sh_id = td.sh_id");
 $chartobj->join("mv_class cl","cl.cl_id = td.cl_id AND cl.sc_id=sh.sc_id");
 //$chartobj->where("td.th_id",Array(381,382,383,384,385),"IN");
@@ -244,8 +244,8 @@ if($shr["cnt"]<=0){
 <?php
 foreach($share as $index=>$sh):
 $counter++;
-$net=$dtnet[$index]/100000;
-$shr=$sh/100000;
+$net=$dtnet[$index];///100000;
+$shr=$sh;///100000;
 ?>
 <tr>
 <td><?php echo $counter?></td>
@@ -253,8 +253,8 @@ $shr=$sh/100000;
 <td><?php echo $dtth[$index]?></td>
 <td><?php echo $dtsc[$index]?></td>
 <td><?php echo $dtaud[$index]?></td>
-<td><?php echo IND_money_format(round($net,2))." L";?></td>
-<td><?php echo IND_money_format(round($shr,2))." L";?></td>
+<td><?php echo IND_money_format(round($net,2));//." L";?></td>
+<td><?php echo IND_money_format(round($shr,2));//." L";?></td>
 <td><?php echo  $showocc ?  number_format(($dtaud[$index]/$dtcnt[$index])*100) . " %":"<div style='color:red;font-weight:bolder;text-align:center;'>Nil</div>"; ?></td>
 </tr>
 <?php endforeach;?>

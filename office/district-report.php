@@ -221,7 +221,7 @@ $collrptarr="SELECT SUM(td_cnt) AS cnt,td.mv_id,SUM(td_cnt*td_admin) AS admin,td
 COUNT(DISTINCT sh.sh_id) as shcnt,SUM(td_cnt*td_total) AS ttl,MAX(sh.sh_date)AS sh_date,ds.dst_name as th_district,MAX(td_id) AS td_id,ds.dst_id  FROM mv_district ds  JOIN  mv_theatre th ON ds.dst_id = th.th_district 
  JOIN mv_show sh ON sh.th_id=th.th_id AND sh.sh_date  >= '$fdt_cnvt' AND sh.sh_date  <= '$tdt_cnvt' AND sh.mv_id='$_COOKIE[movieid]'  JOIN  mv_ticket td  ON th.th_id=td.th_id AND td.sh_id=sh.sh_id 
 AND td.mv_id='$_COOKIE[movieid]' LEFT JOIN mv_dcrmaster dm on dm.th_id=th.th_id AND td.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date  
-$joinqry  GROUP BY  th.th_district,td.th_id,sh.sh_date ORDER BY ds.dst_id ASC";
+$joinqry  GROUP BY  th.th_district,td.th_id,sh.sh_date,dm.dm_date ORDER BY ds.dst_id ASC";
 // echo $collrptarr;
 $dcollrpt=$dcobj->rawQuery($collrptarr);
 
