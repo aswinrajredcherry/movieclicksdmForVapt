@@ -469,9 +469,8 @@ $shrprc="<span style='margin-left:10px;font-size:10px;".($shrprc>0?"color:#28c31
 <td><div style="width: 55px;"><?php  
 echo "Week : $curwk";
 ?></div></td> 
-<td><?php echo $wkscrn."<small>$thprc </small>"?></td>
 <td><?php echo $wkthtr."<small>$scprc </small>"?></td>  
-
+<td><?php echo $wkscrn."<small>$thprc </small>"?></td>
 <td><?php echo $wkshowcnt."<small>$shprc </small>"?></td> 
 <td><?php echo number_format($wkaudcnt,2)."<small>$audprc </small>"?></td> 
 <td><?php echo $wkgr?IND_money_format(round($wkgr,2))."L"."<small>$grsprc </small>":'0L';?></td> 
