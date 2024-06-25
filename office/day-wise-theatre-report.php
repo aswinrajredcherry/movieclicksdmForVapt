@@ -29,13 +29,24 @@ $fdt = $dtarr[0]?$dtarr[0]:date("d-m-Y",strtotime("-7 day". $tdt));
   background-color: #c3000114 !important;
 }
 .dropleft{right: 100%!important;left: auto!important;top: -10px!important;}
-.sticky{position: sticky;z-index: 10;background: white;}
- th:nth-child(1),td:nth-child(1) {width: 40px;}
- th:nth-child(2),td:nth-child(2) {width: 100px;}
- th:nth-child(3),td:nth-child(3) {width: 200px;}
- th:nth-child(4),td:nth-child(4) {width: 200px;}
- th:nth-child(5),td:nth-child(5) {width: 200px;}
- th:nth-child(6),td:nth-child(6) {width: 200px;}
+
+.sticky {
+  position: sticky;
+  left: 0;
+  background: #fff;
+  z-index: 10;
+  border-right: 1px solid #ccc; 
+}
+
+.sticky-1 { left: -15px; }
+.sticky-2 { left:25px; } 
+.sticky-3 { left: 140px; } 
+.sticky-4 { left: 260px; } 
+.sticky-5 { left: 340px; } 
+.sticky-6 { left: 420px;} 
+.sticky-7 { left: 420px;} 
+
+
  
 </style>
 <script src="<?php echo ROOT?>js/bootstrap-datepaginator.js"></script>
@@ -193,8 +204,8 @@ endforeach;
 ?>
 <thead>
     <tr>
-    <th colspan='5' class='tblhd sticky' style="vertical-align: middle;text-align: center;font-size: 20px;"></th>
-     <th  class='tblhd sticky' ><div style="width: 200px;">Zone</div></th>
+    <th colspan='5' class='tblhd sticky sticky-1' style="vertical-align: middle;text-align: center;font-size: 20px;"></th>
+     <th  class='tblhd sticky sticky-7' ><div style="width: 200px;">Zone</div></th>
 <?php
 // foreach ($admn as $zone => $dates) {
 $lffdt=strtotime($fdt);
@@ -211,10 +222,10 @@ echo "<th colspan='5' class='tblhd' style='text-align: center;'>Total</th>";
 
 </tr>
 <tr>
-<th colspan='5' rowspan=<?php echo count($admn);?> class='tblhd sticky' style="vertical-align: middle;text-align: center;font-size: 20px;"><?php echo$mvname['mv_title']?></th>
+<th colspan='5' rowspan=<?php echo count($admn);?> class='tblhd sticky sticky-1' style="vertical-align: middle;text-align: center;font-size: 20px;"><?php echo$mvname['mv_title']?></th>
 <?php
 foreach ($admn as $zone => $dates) {
-    echo "<td class='tblhd sticky'>$zone</td>";
+    echo "<td class='tblhd sticky sticky-7'>$zone</td>";
 $dthead="";
 $dtcnt=0;
 $lffdt=strtotime($fdt);
@@ -229,7 +240,7 @@ $dthead.="<th colspan='5' style='text-align: center;'  class='tblhd $cls'>".date
         echo "<td colspan='5' class='text-right'>{$values}</td>";
 $lffdt=    strtotime($yfmt." + 1 Day");
 }
-        echo "<td colspan='5' class='text-right'>$zonettl[$zone]</td>";
+        echo "<td colspan='5' class='text-right '>$zonettl[$zone]</td>";
 
 $dthead.="<th colspan='5' class='tblhd' style='text-align: center;'>Total</th>";
     echo "</tr>";
@@ -237,12 +248,13 @@ $dthead.="<th colspan='5' class='tblhd' style='text-align: center;'>Total</th>";
 ?>
 
 <tr>
-<th  rowspan="2" class='tblhd sticky'>Si NO</th>
-<th  rowspan="2" class='tblhd sticky'>Theatre</th>
-<th  rowspan="2" class='tblhd sticky'>Location</th>
-<th  rowspan="2" class='tblhd sticky'>Integrator</th>
-<th  rowspan="2" class='tblhd sticky'>Sub Circuit</th>
-<th  rowspan="2" class='tblhd sticky'>Shows Timing</th> 
+
+    <th rowspan="2" class='tblhd sticky sticky-1'>Si NO</th>
+    <th rowspan="2" class='tblhd sticky sticky-2'>Theatre</th>
+    <th rowspan="2" class='tblhd sticky sticky-3'>Location</th>
+    <th rowspan="2" class='tblhd sticky sticky-4'>Integrator</th>
+    <th rowspan="2" class='tblhd sticky sticky-5'>Sub Circuit</th>
+    <th rowspan="2" class='tblhd sticky sticky-6' style="width: 100px !important;">Shows Timing</th>
 
     <?php echo $dthead; ?>
               </tr>
@@ -276,12 +288,13 @@ $gshr=0;
 foreach($theatres as $id=>$th):
 $counter++;?>
 <tr>
-<td class="sticky"><?php echo $counter?></td>
-<td class="sticky"><?php echo $th["name"];?></td>
-<td class="sticky"><?php echo $th["town"];?></td>
-<td class="sticky"><?php echo $th["digital"];?></td>
-<td class="sticky"><?php echo $th["zone"];?></td>
-<td class="sticky"><?php echo $th["shtime"];?></td>
+
+      <td class="sticky sticky-1"><?php echo $counter ?></td>
+      <td class="sticky sticky-2"><?php echo $th["name"]; ?></td>
+      <td class="sticky sticky-3"><?php echo $th["town"]; ?></td>
+      <td class="sticky sticky-4"><?php echo $th["digital"]; ?></td>
+      <td class="sticky sticky-5"><?php echo $th["zone"]; ?></td>
+      <td class="sticky sticky-6"><?php echo $th["shtime"]; ?></td>
 <?php
 $lptdt=strtotime($tdt); 
 $rowtotnet=0; 

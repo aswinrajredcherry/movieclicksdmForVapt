@@ -183,10 +183,12 @@ $totshare=0;
 for($i=0;$i<=6;$i++){
 $curwdy=date("D : d",strtotime($latfdrday."+$i Day"));
 $date=$share?array_keys($share)[$i]:date("d-m-Y");
+
 $prvdythcnt=$dythtr;
 $prvdysccnt=$dyscrn;
 $prvdyshcnt=$dyshowcnt;
 $prvdyaudcnt=$dyaudcnt;
+
 $prvdygrs=$dygrs;
 $prvdynet=$dynt;
 $prvdyshr=$dyshare;
@@ -199,6 +201,7 @@ $dyshare=0;
 $dygrs=0;
 $dynt=0;
 $dythtr=$dtth[$date]?$dtth[$date]:'0';
+
 $dyscrn=$dtsc[$date]?$dtsc[$date]:'0';
 
 $dyshowcnt=$dtshow[$date]?$dtshow[$date]:'0';
@@ -217,8 +220,9 @@ $totaudience+=$dtaud[$date];
 $totgross+=IND_money_format(round($gross,2));
 $totnet+=IND_money_format(round($net,2));
 $totshare+=IND_money_format(round($shr,2));
-$scdyprc=$prvdythcnt?((($dyscrn-$prvdysccnt)/$prvdysccnt)*100):0;
+$scdyprc=$prvdysccnt?((($dyscrn-$prvdysccnt)/$prvdysccnt)*100):0;
 $scdyprc="<span style='margin-left:10px;font-size:10px;".($scdyprc>0?"color:#28c31a;'>":"color:#c31a1a;'>").(round($scdyprc,2))." %</span>";
+
 $thdyprc=$prvdythcnt?((($dythtr-$prvdythcnt)/$prvdythcnt)*100):0;
 $thdyprc="<span style='margin-left:10px;font-size:10px;".($thdyprc>0?"color:#28c31a;'>":"color:#c31a1a;'>").(round($thdyprc,2))." %</span>";
 $shcntdyprc=$prvdyshcnt?((($dyshowcnt-$prvdyshcnt)/$prvdyshcnt)*100):0;
@@ -299,6 +303,7 @@ $curwkobj->where("sh.sh_date",$allsql,"<");
 
 $shreslt=$curwkobj->get("mv_ticket td",null,"COUNT(sh.sh_id) as scnt,COUNT(DISTINCT sh.sh_id) as showcnt,COUNT(DISTINCT sh.sc_id) as sccnt,SUM(cl.cl_count) as cnt,COUNT(DISTINCT sh.th_id) as thcnt,SUM(td.td_cnt) AS aud,SUM(td.td_total*td.td_cnt) AS gross,SUM((td.td_admin*td.td_cnt)) AS net,SUM(dm.dm_bata+dm.dm_kfc) AS totot,dm.dm_percent,sh.sh_date");
 //echo $curwkobj->getLastQuery();
+
 foreach($shreslt as $shr){
 $wnet=$shr["net"];
 $wkotamt=$shr["scnt"]?$shr["totot"]/$shr["scnt"]:$shr["totot"];
@@ -513,20 +518,74 @@ $(document).on("click","#weekTbdy #drpdown",function(){
      $("<th>").html("Share").appendTo(hedarw);
 
 console.log(response)
+
+      dythtr = 0;
+      dyscrn = 0;
+      dyaud = 0;
+      dyshows = 0;
+      dygross = 0;
+      dynet = 0;
+      dygross = 0;
+      dyshare = 0;
+
+      
+
      $.each(jsnresp.data, function(index,wkdt) {
+
+            prvdythcnt=dythtr;
+            prvdysccnt=dyscrn;
+            prvdyaudcnt=dyaud;
+            prvdyshcnt=dyshows;
+            prvdygrs=dygross;
+            prvdynet=dynet;
+            prvdyshr=dyshare;
+            
             gross=(wkdt.gross?wkdt.gross/100000:'0').toFixed(2);
             net=(wkdt.net?wkdt.net/100000:'0').toFixed(2);
             share=(wkdt.share?wkdt.share/100000:'0').toFixed(2);
 
+            dythtr=wkdt.theatres?wkdt.theatres:'0';
+            thdyprc=prvdythcnt?(((dythtr-prvdythcnt)/prvdythcnt)*100):0;
+            thdyprc="<span style='margin-left:10px;font-size:10px;"+(thdyprc>0?"color:#28c31a;'>":"color:#c31a1a;'>")+thdyprc.toFixed(2)+" %</span>";
+            
+            dyscrn=wkdt.screens?wkdt.screens:'0';
+            scdyprc=prvdysccnt?(((dyscrn-prvdysccnt)/prvdysccnt)*100):0;
+            scdyprc="<span style='margin-left:10px;font-size:10px;"+(scdyprc>0?"color:#28c31a;'>":"color:#c31a1a;'>")+scdyprc.toFixed(2)+" %</span>";
+            
+            dyshows=wkdt.shows?wkdt.shows:'0';
+            shdyprc=prvdyshcnt?(((dyshows-prvdyshcnt)/prvdyshcnt)*100):0;
+            shdyprc="<span style='margin-left:10px;font-size:10px;"+(shdyprc>0?"color:#28c31a;'>":"color:#c31a1a;'>")+shdyprc.toFixed(2)+" %</span>";
+            
+            dyaud=wkdt.audience?wkdt.audience:'0';
+            auddyprc=prvdyaudcnt?(((dyaud-prvdyaudcnt)/prvdyaudcnt)*100):0;
+            auddyprc="<span style='margin-left:10px;font-size:10px;"+(auddyprc>0?"color:#28c31a;'>":"color:#c31a1a;'>")+auddyprc.toFixed(2)+" %</span>";
+            
+            dynet=wkdt.net?wkdt.net:'0';
+            netdyprc=prvdynet?(((dynet-prvdynet)/prvdynet)*100):0;
+            netdyprc="<span style='margin-left:10px;font-size:10px;"+(netdyprc>0?"color:#28c31a;'>":"color:#c31a1a;'>")+netdyprc.toFixed(2)+" %</span>";
+            
+            dygross=wkdt.gross?wkdt.gross:'0';
+            grsdyprc=prvdygrs?(((dygross-prvdygrs)/prvdygrs)*100):0;
+            grsdyprc="<span style='margin-left:10px;font-size:10px;"+(grsdyprc>0?"color:#28c31a;'>":"color:#c31a1a;'>")+grsdyprc.toFixed(2)+" %</span>";
+            
+            dyshare=wkdt.share?wkdt.share:'0';
+            shrdyprc=prvdyshr?(((dyshare-prvdyshr)/prvdyshr)*100):0;
+            shrdyprc="<span style='margin-left:10px;font-size:10px;"+(shrdyprc>0?"color:#28c31a;'>":"color:#c31a1a;'>")+shrdyprc.toFixed(2)+" %</span>";
+            
+            gross=(wkdt.gross?wkdt.gross/100000:'0').toFixed(2);
+            net=(wkdt.net?wkdt.net/100000:'0').toFixed(2);
+            share=(wkdt.share?wkdt.share/100000:'0').toFixed(2);
+
+
                    var bdrow = $("<tr>").appendTo(chldtbl);
                    $("<td>").html(wkdt.dates).appendTo(bdrow);
-                   $("<td>").html(wkdt.theatres).appendTo(bdrow);
-                   $("<td>").html(wkdt.screens).appendTo(bdrow);
-                   $("<td>").html(wkdt.shows).appendTo(bdrow);
-                   $("<td>").html(wkdt.audience).appendTo(bdrow);  
-                   $("<td>").html(gross+" L").appendTo(bdrow);
-                   $("<td>").html(net+" L").appendTo(bdrow);
-                   $("<td>").html(share+" L").appendTo(bdrow); 
+                   $("<td>").html(wkdt.theatres+"<small>"+thdyprc+"</small>").appendTo(bdrow);
+                   $("<td>").html(wkdt.screens+"<small>"+scdyprc+"</small>").appendTo(bdrow);
+                   $("<td>").html(wkdt.shows+"<small>"+shdyprc+"</small>").appendTo(bdrow);
+                   $("<td>").html(wkdt.audience+"<small>"+thdyprc+"</small>").appendTo(bdrow);  
+                   $("<td>").html(gross+" L <small>"+grsdyprc+"</small>").appendTo(bdrow);
+                   $("<td>").html(net+" L <small>"+netdyprc+"</small>").appendTo(bdrow);
+                   $("<td>").html(share+" L <small>"+shrdyprc+"</small>").appendTo(bdrow); 
 
                });
    });

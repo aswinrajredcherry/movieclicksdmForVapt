@@ -1,104 +1,123 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fixed Column Table</title>
-    <!-- DataTables CSS -->
-    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.21/css/jquery.dataTables.css">
-    <!-- DataTables FixedColumns CSS -->
-    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/fixedcolumns/3.3.2/css/fixedColumns.dataTables.min.css">
-    <style>
-        /* Custom styles to ensure the table fits nicely */
-        th, td {
-            white-space: nowrap;
-        }
-        div.dataTables_wrapper {
-            width: 100%;
-            margin: 0 auto;
-        }
-        table.dataTable thead th,
-        table.dataTable tbody td {
-            border: 1px solid #ddd;
-        }
-        table.dataTable {
-            width: 100%;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fixed First Three Columns Table</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+th, td {
+  padding: 8px;
+  text-align: left;
+  border-bottom: 1px solid #ccc;
+  white-space: nowrap;
+}
+
+.sticky-col {
+  position: sticky;
+  left: 0;
+  background: #fff;
+  z-index: 1;
+  border-right: 1px solid #ccc; /* Optional: for better visual separation */
+}
+
+.sticky-col + .sticky-col {
+  left: 75px; /* Width of the first sticky column */
+}
+
+.sticky-col + .sticky-col + .sticky-col {
+  left: 150px; /* Width of the first two sticky columns */
+}
+
+</style>
 </head>
 <body>
-    <table id="example" class="display nowrap" style="width:100%">
-        <thead>
-            <tr>
-                <th>Fixed Column</th>
-                <th>Column 1</th>
-                <th>Column 2</th>
-                <th>Column 3</th>
-                <th>Column 4</th>
-                <th>Column 5</th>
-                <th>Column 6</th>
-                <th>Column 7</th>
-                <th>Column 8</th>
-                <th>Column 9</th>
-                <th>Column 10</th>
-                <th>Column 11</th>
-                <th>Column 12</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>Fixed Data 1</td>
-                <td>Data 1-1</td>
-                <td>Data 1-2</td>
-                <td>Data 1-3</td>
-                <td>Data 1-4</td>
-                <td>Data 1-5</td>
-                <td>Data 1-6</td>
-                <td>Data 1-7</td>
-                <td>Data 1-8</td>
-                <td>Data 1-9</td>
-                <td>Data 1-10</td>
-                <td>Data 1-11</td>
-                <td>Data 1-12</td>
-            </tr>
-            <tr>
-                <td>Fixed Data 2</td>
-                <td>Data 2-1</td>
-                <td>Data 2-2</td>
-                <td>Data 2-3</td>
-                <td>Data 2-4</td>
-                <td>Data 2-5</td>
-                <td>Data 2-6</td>
-                <td>Data 2-7</td>
-                <td>Data 2-8</td>
-                <td>Data 2-9</td>
-                <td>Data 2-10</td>
-                <td>Data 2-11</td>
-                <td>Data 2-12</td>
-            </tr>
-            <!-- Add more rows as needed -->
-        </tbody>
-    </table>
 
-    <!-- jQuery -->
-    <script src="https://code.jquery.com/jquery-3.5.1.js"></script>
-    <!-- DataTables JS -->
-    <script src="https://cdn.datatables.net/1.10.21/js/jquery.dataTables.min.js"></script>
-    <!-- DataTables FixedColumns JS -->
-    <script src="https://cdn.datatables.net/fixedcolumns/3.3.2/js/dataTables.fixedColumns.min.js"></script>
+<div class="table-container">
+  <table>
+    <thead>
+      <tr>
+        <th class="sticky-col">Header 1</th>
+        <th class="sticky-col">Header 2</th>
+        <th class="sticky-col">Header 3</th>
+        <th>Header 4</th>
+        <th>Header 5</th>
+        <th>Header 6</th>
+        <th>Header 7</th>
+        <th>Header 8</th>
+        <th>Header 9</th>
+        <th>Header 10</th>
+        <th>Header 11</th>
+        <th>Header 12</th>
+        <th>Header 13</th>
+        <th>Header 14</th>
+        <th>Header 15</th>
+        <th>Header 16</th>
+        <th>Header 17</th>
+        <th>Header 18</th>
+        <th>Header 19</th>
+        <th>Header 20</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="sticky-col">Row 1, Cell 1</td>
+        <td class="sticky-col">Row 1, Cell 2</td>
+        <td class="sticky-col">Row 1, Cell 3</td>
+        <td>Row 1, Cell 4</td>
+        <td>Row 1, Cell 5</td>
+        <td>Row 1, Cell 6</td>
+        <td>Row 1, Cell 7</td>
+        <td>Row 1, Cell 8</td>
+        <td>Row 1, Cell 9</td>
+        <td>Row 1, Cell 10</td>
+        <td>Row 1, Cell 11</td>
+        <td>Row 1, Cell 12</td>
+        <td>Row 1, Cell 13</td>
+        <td>Row 1, Cell 14</td>
+        <td>Row 1, Cell 15</td>
+        <td>Row 1, Cell 16</td>
+        <td>Row 1, Cell 17</td>
+        <td>Row 1, Cell 18</td>
+        <td>Row 1, Cell 19</td>
+        <td>Row 1, Cell 20</td>
+      </tr>
+      <tr>
+        <td class="sticky-col">Row 2, Cell 1</td>
+        <td class="sticky-col">Row 2, Cell 2</td>
+        <td class="sticky-col">Row 2, Cell 3</td>
+        <td>Row 2, Cell 4</td>
+        <td>Row 2, Cell 5</td>
+        <td>Row 2, Cell 6</td>
+        <td>Row 2, Cell 7</td>
+        <td>Row 2, Cell 8</td>
+        <td>Row 2, Cell 9</td>
+        <td>Row 2, Cell 10</td>
+        <td>Row 2, Cell 11</td>
+        <td>Row 2, Cell 12</td>
+        <td>Row 2, Cell 13</td>
+        <td>Row 2, Cell 14</td>
+        <td>Row 2, Cell 15</td>
+        <td>Row 2, Cell 16</td>
+        <td>Row 2, Cell 17</td>
+        <td>Row 2, Cell 18</td>
+        <td>Row 2, Cell 19</td>
+        <td>Row 2, Cell 20</td>
+      </tr>
+      <!-- More rows as needed -->
+    </tbody>
+  </table>
+</div>
 
-    <script>
-        $(document).ready(function() {
-            var table = $('#example').DataTable({
-                scrollY: '400px',
-                scrollX: true,
-                scrollCollapse: true,
-                paging: false,
-                fixedColumns: {
-                    leftColumns: 1
-                }
-            });
-        });
-    </script>
 </body>
 </html>
