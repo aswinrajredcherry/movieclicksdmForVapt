@@ -216,7 +216,7 @@ echo "<th colspan='5' class='text-right tblhd' style='text-align: center;'>$yfmt
 $lffdt=    strtotime($yfmt." + 1 Day");
 }
 echo "<th colspan='5' class='tblhd' style='text-align: center;'>Total</th>";
-    echo "</tr>";
+echo "</tr>";
 
 ?>
 
@@ -334,7 +334,7 @@ $gshr+=$rowshr;
     <td class='text-right <?php echo $cls?>'><?php echo $rownet?></td>
     <td class='text-right <?php echo $cls?>'><?php echo $rowshr;?></td>
 <?php }?>
-<th class='text-right'><?php echo $rowtotshw;?></th>
+    <th class='text-right'><?php echo $rowtotshw;?></th>
     <th class='text-right'><?php echo $rowtotaud?></th>
     <th class='text-right'><?php echo number_format($rowtotgrs,2);?></th>
     <th class='text-right'><?php echo number_format($rowtotnet,2);?></th>
@@ -349,7 +349,7 @@ endforeach;?>
         <th colspan="6" class="sticky">Total</th>
         <?php for ($i=0;$i<$dtcnt;$i++) {
     $cls=$i%2?"bgcell":"";
-$resdt=date("Y-m-d",strtotime($fdt." + $i Day"));
+    $resdt=date("Y-m-d",strtotime($fdt." + $i Day"));
 ?>
 <th class='text-right <?php echo $cls?>'><?php echo $dttotshw[$resdt]?></th>
 <th class='text-right <?php echo $cls?>'><?php echo $dttotaud[$resdt]?></th>

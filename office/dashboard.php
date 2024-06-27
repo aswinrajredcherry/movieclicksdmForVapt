@@ -15,6 +15,49 @@ $dashbj=new MysqliDb(HOST,USER,PWD,DB);
   <link rel="stylesheet" href="<?php echo ROOT?>plugins/morris/morris.css">
 <script src="<?php echo ROOT?>plugins/morris/morris.js?ver=2.0"></script>
 <script src="<?php echo ROOT?>js/dashboard.js?ver=2.0"></script>
+<script src="<?php echo ROOT?>js/html2canvas.js"></script>
+
+
+<script>
+$(document).ready(function() {
+  $(document).on("click", "#btnDownload", function() {
+    $(this).html("Downloading..");
+    $(this).addClass("btn-danger");
+    const element = document.getElementById("report");
+    const originalHeight = element.style.height;
+    const originalWidth = element.style.width;
+
+    const currentPosition = element.scrollTop;
+    const originalScrollHeight = element.scrollHeight;
+    const originalScrollWidth = element.scrollWidth;
+    // console.log(originalScrollWidth);
+
+    element.style.height = "auto";
+    element.style.width = originalScrollWidth+"px";
+
+    html2canvas(element, {
+      dpi: 300,
+      scale: 3,
+      useCORS: true
+    }).then(canvas => {
+      const img = canvas.toDataURL("image/jpeg", 1);
+      const link = document.createElement('a');
+      link.href = img;
+      link.download = 'weekly-report.jpg';
+      link.click();
+
+      // Restore original state
+      element.style.height = originalHeight;
+      element.style.width = originalWidth;
+      element.scrollTop = currentPosition;
+      $("#btnDownload").html("Share");
+      $("#btnDownload").removeClass("btn-danger");
+      
+    });
+  });
+});
+
+</script>
 <style type="text/css">
   .pieOpener{color: #fff;}
   .pieOpener:hover{color: #fff;}
@@ -244,7 +287,7 @@ echo $thtr["sccnt"]?$thtr["sccnt"]:"--";
               </div>
             </div>
             <div class="box-body border-radius-none">
-              <div class="chart" id="line-chart" style="height: 430px;"></div>
+              <div class="chart" id="line-chart" style="height: 390px;"></div>
             </div>
             <!-- /.box-body -->
             <div class="box-footer no-border">
@@ -265,6 +308,8 @@ echo $thtr["sccnt"]?$thtr["sccnt"]:"--";
                 </button>
                 <button type="button" class="btn bg-navy btn-sm" data-widget="remove"><i class="fa fa-times"></i>
                 </button>
+              <button type='button' id='btnDownload'  class='btn-success' style="border-radius: 5px;">Share</button>
+
               </div>
               <!-- /. tools -->
             </div>
@@ -272,7 +317,7 @@ echo $thtr["sccnt"]?$thtr["sccnt"]:"--";
             <div class="box-body no-padding">
               
             <!-- /.box-body -->
-            <div class="box-footer text-black table-responsive" style="max-height:470px;overflow-y: auto;">
+            <div class="box-footer text-black table-responsive" style="height:430px;overflow-y: auto;" id="report">
               <?php
 $dmdt=date("d-m-Y");
 // $dmdt="30-04-2024";
@@ -616,6 +661,8 @@ Oops No Report
 </div><br>
 <?php
  } 
+// echo $disbtn?"":"<button type='button' id='btnDownload'  class='btn btn-success pull-right'>Download</button>";
+
 ?>
 </div>
 
