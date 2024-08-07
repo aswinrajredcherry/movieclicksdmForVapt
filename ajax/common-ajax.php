@@ -7,11 +7,49 @@ if (!isset($_SERVER['HTTP_X_REQUESTED_WITH'])){
 	}
 $action=$_REQUEST['action'];
 switch($action):
+case "moveMaster":
+$movobj=new MysqliDb(HOST,USER,PWD,DB);
+$mmId=$_POST["mmId"];
+$mvids=$_POST['mvid'];
+$versions=$_POST["chkVer"];
+$txtMovName=$_POST["txtMovName"];
+$txtMovDate=date("Y-m-d",strtotime($_POST["txtMovDate"]));
+$posar=$_FILES["poster"];
+$sqlarray=Array("mm_title"=>$txtMovName,"mm_date"=>$txtMovDate);
 
+if($mmId)
+{
+$movobj->where("mm_id",$mmId); 
+$movobj->update("mv_moviemaster",$sqlarray); 
+$movobj->where("mm_id",$mmId); 
+$mvidar=json_decode($movobj->getValue("mv_moviemaster","mv_id"));
+$movobj->where("mv_id",$mvidar,"IN"); 
+$movobj->update("mv_movie",Array("mv_status"=>9));
+}
+else
+{
+$movobj->insert("mv_moviemaster",$sqlarray);
+$mmId= $movobj->getInsertId();
+}
+$insqry="INSERT INTO mv_movie (mv_id,mm_id,mv_title,mv_date,mv_lang,mv_3d,mv_status) VALUES ";
+foreach($mvids as $id=>$itm){
+$curmvid=$itm?:"NULL";	
+if($versions[$id]){	
+$curver=explode("|",$versions[$id])	;
+$mvqry[]="($curmvid,$mmId,'$txtMovName','$txtMovDate','$curver[0]','$curver[1]',0)";	
+}
+}
+$mvsql=$insqry.implode(",",$mvqry)." ON DUPLICATE KEY UPDATE mv_title=VALUES(mv_title),mv_date=VALUES(mv_date),mv_status=VALUES(mv_status)";
+$movobj->rawQuery($mvsql);
+if($posar["tmp_name"]){
+move_uploaded_file($posar["tmp_name"],"../uploads/mov$mmId.jpg");
+}
+echo json_encode(Array("status"=>"done"));
 
+break;
 case "movManage":
 $movobj=new MysqliDb(HOST,USER,PWD,DB);
-$movId=$_POST["movId"];
+$mmId=$_POST["mmId"];
 $txtMovName=$_POST["txtMovName"];
 $tag=$_POST["txtMovTag"];
 $trail=$_POST["txtMvTrail"];
@@ -32,30 +70,38 @@ $posar=$_FILES["poster"];
 $sqlarray=Array("mv_title"=>$txtMovName,"mv_tag"=>$tag,"mv_dir"=>$txtMovDir,"mv_dur"=>$txtMovDur,"mv_date"=>$txtMovDate,"mv_prod"=>$txtMovProd,"dist_id"=>$selDist,"mv_desc"=>$txtMovDesc,"mv_cast"=>$txtMovStar,"mv_lang"=>$lang,"mv_certificate"=>$txtMovCert,"mv_3d"=>$chk3D,"mv_trailer"=>$trail,"mv_banner"=>$banfile,"mv_poster"=>$posfile,"mv_status"=>0);
 
 
-if($movId)
+if($mmId)
 {
-$movobj->where("mv_id",$movId); 
+$movobj->where("mv_id",$mmId); 
 $movobj->update("mv_movie",$sqlarray);  
 }
 else
 {
 $movobj->insert("mv_movie",$sqlarray);
-$movId= $movobj->getInsertId();
+$mmId= $movobj->getInsertId();
 
 }
 
 echo json_encode(Array("status"=>"done"));
 
 break;
+
 case "mapMovie":
 $mapobj=new MysqliDb(HOST,USER,PWD,DB);
 $mvid=$_POST["selMovie"];
 $distid=$_POST["selDist"];
-$data = Array ("mv_id" => $mvid,"dist_id" => $distid,"updated_at" => $mapobj->now());
+$data = Array ("mm_id" => $mvid,"dist_id" => $distid,"updated_at" => $mapobj->now());
 $updateColumns = Array ("updated_at");
 $mapobj->onDuplicate($updateColumns,"md_id");
-$id = $mapobj->insert ('mv_mvdistributor', $data);
-echo json_encode(Array("status"=>"done"));
+$id = $mapobj->insert ('mv_mmdistributor', $data);
+$mapobj->where("mm_id",$mvid);
+$mvidar=$mapobj->getValue("mv_movie","mv_id",null);
+foreach($mvidar as $mv){
+$mvqry[] = Array ("mv_id" => $mv,"dist_id" => $distid,"updated_at" => $mapobj->now());}
+$updateColumns = Array ("updated_at");
+$mapobj->onDuplicate($updateColumns,"md_id");
+$id = $mapobj->insertMulti ('mv_mvdistributor', $mvqry);
+echo json_encode(Array("status"=>"done","qry"=>$mapobj->getLastQuery()));
 break;
 case"updateCharge":
 $chrgname=$_POST["txtChrgName"];
@@ -89,19 +135,51 @@ $thobj=new MysqliDb(HOST,USER,PWD,DB);
 $dist=$_POST["dist"];
 $mvid=$_POST["mvid"];
 $theatres=json_decode($_POST["thlist"],true);
-$thobj->where("mv_id",$mvid);
+$thobj->where("mm_id",$mvid);
 $thobj->where("dist_id",$dist);
 if($theatres){
 $thobj->where("th_id",$theatres,"NOT IN");}
-$thobj->delete("mv_mvtheatre");
+$thobj->delete("mv_mmtheatre");
 //echo $thobj->getLastQuery();
 if($theatres){
 foreach ($theatres as $key => $th) {
 $qry[]=	"($mvid,$th,$dist,NOW())";
 }
-$sql="INSERT INTO mv_mvtheatre (mv_id,th_id,dist_id,mt_time) VALUES ".implode(",",$qry)."ON DUPLICATE KEY UPDATE mt_time=VALUES(mt_time)";
+$sql="INSERT INTO mv_mmtheatre (mm_id,th_id,dist_id,mt_time) VALUES ".implode(",",$qry)."ON DUPLICATE KEY UPDATE mt_time=VALUES(mt_time)";
 $thobj->rawQuery($sql);
 	}
+if($thobj->getLastError())
+{
+$out["status"]="error";	
+}
+else
+{
+$out["status"]="done";
+}
+echo json_encode($out);	
+break;
+case "mapVersion":
+//echo json_encode($_POST);
+$mmid=$_POST["mmId"];
+$dist=$_POST["distId"];
+$vrmvth=$_POST["curth"]?explode(",",$_POST["curth"]):null;
+$delids=$_POST["delIds"];
+$thobj=new MysqliDb(HOST,USER,PWD,DB);
+foreach ($vrmvth as $key => $mvth) {
+$mt=explode("|",$mvth);	
+$qry[]=	"($mmid,$mt[0],$mt[1],$dist,NOW())";
+$thdel[$mt[0]][]=$mt[1];
+}
+
+if($delids){
+$thobj->where("mt_id",$delids,"IN");	
+$thobj->delete("mv_mvtheatre");	
+}
+if($qry)	
+{$sql="INSERT INTO mv_mvtheatre (mm_id,th_id,mv_id,dist_id,mt_time) VALUES ".implode(",",$qry)."ON DUPLICATE KEY UPDATE mt_time=VALUES(mt_time),mm_id=VALUES(mm_id)";
+$thobj->rawQuery($sql);}
+//$out["qry"]=$sql;	
+
 if($thobj->getLastError())
 {
 $out["status"]="error";	
@@ -469,11 +547,14 @@ echo json_encode($json_data);
 /*GET TOP TEN MOVIES*/
 case 'topTen' :
 $chartobj=new MysqliDb(HOST,USER,PWD,DB);
+
+if($_COOKIE["movieid"]){
+$chartobj->where("mm_id",$_COOKIE["movieid"]);
+$mvidar=json_decode($chartobj->getValue("mv_moviemaster","mv_id"));	
+$chartobj->where("tm.mv_id",$mvidar,"IN");
+}
 if($_SESSION['UTYPE']!=8){
 $chartobj->join("mv_usertheatre ut","ut.th_id=tm.th_id AND ut.u_id='$_SESSION[LOGGED]'");
-}
-if($_COOKIE["movieid"]){
-$chartobj->where("tm.mv_id",$_COOKIE["movieid"]);
 }
 $chartobj->orderBy("cnt","DESC");              
 $chartobj->groupBy("th.th_id");
@@ -487,11 +568,14 @@ break;
 /*GET TOP TEN MOVIES*/
 case 'topTenGrs' :
 $chartobj=new MysqliDb(HOST,USER,PWD,DB);
+
+if($_COOKIE["movieid"]){
+$chartobj->where("mm_id",$_COOKIE["movieid"]);
+$mvidar=json_decode($chartobj->getValue("mv_moviemaster","mv_id"));
+$chartobj->where("tm.mv_id",$_COOKIE["movieid"]);
+}
 if($_SESSION['UTYPE']!=8){
 $chartobj->join("mv_usertheatre ut","ut.th_id=tm.th_id AND ut.u_id='$_SESSION[LOGGED]'");
-}
-if($_COOKIE["movieid"]){
-$chartobj->where("tm.mv_id",$_COOKIE["movieid"]);
 }
 $chartobj->orderBy("grs","DESC");              
 $chartobj->groupBy("th.th_id");
@@ -505,10 +589,13 @@ break;
 /*SCREEN SALE REPORT*/
 case 'screensale' :
 $chartobj=new MysqliDb(HOST,USER,PWD,DB);
-$chartobj->where("(sh_date > ? AND sh_date < ?)",Array(date('Y-m-d',strtotime('-7 days')),date('Y-m-d')));
 if($_COOKIE["movieid"]){
-$chartobj->where("tm.mv_id",$_COOKIE["movieid"]);
+$chartobj->where("mm_id",$_COOKIE["movieid"]);
+$mvidar=json_decode($chartobj->getValue("mv_moviemaster","mv_id"));
+$chartobj->where("tm.mv_id",$mvidar,"IN");
 }
+$chartobj->where("(sh_date > ? AND sh_date < ?)",Array(date('Y-m-d',strtotime('-7 days')),date('Y-m-d')));
+
 $chartobj->groupBy("sh_date");
 $chartobj->join("mv_show sh","sh.sh_id=tm.sh_id");
 $res=$chartobj->JsonBuilder()->get("mv_ticket tm",null,"DATE_FORMAT(sh.sh_date,'%d  %M,%Y') AS sh_date,SUM(IF(sh.sc_id=1,td_cnt,0)) AS scrn1,SUM(IF(sh.sc_id=2,td_cnt,0)) AS scrn2");
@@ -523,12 +610,15 @@ case 'manbookChart' :
 //ini_set("display_errors",1);
 $chartobj=new MysqliDb(HOST,USER,PWD,DB);
 //$chartobj->where("td_time",$past." 00:00:00",">=");
+if($_COOKIE["movieid"]){
+$chartobj->where("mm_id",$_COOKIE["movieid"]);
+$mvidar=json_decode($chartobj->getValue("mv_moviemaster","mv_id"));
+$chartobj->where("tm.mv_id",$mvidar,"IN");
+}
 if($_SESSION["DIST"]){
 $chartobj->where("tm.dist_id",$_SESSION["DIST"]);
 }
-if($_COOKIE["movieid"]){
-$chartobj->where("tm.mv_id",$_COOKIE["movieid"]);
-}
+
 $chartobj->groupBy("sh_date");
 $res=$chartobj->get("mv_ticket_sale tm",null,"SUM(td_cnt) as cnt,ROUND(SUM(td_gross),2) as gross,DATE_FORMAT(tm.td_showtime,'%d  %M,%Y') as mnth,DATE_FORMAT(tm.td_showtime,'%d  %M,%Y') as sh_date");
 //echo $chartobj->getLastQuery();
@@ -537,12 +627,15 @@ break;
 
 case 'mantopTen' :
 $chartobj=new MysqliDb(HOST,USER,PWD,DB);
+if($_COOKIE["movieid"]){
+$chartobj->where("mm_id",$_COOKIE["movieid"]);
+$mvidar=json_decode($chartobj->getValue("mv_moviemaster","mv_id"));
+$chartobj->where("tm.mv_id",$mvidar,"IN");
+}
 if($_SESSION["DIST"]){
 $chartobj->where("tm.dist_id",$_SESSION["DIST"]);
 }
-if($_COOKIE["movieid"]){
-$chartobj->where("tm.mv_id",$_COOKIE["movieid"]);
-}
+
 $chartobj->orderBy("cnt","DESC");
 $chartobj->groupBy("mv");
 $chartobj->join("mv_theatre th","th.th_id=tm.th_id");

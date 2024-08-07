@@ -2,6 +2,7 @@
 include("template.php");
 head("Movieclick - Share Report");
 main_nav();
+$version=$_GET["version"];
 ?>
 <style type="text/css">
     .padbt5{padding-bottom: 5px;
@@ -27,8 +28,12 @@ padding-left: 10px;}
 <script src="<?php echo ROOT?>plugins/datatables/jquery.dataTables.min.js"></script>
 <script src="<?php echo ROOT?>plugins/datatables/dataTables.bootstrap.min.js"></script>
 <script>
-
+mvr={}
 $(document).ready(function(){
+    $(document).on("change","#version",function(){
+        vrval=$("#version").val();
+        location.href="<?php echo ADMINROOT?>share-report?version="+vrval;    
+    });
 maxcnt=parseInt($("#maxcnt").val());
  //alert(maxcnt);
  shcnt=[];    
@@ -114,10 +119,15 @@ otable=$('#tblCollection').DataTable({
 
 
 clicked=false;
-
-
-
-
+selbox=$("<select class='form-control input-sm' name='version' id='version'>");
+if(Object.keys(mvr).length>1){
+$("<option value=''>").html("All Versions").appendTo(selbox);}
+$(mvr).each(function(key,itm){
+$("<option value='"+itm.id+"'>").html(itm.version).appendTo(selbox);
+});
+$("#tblCollection_filter").append(selbox);
+$(selbox).val(<?php echo $version?>);
+$("#pageHead").html($(selbox).find("option:selected").html());
 }); 
 /*EXPORT TO EXCEL*/
 $(document).on("click","#btnExcel",function () { });
@@ -159,18 +169,18 @@ var exportThis = (function () {
         <strong>Please Select Movie first</strong>
 <div class="mt20">
         <?php $movobj=new MysqliDb(HOST,USER,PWD,DB); 
-              $movobj->where("mv.mv_status",0);
-              $movobj->orderBy("mv.mv_id");
+              $movobj->where("mv.mm_status",0);
+              $movobj->orderBy("mv.mm_id");
               if($_SESSION["DIST"]){
               $movobj->where("dst.dist_id",$_SESSION["DIST"]);  
               }
-              $movobj->join("mv_distributor dst","dst.dist_id=mv.dist_id");
-              $mvarray=$movobj->get("mv_movie mv",null,"mv.mv_id,mv.mv_title");?>
+              $movobj->join("mv_mvdistributor dst","dst.mv_id=mv.mm_id");
+              $mvarray=$movobj->get("mv_moviemaster mv",null,"mv.mm_id,mv.mm_title");?>
         <select class="form-control selCookMov" >
           <option value="">Select Movie</option>
           <?php foreach($mvarray as $mov){
-            $selected=$_COOKIE['movieid']==$mov["mv_id"]?'selected="selected"':"";
-            echo "<option value='$mov[mv_id]' $selected>$mov[mv_title]</option>";
+            $selected=$_COOKIE['movieid']==$mov["mm_id"]?'selected="selected"':"";
+            echo "<option value='$mov[mm_id]' $selected>$mov[mm_title]</option>";
              }?>
         </select>
       </div>
@@ -179,15 +189,26 @@ var exportThis = (function () {
 <section class="content">
 <?php
 $chartobj=new MysqliDb(HOST,USER,PWD,DB);
-$chartobj->where("td.mv_id",$_COOKIE["movieid"]);
+$chartobj->where("mm_id",$_COOKIE["movieid"]);
+$mvidar=json_decode($chartobj->getValue("mv_moviemaster","mv_id"));
+$chartobj->where("mv_id",$mvidar,"IN");
+$versions=$chartobj->get("mv_movie",null,"mv_id,mv_lang,mv_3d");
+foreach($versions as $ver){
+$vrar[]=Array("id"=>$ver["mv_id"],"version"=>$LANGAR[$ver["mv_lang"]]." ".$VERSIONAR[$ver["mv_3d"]]);    
+}
+echo "<script>mvr=".json_encode($vrar).";</script>";
+$chartobj->where("td.mv_id",$mvidar,"IN");
 if($_POST["today"]){
 $chartobj->where("sh.sh_date",date("Y-m-d"),"LIKE");
 }
 if($_SESSION['UTYPE']!=8){
 $chartobj->join("mv_usertheatre ut","ut.th_id=td.th_id AND ut.u_id='$_SESSION[LOGGED]'");
 }
+if($version){
+$chartobj->where("td.mv_id",$version);
+}
 $chartobj->orderBy("dm.dm_id,sh.sh_date");
-$chartobj->groupBy("dm_date,sh_date,td.th_id,dm_percent");
+$chartobj->groupBy("dm_date,sh_date,td.th_id,td.mv_id,dm_percent");
 $chartobj->join("mv_show sh","sh.sh_id = td.sh_id");
 $chartobj->join("mv_class cl","cl.cl_id = td.cl_id AND cl.sc_id=sh.sc_id");
 //$chartobj->where("td.th_id",Array(381,382,383,384,385),"IN");
@@ -221,11 +242,13 @@ if($shr["cnt"]<=0){
 <div class="box-body">
 <div class=" col-md-4" >
 <div id="dtpage" style="font-weight:bold;font-style: italic;color: #c30001;">Data of Theatres that entered the terms only shown below. </div>
-<br>    
+<br> 
+<h3 id="pageHead"></h3>   
 </div>
 <?php if($chartobj->count>0){
     ?>
 <div id="tblWrpr" class="table-responsive col-md-12"> 
+
 <table id="tblCollection" class="table table-bordered table-hover">
 <thead>
 <tr>

@@ -2,6 +2,7 @@
 include("template.php");
 head("Movieclick - Weekly Report");
 main_nav();
+$version=$_GET['version'];
 ?>
 <style type="text/css">
 .table-bordered thead {
@@ -33,7 +34,9 @@ padding-left: 10px;}
 <script src="<?php echo ROOT?>plugins/datatables/jquery.dataTables.min.js"></script>
 <script src="<?php echo ROOT?>plugins/datatables/dataTables.bootstrap.min.js"></script>
 <script>
-$(document).on("click","#btnExcel",function () { });
+$(document).on("change","#selVersion",function () {
+window.location.href="<?php echo ADMINROOT?>weekly-report?version="+$(this).val()
+ });
 
 </script>
 <!-- Content Wrapper. Contains page content -->
@@ -56,18 +59,18 @@ $(document).on("click","#btnExcel",function () { });
         <strong>Please Select Movie first</strong>
 <div class="mt20">
         <?php $movobj=new MysqliDb(HOST,USER,PWD,DB); 
-              $movobj->where("mv.mv_status",0);
-              $movobj->orderBy("mv.mv_id");
+              $movobj->where("mv.mm_status",0);
+              $movobj->orderBy("mv.mm_id");
               if($_SESSION["DIST"]){
               $movobj->where("dst.dist_id",$_SESSION["DIST"]);  
               }
-              $movobj->join("mv_distributor dst","dst.dist_id=mv.dist_id");
-              $mvarray=$movobj->get("mv_movie mv",null,"mv.mv_id,mv.mv_title");?>
+              $movobj->join("mv_mvdistributor dst","dst.mv_id=mv.mm_id");
+              $mvarray=$movobj->get("mv_moviemaster mv",null,"mv.mm_id,mv.mm_title");?>
         <select class="form-control selCookMov" >
           <option value="">Select Movie</option>
           <?php foreach($mvarray as $mov){
-            $selected=$_COOKIE['movieid']==$mov["mv_id"]?'selected="selected"':"";
-            echo "<option value='$mov[mv_id]' $selected>$mov[mv_title]</option>";
+            $selected=$_COOKIE['movieid']==$mov["mm_id"]?'selected="selected"':"";
+            echo "<option value='$mov[mm_id]' $selected>$mov[mm_title]</option>";
              }?>
         </select>
       </div>
@@ -79,7 +82,14 @@ $dmdt=date("d-m-Y");
 // $dmdt="30-04-2024";
 
 $throbj=new MysqliDb(HOST,USER,PWD,DB);
-$throbj->where("mv_id",$_COOKIE["movieid"]);
+$throbj->where("mm_id",$_COOKIE["movieid"]);
+$single=$throbj->getOne("mv_moviemaster","mv_id,mm_title");
+$mvidar=json_decode($single["mv_id"]);
+if($version){
+$throbj->where("mv_id",$version);
+}else{
+$throbj->where("mv_id",$mvidar,"IN");
+}
 $throbj->where("sh_status",9,"!=");
 $fshdt=$throbj->getValue("mv_show","MIN(sh_date)",1);
 $fstfrdy= date("w",strtotime($fshdt))==5?$fshdt:date("d-m-Y",strtotime('last Friday', strtotime($fshdt)));
@@ -106,7 +116,11 @@ $daydiff=strtotime($dmdt)-strtotime($fshdt);
 $curday=round($daydiff / 86400);
 $day=date("l",strtotime($dmdt));
 $curwkobj=new MysqliDb(HOST,USER,PWD,DB);
-$curwkobj->where("td.mv_id",$_COOKIE["movieid"]);
+if($version){
+$curwkobj->where("mv.mv_id",$version);
+}else{
+$curwkobj->where("mv.mv_id",$mvidar,"IN");
+}
 if($_POST["today"]){
 $curwkobj->where("sh.sh_date",date("Y-m-d"),"LIKE");
 }
@@ -121,7 +135,7 @@ $curwkobj->join("mv_show sh","sh.sh_id = td.sh_id");
 $curwkobj->join("mv_movie mv","mv.mv_id = sh.mv_id");
 $curwkobj->join("mv_class cl","cl.cl_id = td.cl_id");
 $curwkobj->join("mv_dcrmaster dm","dm.dist_id = td.dist_id AND td.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date AND sh.th_id=dm.th_id","LEFT");
-$curwkobj->where("mv.mv_id","$_COOKIE[movieid]");
+
 $curwkobj->where("sh.sh_date","$latfdrday",">=");
 $curwkobj->where("sh.sh_date","$nxtthsday","<=");
 $shreslt=$curwkobj->get("mv_ticket td",null,"COUNT(sh.sh_id) as scnt,COUNT(DISTINCT sh.sh_id) as showcnt,COUNT(DISTINCT sh.sc_id) as sccnt,SUM(cl.cl_count) as cnt,COUNT(DISTINCT sh.th_id) as thcnt,SUM(td.td_cnt) AS aud,SUM(td.td_total*td.td_cnt) AS gross,SUM((td.td_admin*td.td_cnt)) AS net,SUM(dm.dm_bata+dm.dm_kfc) AS totot,dm.dm_percent,sh.sh_date");
@@ -148,16 +162,32 @@ $share[$shr["sh_date"]]+=(($net-$otamt)*($prc/100));
 <div class="col-xs-12">
 <div class="box">
 <div class="box-body">
-<div class=" col-md-4" >
-<div id="dtpage"></div>
-<br>    
+<div class="col-md-10" >
+<h2><?php echo $single["mm_title"]?><span id="vrsnTxt"></span></h2>    
 </div>
+<div class="col-md-2 mt20">
+    <?php if(sizeof($mvidar)>1){?>
+    <select class="form-control" name="selVersion" id="selVersion">
+        <option value="">All Versions</option>
+        <?php 
+$throbj->where("mv_id",$mvidar,"IN");
+$verar=$throbj->get("mv_movie",null,"mv_id,mv_lang,mv_3d");
+//echo $throbj->getLastQuery();
+foreach($verar as $ver){
+    $selected=$version==$ver["mv_id"]?"selected='selected'":"";
+    echo "<option $selected value='$ver[mv_id]'>".$LANGAR[$ver["mv_lang"]]." ".$VERSIONAR[$ver["mv_3d"]]."</option>";
+}        ?>
+    </select>
+<?php }?>
+</div>
+<div id="tblWrpr" class="table-responsive col-md-12"> 
+<table id="tblCollection" class="table table-bordered table-hover">
 <?php
  if($curwkobj->count>0){
     ?>
-<div id="tblWrpr" class="table-responsive col-md-12"> 
-<table id="tblCollection" class="table table-bordered table-hover">
+
 <thead>
+    <tr><td colspan="8" style="background-color:#fff;color:#000;"><h4>Running week</h4></td> </tr>
 <tr>
 <th>Date</th>    
 <th>Theatres</th>
@@ -167,7 +197,6 @@ $share[$shr["sh_date"]]+=(($net-$otamt)*($prc/100));
 <th>Gross</th> 
 <th>Net</th>  
 <th>Share</th>   
-
 </tr>
 </thead>
 <tbody>
@@ -250,7 +279,6 @@ $netdyprc="<span style='margin-left:10px;font-size:10px;".($netdyprc>0?"color:#2
 ?>
 <tfoot>
 <th colspan="2">Total</th>
-
 <th><?php echo $totscreen?></th>
 <th><?php echo $totshows?></th>
 <th><?php echo number_format($totaudience,2)?></th>
@@ -260,35 +288,22 @@ $netdyprc="<span style='margin-left:10px;font-size:10px;".($netdyprc>0?"color:#2
 </tfoot>
 
 </tbody>
-</table>
-</div>
+
+
 <?php
 
  }  else { 
-$disbtn=true; 
 ?>
-<div class="clearfix"></div>
+<tr>
+<td colspan="8">
 <div class="callout callout-danger row">
 <h4><i class="icon fa fa-warning"></i> Alert!</h4>
-Oops No Report
-</div><br>
+No records on current week
+</div>
+</td>
+</tr>
 <?php
  } 
-?>
-
-
-</div>
-<!-- /.box-body -->
-
-</div>
-<!-- /.box -->
-</div>
-<!-- /.col -->
-</div>
-<!-- /.row -->
-</section>
-
-<?php
 
 $allsql=$latfdrday<$nxtthsday?$latfdrday:$nxtthsday;
 
@@ -298,7 +313,11 @@ $curwkobj->join("mv_show sh","sh.sh_id = td.sh_id");
 $curwkobj->join("mv_movie mv","mv.mv_id = sh.mv_id");
 $curwkobj->join("mv_class cl","cl.cl_id = td.cl_id");
 $curwkobj->join("mv_dcrmaster dm","dm.dist_id = td.dist_id AND td.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date AND sh.th_id=dm.th_id","LEFT");
-$curwkobj->where("mv.mv_id","$_COOKIE[movieid]");
+if($version){
+$curwkobj->where("mv.mv_id",$version);
+}else{
+$curwkobj->where("mv.mv_id",$mvidar,"IN");
+}
 $curwkobj->where("sh.sh_date",$allsql,"<");
 
 $shreslt=$curwkobj->get("mv_ticket td",null,"COUNT(sh.sh_id) as scnt,COUNT(DISTINCT sh.sh_id) as showcnt,COUNT(DISTINCT sh.sc_id) as sccnt,SUM(cl.cl_count) as cnt,COUNT(DISTINCT sh.th_id) as thcnt,SUM(td.td_cnt) AS aud,SUM(td.td_total*td.td_cnt) AS gross,SUM((td.td_admin*td.td_cnt)) AS net,SUM(dm.dm_bata+dm.dm_kfc) AS totot,dm.dm_percent,sh.sh_date");
@@ -319,28 +338,20 @@ $wkgross[$shr["sh_date"]]+=($shr["gross"]);
 $wknet[$shr["sh_date"]]+=($shr["net"]-$wkotamt);
 $wkshare[$shr["sh_date"]]+=(($wnet-$wkotamt)*($wkprc/100));
 }
-$wshcnt=0;	
+$wshcnt=0;  
 $wtnet=0;
 $wkhsnet=0;
 $curwk=-1;
-$lstftim=strtotime($latfdrday);	
+$lstftim=strtotime($latfdrday); 
 $looptime=strtotime($latfdrday);
 $fshtm=strtotime($fshdt);
 $ffdtime=strtotime($fstfrdy);
+if($curwkobj->count>0){
 ?>
-<?php
- if($curwkobj->count>0){
-    ?>
-<section class="content-header">
-<h1>Weekly Report</h1>
-</section>
-<section class="content">
-<div class="row">
-<div class="col-xs-12">
-<div class="box">
-<div class="box-body">
-<table class="table table-bordered">
+
+<tr><td colspan="8"><h4>Previous weeks</h4></td> </tr>
 <thead>
+   
 <tr>
 <th>Week</th>    
 <th>Theatres</th>  
@@ -374,7 +385,7 @@ $wkthtr=0;
 $wkscrn=0;
 $wkshowcnt=0;
 $wkaudcnt=0;
-$wshare=0;	
+$wshare=0;  
 $wkgrs=0;
 $wknt=0;
 $wkarr=Array();
@@ -383,7 +394,7 @@ foreach($wkshow as $tmstmp=> $crwk){
 if(strtotime($tmstmp)<$ffdtime){
 array_push($wkarr,$wkth[$tmstmp]);
 $wkthtr=max($wkarr);
-unset($wkth[$tmstmp]);	
+unset($wkth[$tmstmp]);  
 
 array_push($wkscar,$wksc[$tmstmp]);
 $wkscrn=max($wkscar);
@@ -424,14 +435,14 @@ $shrprc="<span style='margin-left:10px;font-size:10px;".($shrprc>0?"color:#28c31
 
 <tr id="drpdown" data-mvid=<?php echo "$_COOKIE[movieid]" ?> data-wkstart='<?php echo date("Y-m-d",$ffdtime-604800); ?>' data-wkend='<?php echo date("Y-m-d",($ffdtime)); ?>' >
 
-<td><?php echo "Week : $curwk"; ?></td>	
-<td><?php echo $wkthtr."<small>$thprc </small>"?></td>	
-<td><?php echo $wkscrn."<small>$scprc </small>"?></td>	
-<td><?php echo $wkshowcnt."<small>$shprc </small>"?></td>	
-<td><?php echo number_format($wkaudcnt,2)."<small>$audprc </small>"?></td>	
-<td><?php echo $wkgr?IND_money_format(round($wkgr,2))." L"."<small>$grsprc </small>":'0L';?></td>	
+<td><?php echo "Week : $curwk"; ?></td> 
+<td><?php echo $wkthtr."<small>$thprc </small>"?></td>  
+<td><?php echo $wkscrn."<small>$scprc </small>"?></td>  
+<td><?php echo $wkshowcnt."<small>$shprc </small>"?></td>   
+<td><?php echo number_format($wkaudcnt,2)."<small>$audprc </small>"?></td>  
+<td><?php echo $wkgr?IND_money_format(round($wkgr,2))." L"."<small>$grsprc </small>":'0L';?></td>   
 <td><?php echo $wnt?IND_money_format(round($wnt,2))." L"."<small>$netprc </small>":'0L';?></td>
-<td><?php echo $wksh?IND_money_format(round($wksh,2))." L"."<small>$shrprc </small>":'0L';?><i class="icon fa fa-caret-down padicon"></i></td>	
+<td><?php echo $wksh?IND_money_format(round($wksh,2))." L"."<small>$shrprc </small>":'0L';?><i class="icon fa fa-caret-down padicon"></i></td>  
 </tr>
 
 <?php
@@ -440,7 +451,7 @@ $totaudcnt+=$wkaudcnt;
 $totgrs+=$wkgr;
 $gtotnet+=$wnt;
 $totshr+=$wksh;
- } ?>	
+ } ?>   
 <tr>
     <th colspan="3"></th>
     <th ><?php echo IND_money_format(round($totshocnt,2))." L"?></th>
@@ -451,28 +462,24 @@ $totshr+=$wksh;
     
 </tr>
 </tbody>
-<?php
-
- }  else { 
-$disbtn=true; 
-?>
-<div class="clearfix"></div>
-
-<?php
- } 
-?>
+<?php } ?>
 </table>
+
+<?php }?>
 </div>
+
 </div>
+<!-- /.box-body -->
+
 </div>
+<!-- /.box -->
 </div>
+<!-- /.col -->
+</div>
+<!-- /.row -->
 </section>
 
-<!-- <button type='button' id='btnExcel' onclick='exportThis()' class='btn btn-success pull-right'>Export to Excel</button> -->
-<!-- <?php }
 
-
-?> -->
 <!-- /.content -->
 </div>
 <!-- /.content-wrapper -->
@@ -481,7 +488,7 @@ $disbtn=true;
 
 <?php footer();?>
 <script>
-  
+$("#vrsnTxt").html($("#selVersion").val()?" ["+$("#selVersion option:selected").html()+"]":"")  
 $(document).on("click","#weekTbdy #drpdown",function(){ 
    
    var tr = $(this);

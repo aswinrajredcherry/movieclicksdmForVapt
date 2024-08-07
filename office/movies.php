@@ -9,6 +9,8 @@ $screen=$_GET["screen"];
 <link rel="stylesheet" href="<?php echo ROOT?>plugins/datatables/dataTables.bootstrap.css">
 <script src="<?php echo ROOT?>plugins/datatables/jquery.dataTables.min.js"></script>
 <script src="<?php echo ROOT?>plugins/datatables/dataTables.bootstrap.min.js"></script>
+<link rel="stylesheet" type="text/css" href="<?php echo ROOT?>plugins/cropit/cropit.css">
+<script src="<?php echo ROOT?>plugins/cropit/jquery.cropit.js"></script>
 <script>
   $(function () {
     $('#tblMov').DataTable({
@@ -24,6 +26,7 @@ $screen=$_GET["screen"];
 $(document).on("submit","#frmMov",function(evt){
   evt.preventDefault();
   valid=true;
+var formValue = new FormData($('#frmMov')[0]);
 $("#mvMsg").html("");
 $("#frmMov .has-error").removeClass("has-error");
   $.each($(this).find(".required:not('.btn-group')"),function(index,elm){
@@ -44,8 +47,22 @@ $(this).closest(".form-group").addClass('has-error');
 });
   if(valid)
   {
-
-    $.ajax({"url":"<?php echo ROOT?>ajax/common-ajax.php",type:'post',data:$("#frmMov").serialize(),success:function(returnData){
+var ImageURL="";
+$('.image-editor').each(function(index,imcrp){
+ImageURL = $(this).cropit('export',{type: 'image/jpeg',quality: .9});
+if(typeof ImageURL!="undefined"){
+var block = ImageURL.split(";");
+var contentType = block[0].split(":")[1];
+var realData = block[1].split(",")[1];
+blob = b64toBlob(realData, contentType);
+name=$(this).find('.hidden-image-data').attr("name");
+formValue.append(name, blob);
+}
+});
+    $.ajax({"url":"<?php echo ROOT?>ajax/common-ajax.php",type:'post',data: formValue,
+contentType:false,
+processData:false,
+cache:false,success:function(returnData){
              try{
                 //alert(returnData);
              resparray=$.parseJSON(returnData)    
@@ -73,23 +90,45 @@ $(this).closest(".form-group").addClass('has-error');
 $('#movModal').on('show.bs.modal', function(e) {
   if(e.namespace=="bs.modal"){
         $("#modalHead").html($(e.relatedTarget).data('id')?"Update "+$(e.relatedTarget).data('title')+" Details":"Create Movie");
-        $("#movId").val($(e.relatedTarget).data('id'));
-
+        mmid=$(e.relatedTarget).data('id');
+        $("#mmId").val(mmid);
         $("#txtMovName").val($(e.relatedTarget).data('title'));
-        $("#txtMovDir").val($(e.relatedTarget).data('dir'));
-        $("#txtMovProd").val($(e.relatedTarget).data('prod'));
-        $("#txtMovStar").val($(e.relatedTarget).data('cast'));
-        $("#txtMovCert").val($(e.relatedTarget).data('cert'));
-        $("#txtMovDur").val($(e.relatedTarget).data('dur'));
-        $("#txtMovDesc").val($(e.relatedTarget).data('desc'));
         $("#txtMovDate").val($(e.relatedTarget).data('date'));
-        $("#chk3D").prop("checked",$(e.relatedTarget).data('3d')?true:false);
         $("#selDist").val($(e.relatedTarget).data('dist'));
+        $(".hidmv").val(null);
+        $(".chkVer").prop( "checked", false );
+        try{
+          versions=$(e.relatedTarget).data('versions');
+          $.each(versions,function(key,item){
+            lv=item.join("");
+            $("#hidmv"+lv).val(key);
+            $("#chkVer"+lv).prop( "checked", true );
+            //console.log(hidmv)
+            //chkVer
+          })
+         // console.log(versions);
+crpit.cropit('imageSrc', "<?php echo ROOT?>uploads/mov"+mmid+".jpg");
 
+        }catch(exp){}
         }    
            // $('.debug-url').html('Delete URL: <strong>' + $(this).find('.btn-ok').attr('href') + '</strong>');
         });
 /*SHOW EVENT OF Movie MODAL ENDS*/
+jQuery(document).on("click",".imgSelect",function(){
+$(this).closest(".image-editor").find(".cropit-image-input").click();
+});
+
+mywdth=$('.image-editor').data("width");
+myht=$('.image-editor').data("height");
+zoom=$('.image-editor').data("zoom");
+crpit=$('.image-editor').cropit({"width":mywdth,"height":myht,"exportZoom":zoom,"onImageError":imgErr,"onFileReaderError":function(obj){console.log(obj)}});
+
+function imgErr(obj){
+//console.log(obj);
+$(this)[0].$preview.addClass('has-error');
+//$(this)[0].$errmsg.html(msg);
+
+}
   });
 </script>
 <!-- Content Wrapper. Contains page content -->
@@ -116,11 +155,14 @@ echo check_access("add_movie",'<button class="btn btn-primary" data-toggle="moda
               $editperm=check_access("edit_movie");
               $delperm=check_access("delete_movie");
               $movobj=new MysqliDb(HOST,USER,PWD,DB); 
-              $movobj->where("mv.mv_status",0);
-              $movobj->orderBy("mv.mv_id");
-              $movobj->join("mv_distributor dst","dst.dist_id=mv.dist_id");
-
-              $mvarray=$movobj->get("mv_movie mv",null,"mv.mv_id,mv.mv_title,mv.mv_dir,mv.mv_dur,mv.mv_date,mv.dist_id,mv.mv_certificate,mv.mv_desc,mv.mv_3d,dst.dist_name");
+              $movobj->orderBy("mm.mm_id");
+              $movobj->join("mv_movie mv","mm.mm_id=mv.mm_id AND mv.mv_status=0","LEFT");
+              $mvarray=$movobj->get("mv_moviemaster mm",null,"mm.mm_id,mm.mm_title,mm.mm_date,mv.mv_id,mv.mv_lang,mv.mv_3d");
+              foreach($mvarray as $mst){
+               $master[$mst["mm_id"]]=Array("name"=>$mst["mm_title"],"date"=>$mst["mm_date"]); 
+               $versions[$mst["mm_id"]][$mst["mv_id"]]=$LANGAR[$mst["mv_lang"]]." ".$VERSIONAR[$mst["mv_3d"]];
+               $versionids[$mst["mm_id"]][$mst["mv_id"]]=Array($mst["mv_lang"],$mst["mv_3d"]);
+              }
               if($movobj->count){
               ?>
               <table id="tblMov" class="table table-bordered table-hover">
@@ -128,28 +170,27 @@ echo check_access("add_movie",'<button class="btn btn-primary" data-toggle="moda
                 <tr>
                   <th>Si NO</th>
                   <th>Name</th>
-                  <th>Distributor</th>
-                  <!-- <th>Duration</th> -->
+                  <th>Versions</th>
                   <th>Released on</th>
                   <th>Action</th>
                 </tr>
                 </thead>
                 <tbody>
                 <?php 
-                foreach ($mvarray as $key => $movie) {
-                  $dt=date("d-m-Y",strtotime($movie["mv_date"]))
+                $i=0;
+                foreach ($master as $key => $movie) {
+                  $dt=date("d-m-Y",strtotime($movie["date"]));
+                  $i++;
                 ?>
                 <tr>
-                  <td><?php echo $key+1;?></td>
-                  <td><?php echo $movie["mv_title"]?></td>
-                  <td><?php echo $movie["dist_name"]?></td>
-                  <!-- <td><?php echo $movie["mv_dur"]." Minutes"?></td> -->
+                  <td><?php echo $i;?></td>
+                  <td><?php echo $movie["name"]?></td>
+                  <td><?php echo implode(",", $versions[$key]);?></td>
                   <td><?php echo $dt?></td>
                   <td>
-                    <!-- <a class="btn bg-info btn-sm"  href="<?php echo ROOT."movie-show.php?mov=". $movie["mv_id"]?>" ><i class="fa fa-eye" data-toggle="tooltip" title="View Details" data-placement = "top"></i></a> -->
-                    <?php if($editperm){?>
-                  <a class="btn btn-info btn-sm" data-toggle="modal" data-target="#movModal" data-id="<?php echo $movie["mv_id"]?>" data-title="<?php echo $movie["mv_title"]?>" data-cast="<?php echo $movie["mv_cast"]?>" data-dir="<?php echo $movie["mv_dir"]?>" data-prod="<?php echo $movie["mv_prod"]?>" data-date="<?php echo $dt?>" data-desc="<?php echo $movie["mv_desc"]?>" data-cert="<?php echo $movie["mv_certificate"]?>" data-dist="<?php echo $movie["dist_id"]?>" data-dur="<?php echo $movie["mv_dur"]?>" data-3d="<?php echo $movie["mv_3d"]?>" ><i class="fa fa-pencil-square-o" data-toggle="tooltip" title="Edit" data-placement = "top"></i></a><?php }if($delperm){?>
-                    <a class="btn bg-maroon btn-sm" data-type="movie" data-title="movie" data-toggle="modal" data-target="#delConDlg" data-delid="<?php echo $movie["mv_id"]?>" ><i class="fa fa-trash-o" data-toggle="tooltip" title="Remove" data-placement = "top"></i></a><?php }?></td>
+                  <?php if($editperm){?>
+                  <a class="btn btn-info btn-sm" data-toggle="modal" data-target="#movModal" data-id="<?php echo $key?>" data-title="<?php echo $movie["name"]?>" data-versions='<?php echo json_encode($versionids[$key])?>' data-mvids='<?php echo json_encode(array_keys($versionids[$key]))?>' data-date="<?php echo $dt?>" data-desc="<?php echo $movie["mv_desc"]?>"  ><i class="fa fa-pencil-square-o" data-toggle="tooltip" title="Edit" data-placement = "top"></i></a><?php }if($delperm){?>
+                    <a class="btn bg-maroon btn-sm" data-type="movie" data-title="movie" data-toggle="modal" data-target="#delConDlg" data-delid="<?php echo $movie["mm_id"]?>" ><i class="fa fa-trash-o" data-toggle="tooltip" title="Remove" data-placement = "top"></i></a><?php }?></td>
                 </tr>
                 <?php }?>
                 
@@ -180,9 +221,9 @@ echo check_access("add_movie",'<button class="btn btn-primary" data-toggle="moda
   <div class="modal" id="movModal">
           <div class="modal-dialog">
             <div class="modal-content">
-              <form class="form-horizontal" id="frmMov">
-                <input type="hidden" name="action" value="movManage">
-                <input type="hidden" name="movId" id="movId">
+              <form class="" id="frmMov">
+                <input type="hidden" name="action" value="moveMaster">
+                <input type="hidden" name="mmId" id="mmId">
               <div class="modal-header">
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                   <span aria-hidden="true">×</span></button>
@@ -191,102 +232,66 @@ echo check_access("add_movie",'<button class="btn btn-primary" data-toggle="moda
               <div class="modal-body">
               <div class="box-body">
                 <div class="form-group">
-                  <label for="txtMovName" class="col-sm-4 control-label">Movie Name</label>
-
-                  <div class="col-sm-8">
-                    <input class="form-control required" data-msg="Movie Name cannot be empty" id="txtMovName" name="txtMovName"  placeholder="Movie Name" type="text">
-                  </div>
-                </div>
-                <!-- <div class="form-group">
-                  <label for="txtMovDir" class="col-sm-4 control-label">Director</label>
-
-                  <div class="col-sm-8">
-                    <input class="form-control" id="txtMovDir" name="txtMovDir" placeholder="Director" type="text">
-                  </div>
+                  <label for="txtMovName" class="control-label">Movie Name</label>
+                  <input class="form-control required" data-msg="Movie Name cannot be empty" id="txtMovName" name="txtMovName"  placeholder="Movie Name" type="text">
                 </div>
                 <div class="form-group">
-                  <label for="txtMovProd" class="col-sm-4 control-label">Producer</label>
-
-                  <div class="col-sm-8">
-                    <input class="form-control" id="txtMovProd" name="txtMovProd" placeholder="Producer" type="text">
-                  </div>
-                </div> -->
-                <div class="form-group">
-                  <label for="txtMovDate" class="col-sm-4 control-label">Released On</label>
-
-                  <div class="col-sm-8">
-                    <input class="form-control datepicker required" data-msg="Release date cannot be empty" id="txtMovDate" name="txtMovDate"  type="text">
-                  </div>
-                </div>
-                <div class="form-group">
-                  <label for="selDist" class="col-sm-4 control-label">Distributor</label>
-
-                  <div class="col-sm-8">
-                    <select class="form-control required" data-msg="Select the distributor" id="selDist" name="selDist" >
-                      <option value="">Select Distributor</option>
-                      <?php 
-                      $distobj=new MysqliDb(HOST,USER,PWD,DB); 
-                      $distobj->where("dist_status",0);
-                      $distobj->orderBy("dist_id");
-                      $distarray=$distobj->get("mv_distributor",null,"dist_id,dist_name");
-                      if($distobj->count >0):
-                        foreach($distarray as $dist):
-                          echo "<option value='$dist[dist_id]'>$dist[dist_name]</option>";
-                          endforeach;
-                        endif;
-
-                      ?>
-                      </select>
-                  </div>
+                  <label for="txtMovDate" class="control-label">Release Date</label>
+                  <input class="form-control datepicker required" data-msg="Release date cannot be empty" id="txtMovDate" name="txtMovDate"  type="text">
+                  
                 </div>
                 
-                <!-- <div class="form-group">
-                  <label for="txtMovStar" class="col-sm-4 control-label">Starring</label>
-
-                  <div class="col-sm-8">
-                    <textarea class="form-control" id="txtMovStar" name="txtMovStar" placeholder="Artist's names seperated by comma" ></textarea> 
-                  </div>
-                </div> -->
               <div class="form-group">
-              <label for="selMvLang" class="col-sm-4 control-label">Language</label>
-
-              <div class="col-sm-8">
-              <select class="form-control" id="selMvLang" name="selMvLang" placeholder="Language of movie">
-              <?php foreach($LANGAR as $index=>$lang){
-              echo "<option ".($index==$movie["mv_lang"]?"selected='selected'":"")." value='$index'>$lang</option>";  
-              }?>
-              </select>
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>Language</th>
+                      <?php foreach($VERSIONAR as $vk=> $ver){?>
+                      <th><?php echo $ver?></th>
+                    <?php }?>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <?php foreach($LANGAR as $lk=> $lang){?>
+                      <tr>
+                        <td><?php echo $lang?></td>
+                        <?php foreach($VERSIONAR as $vk=> $ver){?>
+                          <td>
+                            <input type="hidden" class="hidmv" name="mvid[<?php echo $lk.$vk?>]" id="hidmv<?php echo $lk.$vk?>">
+                            <input type="checkbox" class="chkVer" name="chkVer[<?php echo $lk.$vk?>]" value="<?php echo $lk."|".$vk?>" id="chkVer<?php echo $lk.$vk?>"></td>
+                        <?php }?>
+                      </tr>
+                    <?php }?>
+                  </tbody>
+                </table>
               </div>
+              <div class="image-editor col-md-6 text-center" data-img="<?php echo $movie["mv_poster"]?IMGDIR.$movie["mv_poster"]:"";?>" data-width="77" data-height="106" data-zoom="3">
+<input type="hidden" name="postername" value="<?php echo $movie["mv_poster"]?>">
+<input type="file" class="cropit-image-input hidden">
+<div class="cropit-image-preview"><div class="error-msg">The image size should be greater than 231 X 320</div></div>
 
-              </div>
-                <div class="form-group">
-                  <label for="txtMovCert" class="col-sm-4 control-label">Certificate</label>
-
-                  <div class="col-sm-8">
-                    <input class="form-control" id="txtMovCert" name="txtMovCert" placeholder="Certificate" type="text" required="rquired">
-                  </div>
+<input type="range" class="cropit-image-zoom-input exclude">
+<input type="hidden" name="poster" class="hidden-image-data exclude" />
+<div class="btn-group">
+<button type="button" class="btn btn-sm btn-warning imgSelect">Upload Poster <i class="fa fa-image"></i></button>
+</div>
+</div>
+                <!-- <div class="form-group">
+                  <label for="txtMovCert" class="control-label">Certificate</label>
+                  <input class="form-control" id="txtMovCert" name="txtMovCert" placeholder="Certificate" type="text" >
+                  
                 </div> 
                 <div class="form-group">
-                  <label for="txtMovDur" class="col-sm-4 control-label">Duration in muinutes</label>
-
-                  <div class="col-sm-8">
-                    <input class="form-control numeric required" data-msg="Please enter the duration in minutes" id="txtMovDur" name="txtMovDur" placeholder="Duration" type="text" >
-                  </div>
+                  <label for="txtMovDur" class="control-label">Duration in muinutes</label>
+                  <input class="form-control numeric required" data-msg="Please enter the duration in minutes" id="txtMovDur" name="txtMovDur" placeholder="Duration" type="text" >
+                  
                 </div>
+                
                 <div class="form-group">
-                  <label for="chk3D" class="col-sm-4 control-label">Is 3D ?</label>
-
-                  <div class="col-sm-8">
-                    <input type="checkbox" value="1"  id="chk3D" name="chk3D" > 
-                  </div>
-                </div>
-                <div class="form-group">
-                  <label for="txtMovDesc" class="col-sm-4 control-label">Description</label>
-
-                  <div class="col-sm-8">
-                    <textarea class="form-control" id="txtMovDesc" name="txtMovDesc" placeholder="About Movie" ></textarea> 
-                  </div>
-                </div>
+                  <label for="txtMovDesc" class="control-label">Description</label>
+                  <textarea class="form-control" id="txtMovDesc" name="txtMovDesc" placeholder="About Movie" ></textarea>
+                  
+                </div> -->
 
               </div>
              

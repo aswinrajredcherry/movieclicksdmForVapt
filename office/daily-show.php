@@ -183,7 +183,7 @@ $("#exprtTag").get(0).click();
               if($_SESSION["DIST"]){
               $movobj->where("dst.dist_id",$_SESSION["DIST"]);  
               }
-              $movobj->join("mv_distributor dst","dst.dist_id=mv.dist_id");
+              $movobj->join("mv_mvdistributor dst","dst.mv_id=mv.mm_id");
               $mvarray=$movobj->get("mv_movie mv",null,"mv.mv_id,mv.mv_title");?>
         <select class="form-control selCookMov" >
           <option value="">Select Movie</option>

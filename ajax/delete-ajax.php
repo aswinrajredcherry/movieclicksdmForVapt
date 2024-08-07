@@ -51,7 +51,7 @@ $delid=$_POST["delid"];
 if($delid)
 {
 $delobj->where("md_id",$delid); 
-$delobj->delete("mv_mvdistributor");  
+$delobj->delete("mv_mmdistributor");  
 }
 
 

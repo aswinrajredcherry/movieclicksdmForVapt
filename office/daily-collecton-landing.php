@@ -233,18 +233,18 @@ $("#frmGoDCR").submit();
         <strong>Please Select Movie first</strong>
 <div class="mt20">
         <?php $movobj=new MysqliDb(HOST,USER,PWD,DB); 
-              $movobj->where("mv.mv_status",0);
-              $movobj->orderBy("mv.mv_id");
+              $movobj->where("mv.mm_status",0);
+              $movobj->orderBy("mv.mm_id");
               if($_SESSION["DIST"]){
               $movobj->where("dst.dist_id",$_SESSION["DIST"]);  
               }
-              $movobj->join("mv_distributor dst","dst.dist_id=mv.dist_id");
-              $mvarray=$movobj->get("mv_movie mv",null,"mv.mv_id,mv.mv_title");?>
+              $movobj->join("mv_mvdistributor dst","dst.mv_id=mv.mm_id");
+              $mvarray=$movobj->get("mv_moviemaster mv",null,"mv.mm_id,mv.mm_title");?>
         <select class="form-control selCookMov" >
           <option value="">Select Movie</option>
           <?php foreach($mvarray as $mov){
-            $selected=$_COOKIE['movieid']==$mov["mv_id"]?'selected="selected"':"";
-            echo "<option value='$mov[mv_id]' $selected>$mov[mv_title]</option>";
+            $selected=$_COOKIE['movieid']==$mov["mm_id"]?'selected="selected"':"";
+            echo "<option value='$mov[mm_id]' $selected>$mov[mm_title]</option>";
              }?>
         </select>
       </div>
@@ -254,11 +254,13 @@ $("#frmGoDCR").submit();
 <?php
 $disbtn=false; 
 $dcobj=new MysqliDb(HOST,USER,PWD,DB);
+$dcobj->where("mm_id",$_COOKIE["movieid"]);
+$mvidar=$dcobj->getValue("mv_movie","mv_id",null);
 if($_SESSION['UTYPE']!=8){
     $joinqry=" JOIN mv_usertheatre ut ON ut.th_id=th.th_id AND ut.u_id='$_SESSION[LOGGED]'";
 }
-$collrptarr="SELECT mv.mv_title, SUM(cl.cl_count) AS occ, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,COUNT(DISTINCT sh.sh_id) AS shcnt,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,MAX(sh.sh_date)AS sh_date,th.th_sname,th.th_town,th.th_user,ds.dst_name as th_district,MAX(td_id) AS td_id,dm.dm_percent,dm.dm_file,dm.dm_bata,dm.dm_kfc,dm.dm_id,dm.dist_id,th.th_id,mv.mv_id,th.th_zone,mz.zn_name FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id  JOIN mv_class cl ON cl.cl_id=td.cl_id JOIN mv_theatre th ON th.th_id=td.th_id LEFT JOIN  mv_dcrmaster dm on dm.th_id=th.th_id AND mv.mv_id=dm.mv_id AND dm.dm_date LIKE '$date%' $joinqry JOIN mv_zone mz ON mz.zn_id = th.th_zone JOIN  mv_district ds ON ds.dst_id = th.th_district WHERE  sh.sh_ftime LIKE '$date%'  AND mv.mv_id='$_COOKIE[movieid]' GROUP BY sh.th_id,th.th_zone,th.th_sname,th.th_district,dm.dm_percent,dm.dm_bata,dm.dm_id,th.th_id,mv.mv_id ORDER BY  mz.zn_id,th.th_district ASC";
-// echo $collrptarr;
+$collrptarr="SELECT mv.mv_title, SUM(cl.cl_count) AS occ, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,COUNT(DISTINCT sh.sh_id) AS shcnt,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,MAX(sh.sh_date)AS sh_date,th.th_sname,th.th_town,th.th_user,ds.dst_name as th_district,MAX(td_id) AS td_id,dm.dm_percent,dm.dm_file,dm.dm_bata,dm.dm_kfc,dm.dm_id,dm.dist_id,th.th_id,mv.mv_id,th.th_zone,mz.zn_name FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id  JOIN mv_class cl ON cl.cl_id=td.cl_id JOIN mv_theatre th ON th.th_id=td.th_id LEFT JOIN  mv_dcrmaster dm on dm.th_id=th.th_id AND mv.mv_id=dm.mv_id AND dm.dm_date LIKE '$date%' $joinqry JOIN mv_zone mz ON mz.zn_id = th.th_zone JOIN  mv_district ds ON ds.dst_id = th.th_district WHERE  sh.sh_ftime LIKE '$date%'  AND mv.mv_id IN(".implode(",", $mvidar).") GROUP BY sh.th_id,th.th_zone,th.th_sname,th.th_district,th.th_id,dm.dm_percent,dm.dm_bata,dm.dm_id,mv.mv_id ORDER BY  mz.zn_id,th.th_district ASC";
+ //echo $collrptarr;
 $dcollrpt=$dcobj->rawQuery($collrptarr);
 ?>
 <div class="row">

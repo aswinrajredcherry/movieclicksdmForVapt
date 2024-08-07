@@ -95,17 +95,20 @@ echo check_access("assaign_movie",'<button class="btn btn-primary" data-toggle="
               $delperm=check_access("unlink_movie");
               $thperm=check_access("movie_theatre");
               $prmrep=check_access("movie_th_rep");
+              $rp=check_access("release_paln");
+              $erp=check_access("export_rp");
+
               $movobj=new MysqliDb(HOST,USER,PWD,DB); 
               
               if($_SESSION['UTYPE']!=8){
               $movobj->where("md.dist_id",$_SESSION["DIST"]);
               }
-              $movobj->where("mv.mv_status",0);
+              $movobj->where("mm.mm_status",0);
               $movobj->where("md.md_status",0);
-              $movobj->orderBy("mv.mv_id");
-              $movobj->join("mv_mvdistributor md","md.mv_id=mv.mv_id");
+              $movobj->orderBy("mm.mm_id");
+              $movobj->join("mv_mmdistributor md","md.mm_id=mm.mm_id");
               $movobj->join("mv_distributor dst","dst.dist_id=md.dist_id");
-              $mvarray=$movobj->get("mv_movie mv",null,"md.md_id,mv.mv_id,mv.mv_title,mv.mv_dir,mv.mv_dur,mv.mv_date,mv.dist_id,mv.mv_certificate,mv.mv_desc,mv.mv_3d,dst.dist_name");
+              $mvarray=$movobj->get("mv_moviemaster mm",null,"md.md_id,mm.mm_id,mm.mm_title,mm.mm_date,dst.dist_name,dst.dist_id");
               if($movobj->count){
               ?>
               <table id="tblMov" class="table table-bordered table-hover">
@@ -120,20 +123,23 @@ echo check_access("assaign_movie",'<button class="btn btn-primary" data-toggle="
                 <tbody>
                 <?php 
                 foreach ($mvarray as $key => $movie) {
-                  $dt=date("d-m-Y",strtotime($movie["mv_date"]))
+                  $dt=date("d-m-Y",strtotime($movie["mm_date"]))
                 ?>
                 <tr>
                   <td><?php echo $key+1;?></td>
-                  <td><?php echo $movie["mv_title"]?></td>
+                  <td><?php echo $movie["mm_title"]?></td>
                   <td><?php echo $movie["dist_name"]?></td>
                   <td><?php echo $dt?>
                     <?php if($thperm){?>
-                      <a class="btn bg-primary btn-sm" data-type="movie" data-title="movie" data-toggle="modal" href="<?php echo ADMINROOT."movie-theatre?mvid=".$movie["mv_id"]."&dist=".$movie["dist_id"]?>" ><i class="fa fa-list" data-toggle="tooltip" title="List of Theatres" data-placement = "top"></i></a>
+                      <a class="btn bg-primary btn-sm" data-type="movie" data-title="movie" data-toggle="modal" href="<?php echo ADMINROOT."movie-theatre?mvid=".$movie["mm_id"]."&dist=".$movie["dist_id"]?>" ><i class="fa fa-list" data-toggle="tooltip" title="List of Theatres" data-placement = "top"></i></a>
                     <?php } if($prmrep){?>
 
-                      <a class="btn bg-green btn-sm" data-type="movie" data-title="movie" data-toggle="modal" href="<?php echo ADMINROOT."movie-rep-theatre?mvid=".$movie["mv_id"]."&dist=".$movie["dist_id"]?>" ><i class="fa fa-users" data-toggle="tooltip" title="List of Theatres with Rep" data-placement = "top"></i></a><?php }
+                      <a class="btn bg-green btn-sm" data-type="movie" data-title="movie" data-toggle="modal" href="<?php echo ADMINROOT."movie-rep-theatre?mvid=".$movie["mm_id"]."&dist=".$movie["dist_id"]?>" ><i class="fa fa-users" data-toggle="tooltip" title="List of Theatres with Rep" data-placement = "top"></i></a><?php }
                     if($delperm){?>
-                    <a class="btn bg-maroon btn-sm" data-type="movvmap" data-title="Mapping" data-toggle="modal" data-target="#delConDlg" data-delid="<?php echo $movie["md_id"]?>" ><i class="fa fa-trash-o" data-toggle="tooltip" title="Remove" data-placement = "top"></i></a><?php }?></td>
+                    <a class="btn bg-maroon btn-sm" data-type="movvmap" data-title="Mapping" data-toggle="modal" data-target="#delConDlg" data-delid="<?php echo $movie["md_id"]?>" ><i class="fa fa-trash-o" data-toggle="tooltip" title="Remove" data-placement = "top"></i></a><?php }if($rp){?>
+                    <a class="btn bg-olive btn-sm" href="<?php echo ADMINROOT."release-plan?mvid=".$movie["mm_id"]."&dist=".$movie["dist_id"]?>" >Release Plan</a><?php }if($erp){?> 
+                    <a class="btn bg-aqua btn-sm" href="<?php echo ADMINROOT."export-release-plan?mvid=".$movie["mm_id"]."&dist=".$movie["dist_id"]?>" >Release Versions<?php }?></a>
+                  </td>
                 </tr>
                 <?php }?>
                 
@@ -202,11 +208,11 @@ echo check_access("assaign_movie",'<button class="btn btn-primary" data-toggle="
 
               <div class="col-sm-8">
               <select class="form-control" id="selMovie" name="selMovie" placeholder="Language of movie">
-              <?php $distobj->where("mv_status",0);
-                      $moviear=$distobj->get("mv_movie",null,"mv_id,mv_title");
+              <?php $distobj->where("mm_status",0);
+                      $moviear=$distobj->get("mv_moviemaster",null,"mm_id,mm_title");
                       if($distobj->count >0):
                         foreach($moviear as $mov):
-                          echo "<option value='$mov[mv_id]'>$mov[mv_title]</option>";
+                          echo "<option value='$mov[mm_id]'>$mov[mm_title]</option>";
                           endforeach;
                         endif;?>
               </select>

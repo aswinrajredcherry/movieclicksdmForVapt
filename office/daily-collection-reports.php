@@ -142,7 +142,7 @@ $("#frmGoDCR").submit();
               if($_SESSION["DIST"]){
               $movobj->where("dst.dist_id",$_SESSION["DIST"]);  
               }
-              $movobj->join("mv_distributor dst","dst.dist_id=mv.dist_id");
+              $movobj->join("mv_mvdistributor dst","dst.mv_id=mv.mm_id");
               $mvarray=$movobj->get("mv_movie mv",null,"mv.mv_id,mv.mv_title");?>
         <select class="form-control selCookMov" >
           <option value="">Select Movie</option>
@@ -158,8 +158,12 @@ $("#frmGoDCR").submit();
 <?php
 $disbtn=false; 
 $dcobj=new MysqliDb(HOST,USER,PWD,DB);
+$dcobj->where("mm_id",$_COOKIE["movieid"]);
+$mvidar=$dcobj->getValue("mv_movie","mv_id",null);
 $distqry=$_SESSION['DIST']?" AND td.dist_id =$_SESSION[DIST]":"";
-$collrptarr="SELECT mv.mv_title, SUM(td.td_cnt) AS cnt,SUM(td.td_net) AS net,SUM(td.td_gross) AS ttl,SUM(td_gst) AS gst,th.th_sname,th.th_user,th.th_district,dm.dm_percent,dm.dm_file,dm.dm_bata,dm.dm_kfc,dm.dm_id,th.th_id,mv.mv_id,th.th_zone FROM mv_ticket_sale td JOIN mv_movie mv ON mv.mv_id=td.mv_id  JOIN mv_theatre th ON th.th_id=td.th_id LEFT JOIN  mv_dcrmaster dm on dm.th_id=th.th_id AND mv.mv_id=dm.mv_id AND dm.dm_date LIKE '$date%' WHERE  td.td_showtime LIKE  '$date%' $distqry AND mv.mv_id='$_COOKIE[movieid]' GROUP BY th.th_sname,th.th_user,th.th_district,dm.dm_percent,dm.dm_file,dm.dm_bata,dm.dm_id,th.th_id,mv.mv_id,th.th_zone,mv.mv_title ";
+$collrptarr="SELECT mv.mv_title, SUM(td.td_cnt) AS cnt,SUM(td.td_net) AS net,SUM(td.td_gross) AS ttl,SUM(td_gst) AS gst,th.th_sname,th.th_user,th.th_district,dm.dm_percent,dm.dm_file,dm.dm_bata,dm.dm_kfc,dm.dm_id,th.th_id,mv.mv_id,th.th_zone FROM mv_ticket_sale td JOIN mv_movie mv ON mv.mv_id=td.mv_id  JOIN mv_theatre th ON th.th_id=td.th_id LEFT JOIN  mv_dcrmaster dm on dm.th_id=th.th_id AND mv.mv_id=dm.mv_id AND dm.dm_date LIKE '$date%' WHERE  td.td_showtime LIKE  '$date%' $distqry AND mv.mv_id IN(".implode(",", $mvidar).") GROUP BY th.th_district,dm.dm_percent,dm.dm_file,dm.dm_bata,th.th_id,th.th_zone";
+/*echo $collrptarr;
+exit;*/
 $dcollrpt=$dcobj->rawQuery($collrptarr);
 ?>
 <div class="row">

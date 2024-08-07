@@ -18,6 +18,9 @@ $fdt = $dtarr[0]?$dtarr[0]:date("d-m-Y",strtotime("-7 day". $tdt));
   color: #b62a2b !important;
 }
 .dropleft{right: 100%!important;left: auto!important;top: -10px!important;}
+.modal {
+    overflow-y: auto !important;
+}
 </style>
 <script src="<?php echo ROOT?>js/bootstrap-datepaginator.js"></script>
 <link rel="stylesheet" href="<?php echo ROOT?>plugins/datatables/dataTables.bootstrap.css">
@@ -190,18 +193,19 @@ return [ day, mnth, date.getFullYear()  ].join("-");
         <strong>Please Select Movie first</strong>
 <div class="mt20">
         <?php $movobj=new MysqliDb(HOST,USER,PWD,DB); 
-              $movobj->where("mv.mv_status",0);
-              $movobj->orderBy("mv.mv_id");
+              $movobj->where("mv.mm_status",0);
+              $movobj->orderBy("mv.mm_id");
               if($_SESSION["DIST"]){
               $movobj->where("dst.dist_id",$_SESSION["DIST"]);  
               }
-              $movobj->join("mv_distributor dst","dst.dist_id=mv.dist_id");
-              $mvarray=$movobj->get("mv_movie mv",null,"mv.mv_id,mv.mv_title");?>
+              $movobj->join("mv_mvdistributor dst","dst.mv_id=mv.mm_id");
+              
+              $mvarray=$movobj->get("mv_moviemaster mv",null,"mv.mm_id,mv.mm_title");?>
         <select class="form-control selCookMov" >
           <option value="">Select Movie</option>
           <?php foreach($mvarray as $mov){
-            $selected=$_COOKIE['movieid']==$mov["mv_id"]?'selected="selected"':"";
-            echo "<option value='$mov[mv_id]' $selected>$mov[mv_title]</option>";
+            $selected=$_COOKIE['movieid']==$mov["mm_id"]?'selected="selected"':"";
+            echo "<option value='$mov[mm_id]' $selected>$mov[mm_title]</option>";
              }?>
         </select>
       </div>
@@ -216,11 +220,14 @@ if($_SESSION['UTYPE']!=8){
 }
 $fdt_cnvt = date('Y-m-d', strtotime($fdt));
 $tdt_cnvt = date('Y-m-d', strtotime($tdt));
+$dcobj->where("mm_id",$_COOKIE["movieid"]);
+$mvidar=$dcobj->getValue("mv_movie","mv_id",null);
+$mvids=implode(",", $mvidar);
 
 $collrptarr="SELECT SUM(td_cnt) AS cnt,td.mv_id,SUM(td_cnt*td_admin) AS admin,td.th_id,SUM(dm.dm_bata+dm.dm_kfc) as exp,COUNT(DISTINCT td.th_id) as thcnt,COUNT(sh.sh_id) as scnt,
 COUNT(DISTINCT sh.sh_id) as shcnt,SUM(td_cnt*td_total) AS ttl,MAX(sh.sh_date)AS sh_date,ds.dst_name as th_district,MAX(td_id) AS td_id,ds.dst_id  FROM mv_district ds  JOIN  mv_theatre th ON ds.dst_id = th.th_district 
- JOIN mv_show sh ON sh.th_id=th.th_id AND sh.sh_date  >= '$fdt_cnvt' AND sh.sh_date  <= '$tdt_cnvt' AND sh.mv_id='$_COOKIE[movieid]'  JOIN  mv_ticket td  ON th.th_id=td.th_id AND td.sh_id=sh.sh_id 
-AND td.mv_id='$_COOKIE[movieid]' LEFT JOIN mv_dcrmaster dm on dm.th_id=th.th_id AND td.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date  
+ JOIN mv_show sh ON sh.th_id=th.th_id AND sh.sh_date  >= '$fdt_cnvt' AND sh.sh_date  <= '$tdt_cnvt' AND sh.mv_id IN($mvids)  JOIN  mv_ticket td  ON th.th_id=td.th_id AND td.sh_id=sh.sh_id 
+AND td.mv_id IN($mvids) LEFT JOIN mv_dcrmaster dm on dm.th_id=th.th_id AND td.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date  
 $joinqry  GROUP BY  th.th_district,td.th_id,sh.sh_date,dm.dm_date ORDER BY ds.dst_id ASC";
 // echo $collrptarr;
 $dcollrpt=$dcobj->rawQuery($collrptarr);
@@ -243,14 +250,14 @@ $dcollrpt=$dcobj->rawQuery($collrptarr);
 <table id="tblDcm" class="table table-bordered table-hover">
 <thead>
 <tr>
-<th width="8%" >Si NO</th>
+<th width="8%" style="text-align: right;" >Si NO</th>
 <th width="15%" >District</th>
-<th width="10%" >Theatres</th>
-<th width="10%" >Shows</th>
-<th width="15%" >Audience</th>
-<th width="15%" >Net</th>
-<th width="15%" >Gross</th>
-<th width="10%" >%</th>
+<th width="10%" style="text-align: right;">Theatres</th>
+<th width="10%" style="text-align: right;">Shows</th>
+<th width="15%" style="text-align: right;">Audience</th>
+<th width="15%" style="text-align: right;">Net</th>
+<th width="15%" style="text-align: right;">Gross</th>
+<th width="10%" style="text-align: right;">%</th>
 
 </tr>
 
@@ -277,7 +284,7 @@ foreach($dist as $id=>$ds):
 $counter++;?>
 <tr>
 <td style="text-align: right;"><?php echo $counter?></td>
-<td><a href="#" style="text-align: center;color: black;font-weight: 600;text-decoration: underline;text-decoration-color: #c30001;" class='openModal' data-id='<?php echo $ds["distid"]?>' data-dstnm='<?php echo $ds["dist"]?>' data-mvid='<?php echo $ds["mvid"]?>'><?php echo $ds["dist"]?> </a></td>
+<td><a href="#" style="text-align: center;color: black;font-weight: 600;text-decoration: underline;text-decoration-color: #c30001;" class='openModal' data-mvids="<?php echo $mvids?>" data-id='<?php echo $ds["distid"]?>' data-dstnm='<?php echo $ds["dist"]?>' data-mvid='<?php echo $ds["mvid"]?>'><?php echo $ds["dist"]?> </a></td>
 <td style="text-align: right;"><?php echo $maxthcnt[$id]?max(array_values($maxthcnt[$id])):""; ?></td>
 <!-- <td style="text-align: right;"><?php echo $thcnt[$id];?></td> -->
 <td style="text-align: right;"><?php echo $shcnt[$id];?></td>
@@ -344,7 +351,7 @@ echo $disbtn?"":"<button type='button' id='btnExcel' onclick='exportThis()' clas
           <span aria-hidden="true">&times;</span>
         </button>
       </div>
-      <div class="modal-body">
+      <div class="modal-body" style="overflow-y: auto;">
        
       <table id="DstTheatres" class="table table-bordered table-hover table-striped">
   <thead class="thead-dark">
@@ -387,53 +394,103 @@ echo $disbtn?"":"<button type='button' id='btnExcel' onclick='exportThis()' clas
 <script>
   
   // THEATRES IN DISTRICT
-
+colapsed=[];
 $(document).on("click",".openModal",function(evt){
     evt.preventDefault();
-    $("#dispWrp").html("");  
-    dstname=$(this).data("dstnm");
-    $("#mdlShowTheatresLabel").html("Theatres in <b>"+dstname+"</b>");
+    mytr=$(this).closest("tr");
+$("#ajaxLoader").modal("show");
+    mvids=String($(this).data("mvids"));
     dstid=$(this).data("id");
-    mvid=$(this).data("mvid");
-     $.ajax({
-       url: '<?php echo ROOT?>ajax/theatre-ajax.php',
-       type: 'POST',
-       data: {"action": 'getDistrictTheatres',"dstid":dstid,"mvid":mvid,"fdt":"<?php echo $fdt_cnvt ?>","tdt":"<?php echo $tdt_cnvt ?>"}
-     })
-     .done(function(response) {
-        // console.log(response);
-        try{
-
-          jsnresp = $.parseJSON(response);
-
-          if(jsnresp.status=="done"){
-            count=1;
-            arraykeys=jsnresp.keys;
-            $.each(arraykeys,function(index,itm){
-             net = parseFloat(jsnresp.data.netar[itm]).toFixed(2);
-             ttl = parseFloat(jsnresp.data.grsar[itm]).toFixed(2)
-            
-            tr=$("<tr>").appendTo("#dispWrp");
-             $("<td>").html(count).appendTo(tr);
-             $("<td>").html(jsnresp.data.theatres[itm]).appendTo(tr);
-             $("<td>").html(jsnresp.data.shcnt[itm]).appendTo(tr); 
-             $("<td>").html(jsnresp.data.cntar[itm]).appendTo(tr);
-             $("<td>").html(net).appendTo(tr);
-             $("<td>").html(ttl).appendTo(tr);
-             count++;            
-            });    
-            if(jsnresp.data){
-            $("#mdlShowTheatres").modal("show");
-            }
-
-          }else{
-              $("<div class='alert alert-danger'>Something went wrong</div>").appendTo("#pageNot");
-          }      
-        }catch(exp){
-            $("<div class='alert alert-danger'>Something went wrong</div>").appendTo("#pageNot");
-        }      
-   }); 
-   
+    dstname=$(this).data("dstnm");
+    if(mvids.indexOf(",")!=-1){
+        if($.inArray(dstid, colapsed)!=-1){
+        $("#ajaxLoader").modal("hide");
+        return false;    
+        }
+        colapsed.push(dstid);
+        /*FETCH VERSION TOATAL*/
+        $.ajax({
+           url: '<?php echo ROOT?>ajax/theatre-ajax.php',
+           type: 'POST',
+           data: {"action": 'getDistrictTheatresVersion',"dstid":dstid,"mvids":mvids,"fdt":"<?php echo $fdt_cnvt ?>","tdt":"<?php echo $tdt_cnvt ?>"}
+         })
+         .done(function(response) {
+        $("#ajaxLoader").modal("hide");
+        jsnresp=$.parseJSON(response);
+        if(jsnresp.master){
+            headrow=$("<tr style='background-color:#fde1e1;'>").insertAfter(mytr);
+           
+            $("<th colspan='2'>").html("Version").appendTo(headrow);
+            $("<th style='text-align: right;'>").html("Theatres").appendTo(headrow);
+            $("<th style='text-align: right;'>").html("Shows").appendTo(headrow);
+            $("<th style='text-align: right;'>").html("Audience").appendTo(headrow);
+            $("<th style='text-align: right;'>").html("Net").appendTo(headrow);
+            $("<th style='text-align: right;'>").html("Gross").appendTo(headrow);
+            $("<th style='text-align: right;'>").html("%").appendTo(headrow);
+            $.each(jsnresp.master,function(key,ver){
+            bdtr=$("<tr style='background-color:#fde1e1;'>").insertAfter(headrow);
+            rownet=jsnresp.netar[key].toFixed(2);
+            rowgrs=jsnresp.grsar[key].toFixed(2);
+            totgrs=jsnresp.totgross.toFixed(2);
+            rowprc=totgrs?((rowgrs/totgrs)*100).toFixed(2):"0.00";
+           
+            atg=$("<a style='text-align: center;color: black;font-weight: 600;text-decoration: underline;text-decoration-color: #c30001;' class='openModal' href='#'>").data({"mvids":key,id:dstid,dstnm:dstname,mvid:key}).html(ver.version)
+                $("<td colspan='2'>").append(atg).appendTo(bdtr);
+                $("<td style='text-align: right;'>").html(jsnresp.maxthcnt[key]).appendTo(bdtr);
+                $("<td style='text-align: right;'>").html(jsnresp.shcnt[key]).appendTo(bdtr);
+                $("<td style='text-align: right;'>").html(jsnresp.countar[key]).appendTo(bdtr);
+                $("<td style='text-align: right;'>").html(rownet).appendTo(bdtr);
+                $("<td style='text-align: right;'>").html(rowgrs).appendTo(bdtr);
+                $("<td style='text-align: right;'>").html(rowprc).appendTo(bdtr);
+            });
+        }else{
+            console.log("else")
+        }
+    });
+    }else{
+        $("#dispWrp").html("");  
+        $("#mdlShowTheatresLabel").html("Theatres in <b>"+dstname+"</b>");
+        mvid=$(this).data("mvid");
+         $.ajax({
+           url: '<?php echo ROOT?>ajax/theatre-ajax.php',
+           type: 'POST',
+           data: {"action": 'getDistrictTheatres',"dstid":dstid,"mvid":mvid,"fdt":"<?php echo $fdt_cnvt ?>","tdt":"<?php echo $tdt_cnvt ?>"}
+         })
+         .done(function(response) {
+        $("#ajaxLoader").modal("hide");
+            // console.log(response);
+            try{
+    
+              jsnresp = $.parseJSON(response);
+    
+              if(jsnresp.status=="done"){
+                count=1;
+                arraykeys=jsnresp.keys;
+                $.each(arraykeys,function(index,itm){
+                 net = parseFloat(jsnresp.data.netar[itm]).toFixed(2);
+                 ttl = parseFloat(jsnresp.data.grsar[itm]).toFixed(2)
+                
+                tr=$("<tr>").appendTo("#dispWrp");
+                 $("<td>").html(count).appendTo(tr);
+                 $("<td>").html(jsnresp.data.theatres[itm]).appendTo(tr);
+                 $("<td>").html(jsnresp.data.shcnt[itm]).appendTo(tr); 
+                 $("<td>").html(jsnresp.data.cntar[itm]).appendTo(tr);
+                 $("<td>").html(net).appendTo(tr);
+                 $("<td>").html(ttl).appendTo(tr);
+                 count++;            
+                });    
+                if(jsnresp.data){
+                $("#mdlShowTheatres").modal("show");
+                }
+    
+              }else{
+                  $("<div class='alert alert-danger'>Something went wrong</div>").appendTo("#pageNot");
+              }      
+            }catch(exp){
+                $("<div class='alert alert-danger'>Something went wrong</div>").appendTo("#pageNot");
+            }      
+       }); 
+       }
     
    }); 
 

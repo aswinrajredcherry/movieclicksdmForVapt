@@ -11,8 +11,8 @@ main_nav();
 //ini_set("display_errors",1);
 
 $movobj=new MysqliDb(HOST,USER,PWD,DB); 
-$movobj->where("mv_id",$mvid);
-$threpname=$movobj->getValue("mv_movie","mv_title");
+$movobj->where("mm_id",$mvid);
+$threpname=$movobj->getValue("mv_moviemaster","mm_title");
 
 $movobj->where("dist_id",$_SESSION["DIST"]?$_SESSION["DIST"]:$dist);
 $distname=$movobj->getValue("mv_distributor","dist_name");
@@ -107,7 +107,7 @@ $(btn).removeAttr("disabled").html("Update");
               $reps=$movobj->get("mv_rep",null,"r_id,r_name,r_mobile");
               $movobj->orderBy("th.th_sname","ASC");
               $movobj->groupBy("mt.mt_id,th.th_id");
-              $movobj->join("mv_mvtheatre mt","th.th_id=mt.th_id AND mt.dist_id=$curdist AND mt.mv_id=$mvid");
+              $movobj->join("mv_mmtheatre mt","th.th_id=mt.th_id AND mt.dist_id=$curdist AND mt.mm_id=$mvid");
               $movobj->join("mv_dist_payment dp","dp.mv_id=$mvid AND dp.th_id=th.th_id","LEFT");
               $tharray=$movobj->get("mv_theatre th",null,"th.th_id,CONCAT(th.th_sname,' ',th.th_town) AS th_sname,mt.mt_id,mt.mt_rep,dp.dp_id");
               if($movobj->count){?>
@@ -136,7 +136,7 @@ $(btn).removeAttr("disabled").html("Update");
                       <input type="hidden" name="mtId" value="<?php echo $threp["mt_id"]?>">
 
                   <div class="input-group">
-                      <select class="form-control selRep" name="selRep[]" multiple="multiple"><?php foreach($reps as $rep){$selected=in_array($rep["r_id"], $curep)?"selected='selected'":"";echo  "<option $selected value='$rep[r_id]'>$rep[r_name] ($rep[r_mobile])</option>";}?></select>
+                      <select class="form-control selRep" name="selRep[]" multiple="multiple"></select>
                       <span class="input-group-btn">
                         <button class="btn btn-danger btnSubmit">Update</button>
                       </span>

@@ -1,16 +1,16 @@
 <?php
 include("template.php");
-$mvid=$_GET["mvid"];
+$mmid=$_GET["mvid"];
 $dist=$_GET["dist"];
-if(!$mvid || !$dist){
+if(!$mmid || !$dist){
   header("location:".ADMINROOT."notfound");
 }
 check_access();
 head("Movieclick Distribution - Movie Distributions");
 main_nav();
 $movobj=new MysqliDb(HOST,USER,PWD,DB); 
-$movobj->where("mv_id",$mvid);
-$moviename=$movobj->getValue("mv_movie","mv_title");
+$movobj->where("mm_id",$mmid);
+$moviename=$movobj->getValue("mv_moviemaster","mm_title");
 
 $movobj->where("dist_id",$_SESSION["DIST"]?$_SESSION["DIST"]:$dist);
 $distname=$movobj->getValue("mv_distributor","dist_name");
@@ -92,8 +92,8 @@ $("#btnMvThUpdate").removeAttr("disabled").html("Save");
               <?php
               $movobj->orderBy("th.th_sname","ASC");
               $movobj->where("th.th_status",9,"!=");
-              //$movobj->where("mt.mv_id",$mvid);
-              $movobj->join("mv_mvtheatre mt","th.th_id=mt.th_id AND mt.dist_id=$curdist AND mt.mv_id=$mvid","LEFT");
+              //$movobj->where("mt.mm_id",$mmid);
+              $movobj->join("mv_mmtheatre mt","th.th_id=mt.th_id AND mt.dist_id=$curdist AND mt.mm_id=$mmid","LEFT");
               $movobj->join("mv_zone zn","zn.zn_id=th.th_zone");
               $tharray=$movobj->get("mv_theatre th",null,"th.th_id,CONCAT(th.th_sname,' ',th.th_town,'-',zn.zn_name) AS th_sname,mt.mt_id");
               //echo $movobj->getLastQuery();
@@ -108,7 +108,7 @@ $("#btnMvThUpdate").removeAttr("disabled").html("Save");
               <form name="frmTheatre" id="frmTheatre" method="post">
                 <input type="hidden" name="action" value="copyTheatre">
                 <input type="hidden" name="dist" value="<?php echo $curdist?>">
-                <input type="hidden" name="mvid" value="<?php echo $mvid?>">
+                <input type="hidden" name="mvid" value="<?php echo $mmid?>">
                 <input type="hidden" name="thlist" id="thlist">
               <div class="row text-right" >
                 <div class="modal-footer">

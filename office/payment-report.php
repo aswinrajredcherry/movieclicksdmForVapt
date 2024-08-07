@@ -1,12 +1,10 @@
 <?php
 include("template.php");
-
 head("Movieclick - Daily Payment Report");
 main_nav();
-ini_set("display_errors",0);
-
 $date=$_GET["txtDate"]?$_GET["txtDate"]:date("Y-m-d");
 $today=date("Y-m-d");
+$version=$_GET["version"];
 ?>
 <style type="text/css">
 
@@ -24,7 +22,10 @@ var PayIds=[];
   $(function () {
 $(".dp").flatpickr({dateFormat: "Y-m-d",maxDate:"today"});
 });
-
+$(document).on("change","#version",function(){
+        vrval=$("#version").val();
+        location.href="<?php echo ADMINROOT?>payment-report?version="+vrval;    
+    });
 $(document).on("click","#btnExcel",function () { });
 var exportThis = (function () {  
             var uri = 'data:application/vnd.ms-excel;base64,',
@@ -54,7 +55,15 @@ $('#tblDcm').DataTable({
 "aaSorting": []
 });    
 
-
+selbox=$("<select class='form-control input-sm' name='version' id='version'>");
+if(Object.keys(mvr).length>1){
+$("<option value=''>").html("All Versions").appendTo(selbox);}
+$(mvr).each(function(key,itm){
+$("<option value='"+itm.id+"'>").html(itm.version).appendTo(selbox);
+});
+$("#tblDcm_filter").append(selbox);
+$(selbox).val(<?php echo $version?>);
+$("#pageHead").html($(selbox).find("option:selected").html());
 });  
 </script>
 <!-- Content Wrapper. Contains page content -->
@@ -77,18 +86,18 @@ $('#tblDcm').DataTable({
         <strong>Please Select Movie first</strong>
 <div class="mt20">
         <?php $movobj=new MysqliDb(HOST,USER,PWD,DB); 
-              $movobj->where("mv.mv_status",0);
-              $movobj->orderBy("mv.mv_id");
+              $movobj->where("mv.mm_status",0);
+              $movobj->orderBy("mv.mm_id");
               if($_SESSION["DIST"]){
               $movobj->where("dst.dist_id",$_SESSION["DIST"]);  
               }
-              $movobj->join("mv_distributor dst","dst.dist_id=mv.dist_id");
-              $mvarray=$movobj->get("mv_movie mv",null,"mv.mv_id,mv.mv_title");?>
+              $movobj->join("mv_mvdistributor dst","dst.mv_id=mv.mm_id");
+              $mvarray=$movobj->get("mv_moviemaster mv",null,"mv.mm_id,mv.mm_title");?>
         <select class="form-control selCookMov" >
           <option value="">Select Movie</option>
           <?php foreach($mvarray as $mov){
-            $selected=$_COOKIE['movieid']==$mov["mv_id"]?'selected="selected"':"";
-            echo "<option value='$mov[mv_id]' $selected>$mov[mv_title]</option>";
+            $selected=$_COOKIE['movieid']==$mov["mm_id"]?'selected="selected"':"";
+            echo "<option value='$mov[mm_id]' $selected>$mov[mm_title]</option>";
              }?>
         </select>
       </div>
@@ -98,12 +107,20 @@ $('#tblDcm').DataTable({
 <?php
 $disbtn=false; 
 $dcobj=new MysqliDb(HOST,USER,PWD,DB);
+$dcobj->where("mm_id",$_COOKIE["movieid"]);
+$mvidar=$dcobj->getValue("mv_movie","mv_id",null);
+$dcobj->where("mv_id",$mvidar,"IN");
+$versions=$dcobj->get("mv_movie",null,"mv_id,mv_lang,mv_3d");
+foreach($versions as $ver){
+$vrar[]=Array("id"=>$ver["mv_id"],"version"=>$LANGAR[$ver["mv_lang"]]." ".$VERSIONAR[$ver["mv_3d"]]);    
+}
+echo "<script>mvr=".json_encode($vrar).";</script>";
 if($_SESSION['UTYPE']!=8){
     $joinqry=" JOIN mv_usertheatre ut ON ut.th_id=th.th_id AND ut.u_id='$_SESSION[LOGGED]'";
 }
-
+$mvsql=$version?"mv.mv_id='$version'":"mv.mv_id IN(".implode(",", $mvidar).")";
 $collrptarr="SELECT mv.mv_title, SUM(cl.cl_count) AS occ, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS admin,SUM(dm.dm_bata+dm.dm_kfc) as exp,
-COUNT(sh.sh_id) as scnt,SUM(td_cnt*td_total) AS ttl,MAX(sh.sh_date)AS sh_date,th.th_sname,th.th_user,ds.dst_name as th_district,MAX(td_id) AS td_id,dm.dm_percent,dm.dm_bata,dm.dm_kfc,dm.dm_id,dm.dist_id,th.th_id,mv.mv_id,mv.dist_id as distributeId,th.th_zone,dp.amount, mz.zn_name FROM mv_ticket td  JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id JOIN mv_class cl ON cl.cl_id=td.cl_id JOIN mv_theatre th ON th.th_id=td.th_id LEFT JOIN mv_dcrmaster dm on dm.dist_id = td.dist_id AND td.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date AND sh.th_id=dm.th_id JOIN mv_zone mz ON mz.zn_id = th.th_zone JOIN  mv_district ds ON ds.dst_id = th.th_district LEFT JOIN (SELECT SUM(amount) as amount,th_id,mv_id FROM mv_dist_payment GROUP BY th_id) as dp ON dp.th_id = th.th_id AND dp.mv_id = mv.mv_id $joinqry   WHERE  mv.mv_id='$_COOKIE[movieid]'   GROUP BY dm.dm_date,dm.dm_percent,th.th_id,mv.mv_id ORDER BY mz.zn_id,ds.dst_id ASC";
+COUNT(sh.sh_id) as scnt,SUM(td_cnt*td_total) AS ttl,MAX(sh.sh_date)AS sh_date,th.th_sname,th.th_user,ds.dst_name as th_district,MAX(td_id) AS td_id,dm.dm_percent,dm.dm_bata,dm.dm_kfc,dm.dm_id,dm.dist_id,th.th_id,mv.mv_id,mv.dist_id as distributeId,th.th_zone,dp.amount, mz.zn_name FROM mv_ticket td  JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id JOIN mv_class cl ON cl.cl_id=td.cl_id JOIN mv_theatre th ON th.th_id=td.th_id LEFT JOIN mv_dcrmaster dm on dm.dist_id = td.dist_id AND td.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date AND sh.th_id=dm.th_id JOIN mv_zone mz ON mz.zn_id = th.th_zone JOIN  mv_district ds ON ds.dst_id = th.th_district LEFT JOIN (SELECT SUM(amount) as amount,th_id,mv_id FROM mv_dist_payment GROUP BY th_id) as dp ON dp.th_id = th.th_id AND dp.mv_id = mv.mv_id $joinqry   WHERE  $mvsql  GROUP BY dm.dm_date,dm.dm_percent,th.th_id,mv.mv_id ORDER BY mz.zn_id,ds.dst_id ASC";
 //AND th.th_id=105
 //ini_set("display_errors", 1);
 $dcollrpt=$dcobj->rawQuery($collrptarr);
@@ -116,7 +133,8 @@ $dcollrpt=$dcobj->rawQuery($collrptarr);
 <div class="box-body">
 <div class=" col-md-4" >
 <div id="dtpage"></div>
-<br>    
+<br>  
+<h3 id="pageHead"></h3>  
 </div>
 <?php if($dcobj->count){?>
 <div id="tblWrpr" class="table-responsive col-md-12"> 

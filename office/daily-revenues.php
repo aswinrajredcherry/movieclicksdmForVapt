@@ -6,9 +6,8 @@ $date=$_GET["txtDate"]?$_GET["txtDate"]:date("Y-m-d");
 $today=date("Y-m-d");
 ?>
 <style type="text/css">
-    .padbt5{padding-bottom: 5px;
+.padbt5{padding-bottom: 5px;
 padding-top: 5px;}
-
 .padlr5{padding-left: 5px !important;
 padding-right: 5px!important;}
 .padl5{padding-left: 5px !important;
@@ -96,7 +95,7 @@ otable=$('#tblCollection').DataTable({
  
          
             pageCnt = api
-                .column( 7,{search:'applied', order:'applied'})
+                .column( 8,{search:'applied', order:'applied'})
                 .data()
                 .reduce( function (a, b) {
                   return (intVal(a) + intVal(b)).toFixed(0);
@@ -104,14 +103,14 @@ otable=$('#tblCollection').DataTable({
                     // return rupee.format(intVal(a) + intVal(b));
                 }, 0 );
             pagenet = api
-                .column( 8 ,{search:'applied', order:'applied'})
+                .column( 9 ,{search:'applied', order:'applied'})
                 .data()
                 .reduce( function (a, b) {
                     return rupee.format(intVal(a) + intVal(b));
                 }, 0 );
             
             pagegross = api
-                .column( 9 ,{search:'applied', order:'applied'})
+                .column( 10 ,{search:'applied', order:'applied'})
                 .data()
                 .reduce( function (a, b) {
                     return rupee.format(intVal(a) + intVal(b));
@@ -121,10 +120,9 @@ otable=$('#tblCollection').DataTable({
             var sumCol4Filtered = display.map(el => data[el][4]).reduce((a, b) => intVal(a) + intVal(b), 0 );
           
             // Update footer
-            $( api.column( 7 ).footer()).html(pageCnt);
-            $( api.column( 8 ).footer()).html(pagenet);
-            
-            $( api.column( 9 ).footer()).html(pagegross);
+            $( api.column( 8 ).footer()).html(pageCnt);
+            $( api.column( 9 ).footer()).html(pagenet);
+            $( api.column( 10 ).footer()).html(pagegross);
         }
 });    
 var rptdt="<?php echo date("d-m-Y",strtotime($date));?>";
@@ -298,18 +296,18 @@ $(document).on("submit","#frmshowDetail",function(evt){
         <strong>Please Select Movie first</strong>
 <div class="mt20">
         <?php $movobj=new MysqliDb(HOST,USER,PWD,DB); 
-              $movobj->where("mv.mv_status",0);
-              $movobj->orderBy("mv.mv_id");
+              $movobj->where("mv.mm_status",0);
+              $movobj->orderBy("mv.mm_id");
               if($_SESSION["DIST"]){
               $movobj->where("dst.dist_id",$_SESSION["DIST"]);  
               }
-              $movobj->join("mv_distributor dst","dst.dist_id=mv.dist_id");
-              $mvarray=$movobj->get("mv_movie mv",null,"mv.mv_id,mv.mv_title");?>
+              $movobj->join("mv_mvdistributor dst","dst.mv_id=mv.mm_id");
+              $mvarray=$movobj->get("mv_moviemaster mv",null,"mv.mm_id,mv.mm_title");?>
         <select class="form-control selCookMov" >
           <option value="">Select Movie</option>
           <?php foreach($mvarray as $mov){
-            $selected=$_COOKIE['movieid']==$mov["mv_id"]?'selected="selected"':"";
-            echo "<option value='$mov[mv_id]' $selected>$mov[mv_title]</option>";
+            $selected=$_COOKIE['movieid']==$mov["mm_id"]?'selected="selected"':"";
+            echo "<option value='$mov[mm_id]' $selected>$mov[mm_title]</option>";
              }?>
         </select>
       </div>
@@ -321,11 +319,13 @@ $disbtn=false;
 $dcobj=new MysqliDb(HOST,USER,PWD,DB);
 $joinqry="";
 //ini_set("display_errors",1);
+$dcobj->where("mm_id",$_COOKIE["movieid"]);
+$mvidar=$dcobj->getValue("mv_movie","mv_id",null);
 if($_SESSION['UTYPE']!=8){
     $joinqry=" JOIN mv_usertheatre ut ON ut.th_id=th.th_id AND ut.u_id='$_SESSION[LOGGED]'";
 }
- //mv_usertheatre
-$collrptarr="SELECT mv.mv_title,sh.sh_ftime,th.th_town, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,SUM(td_entax*td_cnt) AS entax,sc.sc_name,sh.sh_date,th.th_sname,ds.dst_name as th_district,th.th_town,th.th_zone,MAX(td_id) AS td_id,sh.sh_id,DATE_FORMAT(sh.sh_ftime,'%b %d,%Y %h:%i %p') as shtime,TIMESTAMPDIFF(HOUR, sh_ftime, td.td_time) AS hours,DATE_FORMAT(td.td_time,'%b %d,%Y %h:%i %p') as uptime,mz.zn_name FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id JOIN mv_screen sc ON sc.sc_id=sh.sc_id JOIN mv_theatre th ON th.th_id=sc.th_id $joinqry JOIN mv_zone mz ON mz.zn_id = th.th_zone JOIN  mv_district ds ON ds.dst_id = th.th_district WHERE  sh.sh_ftime LIKE '$date%' AND mv.mv_id='$_COOKIE[movieid]'  GROUP BY sh.sh_id ORDER BY mz.zn_id,th.th_district ASC";
+
+$collrptarr="SELECT mv.mv_title,mv.mv_lang,mv.mv_3d,sh.sh_ftime,th.th_town, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,SUM(td_entax*td_cnt) AS entax,sc.sc_name,sh.sh_date,th.th_sname,ds.dst_name as th_district,th.th_town,th.th_zone,MAX(td_id) AS td_id,sh.sh_id,DATE_FORMAT(sh.sh_ftime,'%b %d,%Y %h:%i %p') as shtime,TIMESTAMPDIFF(HOUR, sh_ftime, td.td_time) AS hours,DATE_FORMAT(td.td_time,'%b %d,%Y %h:%i %p') as uptime,mz.zn_name FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id JOIN mv_screen sc ON sc.sc_id=sh.sc_id JOIN mv_theatre th ON th.th_id=sc.th_id $joinqry JOIN mv_zone mz ON mz.zn_id = th.th_zone JOIN  mv_district ds ON ds.dst_id = th.th_district WHERE  sh.sh_ftime LIKE '$date%' AND mv.mv_id IN(".implode(",", $mvidar).")  GROUP BY sh.sh_id ORDER BY mz.zn_id,th.th_district ASC";
 //echo $collrptarr;
 $dcollrpt=$dcobj->rawQuery($collrptarr);
 
@@ -353,8 +353,8 @@ $delperm=check_access("delete_show_detail");
 
 <th width="15%" >Theatre</th>
 <th width="10%" >Screen</th>
+<th width="15%" >Movie</th>
 <th width="10%" >Show</th>
-<!-- <th width="15%" >Movie</th> -->
 <th width="10%" >Audience</th>
 <th width="10%" >Net</th>
 <!-- <th width="10%" >GST</th> -->
@@ -381,9 +381,9 @@ $grttl+=$colrpt["ttl"];
 <td><?php echo $colrpt["zn_name"];?></td>
 <td><?php echo $colrpt["th_district"];?></td>
 <td><?php echo $colrpt["th_town"];?></td>
-
 <td><?php echo $colrpt["th_sname"];?></td>
 <td><?php echo $colrpt["sc_name"];?></td>
+<td><?php echo $LANGAR[$colrpt["mv_lang"]]." ".$VERSIONAR[0];?></td>
 <td><?php echo $colrpt["hours"]>9 || $colrpt["hours"]<-1?"<div class='blink-bg'>$colrpt[uptime]</div><br>":"";
  echo  date("h:i a",strtotime($colrpt["sh_ftime"]));
 ?></td>
@@ -397,7 +397,7 @@ $grttl+=$colrpt["ttl"];
  <div class="btn-group">
   <a class="dropdown-toggle" href="#"  type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="font-size:1.5em;padding:10px;"><i class="fa fa-ellipsis-v" aria-hidden="true"></i></a>
   <ul role="menu" class="dropdown-menu dropleft">
-      <li><a href="#"  class='text-green openModal'  data-th="<?php echo $colrpt["th_sname"]." ".$colrpt["th_town"]?>" data-movie="<?php echo $colrpt["mv_title"]?>" data-screen="<?php echo $colrpt["sc_name"]?>"  data-shtm="<?php echo $colrpt["shtime"]?>"  data-id="<?php echo $colrpt["sh_id"]?>">Details</a></li>
+      <li><a href="#"  class='text-green openModal'  data-th="<?php echo $colrpt["th_sname"]." ".$colrpt["th_town"]?>" data-movie="<?php echo $colrpt["mv_title"]."(".$LANGAR[$colrpt["mv_lang"]]." ".$VERSIONAR[0].")";?>" data-screen="<?php echo $colrpt["sc_name"]?>"  data-shtm="<?php echo $colrpt["shtime"]?>"  data-id="<?php echo $colrpt["sh_id"]?>">Details</a></li>
       <?php echo $editperm?"<li><a href='#'  class='text-aqua openModal' data-th='".$colrpt['th_sname'].' '.$colrpt['th_town']."' data-edit='edit' data-movie='".$colrpt['mv_title']."' data-screen='".$colrpt['sc_name']."' data-shtm='".$colrpt['shtime']."' data-dt='".date("Y-m-d",strtotime($colrpt["sh_ftime"]))."' data-tm='". date("h:i a",strtotime($colrpt["sh_ftime"]))."' data-id='".$colrpt['sh_id']."' >Edit</a></li>":"";
       echo $delperm?"<li><a data-type='Tick' href='#' class='text-red' data-title='Show details' data-toggle='modal' data-target='#delConDlg' data-delid='".$colrpt['sh_id']."'>Delete</a></li>":""; ?>
 
@@ -410,7 +410,7 @@ $grttl+=$colrpt["ttl"];
 </tbody>
 <tfoot>
 <tr style="font-weight: bold;font-size: 15px;">
-    <td colspan="6" style="text-align: right;">Total</td>
+    <td colspan="7" style="text-align: right;">Total</td>
     <td></td>
     <td></td>
     <!-- <td></td>-->

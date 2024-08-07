@@ -110,4 +110,23 @@ function fillColor(cnt){
   return 'rgb('+r+','+g+',0)';
   //return 'rgb(100,250,60)';
 }
+function b64toBlob(b64Data, contentType, sliceSize) {
+//console.log("contentType :"+contentType + " : sliceSize -->"+sliceSize);
+contentType = contentType || '';
+sliceSize = sliceSize || 512;
+//console.log(" sliceSize 12–>"+sliceSize);
+var byteCharacters = atob(b64Data);
+var byteArrays = [];
+for (var offset = 0; offset < byteCharacters.length; offset += sliceSize) {
+var slice = byteCharacters.slice(offset, offset + sliceSize);
+var byteNumbers = new Array(slice.length);
+for (var i = 0; i < slice.length; i++) {
+byteNumbers[i] = slice.charCodeAt(i);
+}
+var byteArray = new Uint8Array(byteNumbers);
+byteArrays.push(byteArray);
+}
+var blob = new Blob(byteArrays, {type: contentType});
+return blob;
 
+} 

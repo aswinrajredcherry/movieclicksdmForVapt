@@ -4,6 +4,15 @@ head("Movieclick - Pending theatres");
 main_nav();
 $date=$_GET["txtDate"]?$_GET["txtDate"]:date("Y-m-d");
 $today=date("Y-m-d");
+$chartobj=new MysqliDb(HOST,USER,PWD,DB);
+$chartobj->where("mm.mm_id",$_COOKIE["movieid"]);
+$chartobj->join("mv_moviemaster mm","JSON_CONTAINS(mm.mv_id,mv.mv_id)");
+$versions=$chartobj->get("mv_movie mv",null,"mv.mv_id,mv.mv_lang,mv.mv_3d");
+
+foreach($versions as $ver){
+$vrar[]=Array("id"=>$ver["mv_id"],"version"=>$LANGAR[$ver["mv_lang"]]." ".$VERSIONAR[$ver["mv_3d"]]);    
+}
+echo "<script>mvr=".json_encode($vrar).";</script>";
 ?>
 <style type="text/css">
     .padbt5{padding-bottom: 5px;
@@ -65,13 +74,26 @@ type: "POST",  // method  , by default get
 "data":function(d){
 d.action="getPending";
 d.dat="<?php echo $date?>";
+d.mvid=$("#version").val();
 }
 },
 "aaSorting": [],
 "footerCallback": function ( row, data, start, end, display ) {}
 });  
+selbox=$("<select class='form-control input-sm' name='version' id='version'>");
+if(Object.keys(mvr).length>1){
+$("<option value=''>").html("All Versions").appendTo(selbox);}
+$(mvr).each(function(key,itm){
+$("<option value='"+itm.id+"'>").html(itm.version).appendTo(selbox);
+});
+$("#tblPending_filter").append(selbox);
+$(selbox).val(<?php echo $version?>);
+$("#pageHead").html($(selbox).find("option:selected").html());
 
-setInterval(function(){otable.ajax.reload()},60000);  
+setInterval(function(){
+  $("#pageHead").html($(selbox).find("option:selected").html());
+  otable.ajax.reload()},60000); 
+$(document).on("change","#version",function(){otable.ajax.reload()}) 
 var rptdt="<?php echo date("d-m-Y",strtotime($date));?>";
 /*DATEPAGINATOR*/
 //endDate:'<?php echo $today;?>',
@@ -112,19 +134,19 @@ clicked=false;
     <div  style="width: 400px; margin:auto;">
         <strong>Please Select Movie first</strong>
 <div class="mt20">
-        <?php $movobj=new MysqliDb(HOST,USER,PWD,DB); 
-              $movobj->where("mv.mv_status",0);
-              $movobj->orderBy("mv.mv_id");
+        <?php  $movobj=new MysqliDb(HOST,USER,PWD,DB); 
+              $movobj->where("mv.mm_status",0);
+              $movobj->orderBy("mv.mm_id");
               if($_SESSION["DIST"]){
               $movobj->where("dst.dist_id",$_SESSION["DIST"]);  
               }
-              $movobj->join("mv_distributor dst","dst.dist_id=mv.dist_id");
-              $mvarray=$movobj->get("mv_movie mv",null,"mv.mv_id,mv.mv_title");?>
+              $movobj->join("mv_mvdistributor dst","dst.mv_id=mv.mm_id");
+              $mvarray=$movobj->get("mv_moviemaster mv",null,"mv.mm_id,mv.mm_title");?>
         <select class="form-control selCookMov" >
           <option value="">Select Movie</option>
           <?php foreach($mvarray as $mov){
-            $selected=$_COOKIE['movieid']==$mov["mv_id"]?'selected="selected"':"";
-            echo "<option value='$mov[mv_id]' $selected>$mov[mv_title]</option>";
+            $selected=$_COOKIE['movieid']==$mov["mm_id"]?'selected="selected"':"";
+            echo "<option value='$mov[mm_id]' $selected>$mov[mm_title]</option>";
              }?>
         </select>
       </div>
@@ -138,7 +160,8 @@ clicked=false;
 <div class="box-body">
 <div class=" col-md-4" >
 <div id="dtpage"></div>
-<br>    
+<br>   
+<h3 id="pageHead"></h3> 
 </div>
 <div id="tblWrpr" class="table-responsive col-md-12"> 
 <table id="tblPending" class="table table-bordered table-hover">

@@ -259,19 +259,28 @@ switch ($action):
 	case "getPending":
 		//ini_set("display_errors",1);
 		$date = $_POST['dat'];
+		$mvid = $_POST['mvid'];
 		$dcobj = new MysqliDb(HOST, USER, PWD, DB);
+		if($mvid){
+			$mvqry = " WHERE mv.mv_id='$mvid'";
+		}else
+		{$dcobj->where("mm_id",$_COOKIE["movieid"]);
+				$mvidar=$dcobj->getValue("mv_movie","mv_id",null);
+				if($dcobj->count){
+				$mvqry = " WHERE mv.mv_id IN(".implode(",", $mvidar).") ";
+				}}
 		$theateres = array();
 		$joinqry = "";
 		if ($_SESSION['UTYPE'] != 8) {
 			$joinqry = " JOIN mv_usertheatre ut ON ut.th_id=th.th_id AND ut.u_id='$_SESSION[LOGGED]'";
 		}
-		$mvqry = $_COOKIE["movieid"] ? " WHERE mv.mv_id='$_COOKIE[movieid]'" : "";
-		$collrptarr = "SELECT mv.mv_title,COUNT(DISTINCT sh.sh_id) AS cnt,th.th_sname,ds.dst_name as th_district,th.th_town,th.th_zone,mz.zn_name FROM mv_mvtheatre mth JOIN mv_theatre th ON th.th_id=mth.th_id JOIN mv_zone mz ON mz.zn_id = th.th_zone  LEFT JOIN mv_movie mv ON mv.mv_id=mth.mv_id  LEFT JOIN mv_show sh ON th.th_id=sh.th_id AND sh.mv_id=mth.mv_id AND sh.sh_ftime LIKE '$date%' LEFT JOIN mv_ticket td ON td.sh_id=sh.sh_id  $joinqry JOIN  mv_district ds ON ds.dst_id = th.th_district $mvqry  GROUP BY th.th_id,mv.mv_title,th.th_sname,th.th_district,th.th_town,th.th_zone  HAVING cnt<4  ORDER BY cnt,mz.zn_id  ASC";
+		$collrptarr = "SELECT mv.mv_title,mv.mv_lang,mv.mv_3d,COUNT(DISTINCT sh.sh_id) AS cnt,th.th_sname,ds.dst_name as th_district,th.th_town,th.th_zone,mz.zn_name FROM mv_mvtheatre mth JOIN mv_theatre th ON th.th_id=mth.th_id JOIN mv_zone mz ON mz.zn_id = th.th_zone  LEFT JOIN mv_movie mv ON mv.mv_id=mth.mv_id  LEFT JOIN mv_show sh ON th.th_id=sh.th_id AND sh.mv_id=mth.mv_id AND sh.sh_ftime LIKE '$date%' LEFT JOIN mv_ticket td ON td.sh_id=sh.sh_id  $joinqry JOIN  mv_district ds ON ds.dst_id = th.th_district $mvqry  GROUP BY th.th_id,mv.mv_title,th.th_sname,th.th_district,th.th_town,th.th_zone  HAVING cnt<4  ORDER BY cnt,mz.zn_id  ASC";
 		$pending = $dcobj->rawQuery($collrptarr);
 		// echo $dcobj->getLastQuery();
 
 		foreach ($pending as $index => $th) {
-			$theateres[] = array($index + 1, $th["zn_name"], $th["th_district"], $th["th_sname"], $th["mv_title"], $th["cnt"]);
+			$vername=$LANGAR[$th["mv_lang"]]." ".$VERSIONAR[$th["mv_3d"]];
+			$theateres[] = array($index + 1, $th["zn_name"], $th["th_district"], $th["th_sname"],$vername , $th["cnt"]);
 		}
 		$out["data"] = array_values($theateres);
 		echo json_encode($out);
@@ -415,6 +424,39 @@ switch ($action):
 					$out["status"] = "done";
 					echo json_encode($out);
 					break;
+	case "getDistrictTheatresVersion":
+	$dcobj=new MysqliDb(HOST,USER,PWD,DB);
+if($_SESSION['UTYPE']!=8){
+    $joinqry=" JOIN mv_usertheatre ut ON ut.th_id=th.th_id AND ut.u_id='$_SESSION[LOGGED]'";
+}
+$fdt = $_POST["fdt"];
+$tdt = $_POST["tdt"];
+$mvids = $_POST["mvids"];
+$dstid=$_POST["dstid"];
+
+
+$collrptarr="SELECT SUM(td_cnt) AS cnt,td.mv_id,SUM(td_cnt*td_admin) AS admin,td.th_id,SUM(dm.dm_bata+dm.dm_kfc) as exp,COUNT(DISTINCT td.th_id) as thcnt,COUNT(sh.sh_id) as scnt,
+COUNT(DISTINCT sh.sh_id) as shcnt,SUM(td_cnt*td_total) AS ttl,MAX(sh.sh_date)AS sh_date,MAX(td_id) AS td_id,mv.mv_lang,mv.mv_3d  FROM   mv_theatre th JOIN mv_show sh ON sh.th_id=th.th_id AND sh.sh_date  >= '$fdt' AND sh.sh_date  <= '$tdt' AND sh.mv_id IN($mvids)  JOIN  mv_ticket td  ON th.th_id=td.th_id AND td.sh_id=sh.sh_id 
+AND td.mv_id IN($mvids) LEFT JOIN mv_dcrmaster dm on dm.th_id=th.th_id AND td.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date  JOIN mv_movie mv ON mv.mv_id=td.mv_id 
+$joinqry  WHERE th.th_district=$dstid GROUP BY  td.mv_id,td.th_id,sh.sh_date,dm.dm_date";
+ //echo $collrptarr;exit;
+$dcollrpt=$dcobj->rawQuery($collrptarr);
+foreach($dcollrpt as $colrpt):
+$net=$colrpt["admin"]-($colrpt["exp"]/$colrpt["scnt"]);
+$countar[$colrpt["mv_id"]]+=$colrpt["cnt"];
+$netar[$colrpt["mv_id"]]+=round($net,2);
+$grsar[$colrpt["mv_id"]]+=round($colrpt["ttl"],2);
+$shcnt[$colrpt["mv_id"]]+=$colrpt["shcnt"];
+$maxthcnt[$colrpt["mv_id"]][$colrpt["sh_date"]]+=$colrpt["thcnt"];
+$master[$colrpt["mv_id"]]=Array("version"=>$LANGAR[$colrpt["mv_lang"]]." ".$VERSIONAR[$colrpt["mv_3d"]]);
+$totgross+=round($colrpt["ttl"],2);
+endforeach;
+foreach($master as $mv=>$mst){
+$thcnt[$mv]=$maxthcnt[$mv]?max(array_values($maxthcnt[$mv])):"";
+}
+$out=Array("countar"=>$countar,"netar"=>$netar,"grsar"=>$grsar,"shcnt"=>$shcnt,"maxthcnt"=>$thcnt,"master"=>$master,"totgross"=>$totgross);
+echo json_encode($out);
+	break;					
 	case "getWeekdates":
 			$mvid = $_POST["mvid"];
 			$wkstart = $_POST["wkstart"];

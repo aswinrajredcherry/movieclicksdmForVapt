@@ -7,6 +7,7 @@ $dashwidget=check_access("dasbord_widget");
 $managerwidget=check_access("manager_widget");
 $storperm=check_access("store_widget");
 $dashbj=new MysqliDb(HOST,USER,PWD,DB);
+$mvidar=Array();
 ?>
 <script type="text/javascript">
   var mvper="<?php echo $dashwidget?>";
@@ -102,12 +103,14 @@ font-size: 9px;
               <p>Shows</p>
               <h4>Today : <?php 
 if($_COOKIE["movieid"]){
+$dashbj->where("mm_id",$_COOKIE["movieid"]);
+$mvidar=json_decode($dashbj->getValue("mv_moviemaster","mv_id"));
 $dashbj->where("sh.sh_date",date("Y-m-d"));
 if($_SESSION['UTYPE']!=8){
 $dashbj->join("mv_usertheatre ut","ut.th_id=sh.th_id AND ut.u_id='$_SESSION[LOGGED]'");
 }
 
-$dashbj->where("sh.mv_id",$_COOKIE["movieid"]);
+$dashbj->where("sh.mv_id",$mvidar,"IN");
 
 $dashbj->join("mv_mvdistributor md","sh.mv_id=md.mv_id");
 $shcnt=$dashbj->getValue("mv_show sh","COUNT(sh.sh_id)");
@@ -118,7 +121,7 @@ if($_COOKIE["movieid"]){if($_SESSION['UTYPE']!=8){
 $dashbj->join("mv_usertheatre ut","ut.th_id=sh.th_id AND ut.u_id='$_SESSION[LOGGED]'");
 }
 
-$dashbj->where("sh.mv_id",$_COOKIE["movieid"]);
+$dashbj->where("sh.mv_id",$mvidar,"IN");
 
 $dashbj->join("mv_mvdistributor md","sh.mv_id=md.mv_id");
 $shcnt=$dashbj->getValue("mv_show sh","COUNT(sh.sh_id)");
@@ -141,7 +144,7 @@ if($_SESSION['UTYPE']!=8){
 $dashbj->join("mv_usertheatre ut","ut.th_id=td.th_id AND ut.u_id='$_SESSION[LOGGED]'");
 }
 
-$dashbj->where("sh.mv_id",$_COOKIE["movieid"]);
+$dashbj->where("sh.mv_id",$mvidar,"IN");
 
 $dashbj->join("mv_show sh","td.sh_id=sh.sh_id");
 $audience=$dashbj->getValue("mv_ticket td","SUM(td.td_cnt)");
@@ -150,7 +153,7 @@ echo $audience?IND_money_format($audience):"--";}?></h4>
 if($_COOKIE["movieid"]){if($_SESSION['UTYPE']!=8){
 $dashbj->join("mv_usertheatre ut","ut.th_id=td.th_id AND ut.u_id='$_SESSION[LOGGED]'");
 }
-$dashbj->where("sh.mv_id",$_COOKIE["movieid"]);
+$dashbj->where("sh.mv_id",$mvidar,"IN");
 
 $dashbj->join("mv_show sh","td.sh_id=sh.sh_id");
 $audience=$dashbj->getValue("mv_ticket td","SUM(td.td_cnt)");
@@ -173,7 +176,7 @@ if($_SESSION['UTYPE']!=8){
 $dashbj->join("mv_usertheatre ut","ut.th_id=td.th_id AND ut.u_id='$_SESSION[LOGGED]'");
 }
 
-$dashbj->where("sh.mv_id",$_COOKIE["movieid"]);
+$dashbj->where("sh.mv_id",$mvidar,"IN");
 $dashbj->join("mv_show sh","sh.sh_id=td.sh_id");
 $res=$dashbj->getOne("mv_ticket td","SUM(td.td_cnt*td.td_total) AS gross,SUM(td.td_cnt*td.td_admin) AS net");
 $grs=$res["gross"]?$res["gross"]/100000:0;
@@ -184,9 +187,7 @@ echo $grs?IND_money_format($grs)."L":"--";
 if($_COOKIE["movieid"]){if($_SESSION['UTYPE']!=8){
 $dashbj->join("mv_usertheatre ut","ut.th_id=td.th_id AND ut.u_id='$_SESSION[LOGGED]'");
 }
-
-$dashbj->where("sh.mv_id",$_COOKIE["movieid"]);
-
+$dashbj->where("sh.mv_id",$mvidar,"IN");
 $dashbj->join("mv_show sh","sh.sh_id=td.sh_id");
 $tres=$dashbj->getOne("mv_ticket td","SUM(td.td_cnt*td.td_total) AS gross,SUM(td.td_cnt*td.td_admin) AS net");
 $tgrs=$tres["gross"]?$tres["gross"]/100000:0;
@@ -225,8 +226,7 @@ echo $tgrs?IND_money_format($tgrs)."L":"--";}
 $dashbj->join("mv_usertheatre ut","ut.th_id=td.th_id AND ut.u_id='$_SESSION[LOGGED]'");
 }
 
-$dashbj->where("td.mv_id",$_COOKIE["movieid"]);
-
+$dashbj->where("td.mv_id",$mvidar,"IN");
 $dashbj->join("mv_show sh","sh.sh_id=td.sh_id");
 $dashbj->where("sh.sh_date",date("Y-m-d"),"LIKE");
 $thtr=$dashbj->getOne("mv_ticket td","COUNT(DISTINCT td.th_id) AS thcnt,COUNT(DISTINCT td.sc_id) AS sccnt");
@@ -323,7 +323,7 @@ $dmdt=date("d-m-Y");
 // $dmdt="30-04-2024";
 
 $throbj=new MysqliDb(HOST,USER,PWD,DB);
-$throbj->where("mv_id",$_COOKIE["movieid"]);
+$throbj->where("mv_id",$mvidar,"IN");
 $throbj->where("sh_status",9,"!=");
 $fshdt=$throbj->getValue("mv_show","MIN(sh_date)",1);
 $fstfrdy= date("w",strtotime($fshdt))==5?$fshdt:date("d-m-Y",strtotime('last Friday', strtotime($fshdt)));
@@ -350,7 +350,7 @@ $daydiff=strtotime($dmdt)-strtotime($fshdt);
 $curday=round($daydiff / 86400);
 $day=date("l",strtotime($dmdt));
 $curwkobj=new MysqliDb(HOST,USER,PWD,DB);
-$curwkobj->where("td.mv_id",$_COOKIE["movieid"]);
+$curwkobj->where("td.mv_id",$mvidar,"IN");
 if($_POST["today"]){
 $curwkobj->where("sh.sh_date",date("Y-m-d"),"LIKE");
 }
@@ -365,7 +365,7 @@ $curwkobj->join("mv_show sh","sh.sh_id = td.sh_id");
 $curwkobj->join("mv_movie mv","mv.mv_id = sh.mv_id");
 $curwkobj->join("mv_class cl","cl.cl_id = td.cl_id");
 $curwkobj->join("mv_dcrmaster dm","dm.dist_id = td.dist_id AND td.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date AND sh.th_id=dm.th_id","LEFT");
-$curwkobj->where("mv.mv_id","$_COOKIE[movieid]");
+$curwkobj->where("mv.mv_id",$mvidar,"IN");
 $curwkobj->where("sh.sh_date","$latfdrday",">=");
 $curwkobj->where("sh.sh_date","$nxtthsday","<=");
 $shreslt=$curwkobj->get("mv_ticket td",null,"COUNT(sh.sh_id) as scnt,COUNT(DISTINCT sh.sh_id) as showcnt,COUNT(DISTINCT sh.sc_id) as sccnt,SUM(cl.cl_count) as cnt,COUNT(DISTINCT sh.th_id) as thcnt,SUM(td.td_cnt) AS aud,SUM(td.td_total*td.td_cnt) AS gross,SUM((td.td_admin*td.td_cnt)) AS net,SUM(dm.dm_bata+dm.dm_kfc) AS totot,dm.dm_percent,sh.sh_date");
@@ -377,7 +377,7 @@ $curwkobj->join("mv_show sh","sh.sh_id = td.sh_id");
 $curwkobj->join("mv_movie mv","mv.mv_id = sh.mv_id");
 $curwkobj->join("mv_class cl","cl.cl_id = td.cl_id");
 $curwkobj->join("mv_dcrmaster dm","dm.dist_id = td.dist_id AND td.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date AND sh.th_id=dm.th_id","LEFT");
-$curwkobj->where("mv.mv_id","$_COOKIE[movieid]");
+$curwkobj->where("mv.mv_id",$mvidar,"IN");
 $curwkobj->where("sh.sh_date",$allsql,"<");
 
 $wkshreslt=$curwkobj->get("mv_ticket td",null,"COUNT(sh.sh_id) as scnt,COUNT(DISTINCT sh.sh_id) as showcnt,COUNT(DISTINCT sh.sc_id) as sccnt,SUM(cl.cl_count) as cnt,COUNT(DISTINCT sh.th_id) as thcnt,SUM(td.td_cnt) AS aud,SUM(td.td_total*td.td_cnt) AS gross,SUM((td.td_admin*td.td_cnt)) AS net,SUM(dm.dm_bata+dm.dm_kfc) AS totot,dm.dm_percent,sh.sh_date");
