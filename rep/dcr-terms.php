@@ -13,9 +13,8 @@ $yestday=date("Y-m-d",strtotime("- 1 Day"));
   <?php
 $disbtn=false; 
 $dcobj=new MysqliDb(HOST,USER,PWD,DB);
-$collrptarr="SELECT mv.mv_title, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,MAX(sh.sh_date)AS sh_date,th.th_sname,th.th_district,MAX(td_id) AS td_id,dm.dm_percent,dm.dm_file,dm.dm_bata,dm.dm_kfc,dm.dm_id,th.th_id,mv.mv_id,mm.dist_id FROM 
-mv_mvtheatre mm JOIN mv_movie mv ON mm.mv_id=mv.mv_id JOIN mv_theatre th ON mm.th_id=th.th_id JOIN mv_ticket td ON td.th_id=mm.th_id AND td.mv_id=mm.mv_id JOIN mv_show sh ON sh.sh_id=td.sh_id LEFT JOIN mv_dcrmaster dm on dm.th_id=th.th_id AND mv.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date  WHERE JSON_CONTAINS(mm.mt_rep,'$_SESSION[RPUSER]') GROUP BY sh.th_id,sh.sh_date,th.th_sname,th.th_district,dm.dm_percent,dm.dm_bata,dm.dm_id,th.th_id,mv.mv_id,mm.dist_id ORDER BY td_id DESC LIMIT 20";
-//echo $collrptarr;
+$collrptarr="SELECT mv.mv_title,mv.mv_lang,mv.mv_3d, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,MAX(sh.sh_date)AS sh_date,th.th_sname,th.th_district,MAX(td_id) AS td_id,dm.dm_percent,dm.dm_file,dm.dm_bata,dm.dm_kfc,dm.dm_id,th.th_id,mv.mv_id,mm.dist_id FROM mv_movie mv JOIN mv_mvtheatre mt ON mt.mv_id=mv.mv_id JOIN  mv_mmtheatre mm ON mm.mm_id=mv.mm_id JOIN mv_theatre th ON mm.th_id=th.th_id  JOIN mv_ticket td ON td.th_id=th.th_id AND td.mv_id=mv.mv_id JOIN mv_show sh ON sh.sh_id=td.sh_id AND sh.mv_id=mv.mv_id LEFT JOIN mv_dcrmaster dm on dm.th_id=th.th_id AND mv.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date WHERE JSON_CONTAINS(mm.mt_rep,'$_SESSION[RPUSER]')  GROUP BY sh.th_id,sh.sh_date,th.th_sname,th.th_district,dm.dm_percent,dm.dm_bata,dm.dm_id,th.th_id,mv.mv_id,mm.dist_id ORDER BY td_id DESC LIMIT 20";
+///echo $collrptarr;
 $dcollrpt=$dcobj->rawQuery($collrptarr);
 if($dcobj->count>0){
 //echo $collrptarr;
@@ -45,17 +44,18 @@ $oftkt+=$colrpt["cnt"];
 $ttlnet+=$colrpt["net"];
 $ttlgst+=$colrpt["gst"];
 $grttl+=$colrpt["ttl"];
+$mvttl="[".$LANGAR[$colrpt["mv_lang"]]." ".$VERSIONAR[$colrpt["mv_3d"]]."] ".$colrpt["mv_title"];
 ?>
 <tr>
 <td><?php echo $dspdt=date("d-M,Y",strtotime($colrpt["sh_date"]))?></td>
 <td class='noprint'>
     <?php echo $colrpt["dm_id"]?"<a class='text-aqua goToDcr' data-thid='$colrpt[th_id]' data-mvid='$colrpt[mv_id]' data-id='".$colrpt["dm_id"]."' href='#' >View Details</a>":"";
-    echo "<a class='btn btn-sm btn-success modlOpener' data-id='$colrpt[dm_id]' data-thid='$colrpt[th_id]' data-mvid='$colrpt[mv_id]' data-dist='$colrpt[dist_id]' data-dt='$colrpt[sh_date]' data-percent='$colrpt[dm_percent]' data-txt=' for $colrpt[mv_title] @ on $colrpt[th_sname] $dspdt' data-kfc='$colrpt[dm_kfc]' data-bata='$colrpt[dm_bata]' >".($colrpt["dm_id"]?"Update":"Create")." DCR</a> ";?>
+    echo "<a class='btn btn-sm btn-success modlOpener' data-id='$colrpt[dm_id]' data-thid='$colrpt[th_id]' data-mvid='$colrpt[mv_id]' data-dist='$colrpt[dist_id]' data-dt='$colrpt[sh_date]' data-percent='$colrpt[dm_percent]' data-txt=' for $mvttl @ on $colrpt[th_sname] $dspdt' data-kfc='$colrpt[dm_kfc]' data-bata='$colrpt[dm_bata]' >".($colrpt["dm_id"]?"Update":"Create")." DCR</a> ";?>
 <?php echo $colrpt["dm_percent"]?"<strong>$colrpt[dm_percent] %</strong>":"";?>
 </td>
 <!-- <td><?php echo $colrpt["th_district"];?></td> -->
 <td><?php echo $colrpt["th_sname"];?></td>
-<td><?php echo $colrpt["mv_title"];?></td>
+<td><?php echo $mvttl;?></td>
 <td><?php echo $colrpt["cnt"];?></td>
 <!-- <td><?php echo number_format($colrpt["net"],2);?></td> -->
 <!-- <td><?php echo number_format($colrpt["gst"],2);?></td> -->

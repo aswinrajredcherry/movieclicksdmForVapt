@@ -21,8 +21,9 @@ $curdist=$_SESSION["DIST"]?$_SESSION["DIST"]:$dist;
 <script src="<?php echo ROOT?>plugins/datatables/jquery.dataTables.min.js"></script>
 <script src="<?php echo ROOT?>plugins/datatables/dataTables.bootstrap.min.js"></script>
 <script>
+  var dtbl;
   $(function () {
-    $('#tblERP').DataTable({
+    dtbl=$('#tblERP').DataTable({
       "paging": true,
       "lengthChange": false,
       "searching": true,
@@ -42,8 +43,28 @@ $curdist=$_SESSION["DIST"]?$_SESSION["DIST"]:$dist;
 
   });
   /*EXPORT TO EXCEL*/
-var exportThis = (function () {  
-            var uri = 'data:application/vnd.ms-excel;base64,',
+  $(document).on("click","#btnExcel",function(){
+  curdata=dtbl.rows().data();
+  tbl=$("<table>");
+  thd=$("<thead>").appendTo(tbl);
+  hdrw=$("<tr>").appendTo(thd);
+  $("<th>").html("Sl. No").appendTo(hdrw);
+  $("<th>").html("Theatre").appendTo(hdrw);
+  $("<th>").html("Town").appendTo(hdrw);
+  $("<th>").html("Integrator").appendTo(hdrw);
+  $("<th>").html("Version").appendTo(hdrw);
+  $("<th>").html("Zone").appendTo(hdrw);
+  tbdy=$("<tbody>").appendTo(tbl);
+  $.each(curdata,function(key,item){
+tr=$("<tr>").appendTo(tbdy);
+$("<td>").html(item[0]).appendTo(tr);
+$("<td>").html(item[1]).appendTo(tr);
+$("<td>").html(item[2]).appendTo(tr);
+$("<td>").html(item[3]).appendTo(tr);
+$("<td>").html(item[4]).appendTo(tr);
+$("<td>").html(item[5]).appendTo(tr);
+  });
+  var uri = 'data:application/vnd.ms-excel;base64,',
             template = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"  xmlns="http://www.w3.org/TR/REC-html40"><head> <!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets> <x:ExcelWorksheet><x:Name>{worksheet}</x:Name> <x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions> </x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook> </xml><![endif]--></head><body> <table>{table}</table><div style="text-align:center"><h4>Solution by <span style="color:red;"> MovieClicks</span></h4></div><div style="text-align:center"><small>Powered by Integrated Redcherry Solutions</small></div></body></html>',  
 
                 base64 = function (s) {  
@@ -52,11 +73,12 @@ var exportThis = (function () {
                 format = function (s, c) {  
                     return s.replace(/{(\w+)}/g, function (m, p) { return c[p]; })  
                 }  
-            return function () {  
-                var ctx = { worksheet:'release-plan'|| 'Worksheet', table: document.getElementById("tblERP").innerHTML }  
-                window.location.href = uri + base64(format(template, ctx))  
-            }  
-        })();
+            var ctx = { worksheet:'release-plan'|| 'Worksheet', table: tbl.html() }
+              const downloadLink = document.createElement('a');
+  downloadLink.href = uri + base64(format(template, ctx));
+  downloadLink.download = $("#pgHead").html().toLowerCase().replaceAll(" ","-")+".xls";
+  downloadLink.click();
+        })
 
 /*EXPORT TO EXCEL ENDS*/ 
 </script>
@@ -64,7 +86,7 @@ var exportThis = (function () {
   <div class="content-wrapper">
     <!-- Content Header (Page header) -->
     <section class="content-header">
-      <h1>Release Plan for <?php echo "$moviename By $distname"?></h1>
+      <h1 id="pgHead">Release Plan for <?php echo "$moviename By $distname"?></h1>
       <ol class="breadcrumb">
         <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
         <li class="active">Release Plan</li>
@@ -89,12 +111,14 @@ var exportThis = (function () {
               }
               /*echo $movobj->getLastQuery();
               print_r($exist);*/
-              $movobj->orderBy("th.th_sname","ASC");
+              $movobj->groupBy("mt.th_id,mt.mv_id","ASC");
+              $movobj->orderBy("th.th_zone,th.th_town,th.th_sname","ASC");
               $movobj->where("th.th_status",9,"!=");
               //$movobj->where("mt.mm_id",$mmid);
               $movobj->join("mv_mvtheatre mt","th.th_id=mt.th_id AND mt.dist_id=$curdist AND mt.mm_id=$mmid");
               $movobj->join("mv_zone zn","zn.zn_id=th.th_zone");
-              $tharray=$movobj->get("mv_theatre th",null,"th.th_id,th.th_sname,th.th_town,zn.zn_name,mt.mv_id");
+              $movobj->join("mv_screen sc","sc.th_id=th.th_id AND sc.sc_status!=9");
+              $tharray=$movobj->get("mv_theatre th",null,"th.th_id,th.th_sname,th.th_town,zn.zn_name,mt.mv_id,GROUP_CONCAT(DISTINCT sc.sc_digital) AS intg");
 
               if($movobj->count){
               ?>
@@ -102,10 +126,11 @@ var exportThis = (function () {
                 <thead>
                 <tr>
                   <th width="2%">Si NO</th>
-                  <th width="10%">Zone</th>
-                  <th width="10%">Town</th>
                   <th width="20%">Theatre</th>
+                  <th width="10%">Town</th>
+                  <th>Integrator</th>
                   <th>Version</th>
+                  <th width="10%">Zone</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -115,10 +140,11 @@ var exportThis = (function () {
                 ?>
                 <tr>
                   <td><?php echo $key+1;?></td>
-                  <td><?php echo $th["zn_name"]?></td>
-                  <td><?php echo $th["th_town"]?></td>
                   <td><?php echo $th["th_sname"]?></td>
+                  <td><?php echo $th["th_town"]?></td>
+                  <td><?php echo $th["intg"]?></td>
                   <td><?php echo $vrstr[$th["mv_id"]]?></td>
+                  <td><?php echo $th["zn_name"]?></td>
                 </tr>
                 <?php }?>
                 
@@ -126,7 +152,7 @@ var exportThis = (function () {
                 
               </table>
               <div class="col-md-12 no-padding text-right">
-              <button class="btn btn-primary" id="btnExcel" onclick='exportThis()' >Export To Excel</button></div>
+              <button class="btn btn-primary" id="btnExcel"  >Export To Excel</button></div>
               <?php }  else {  ?>
               <div class="callout callout-danger row">
                 <h4><i class="icon fa fa-warning"></i> Alert!</h4>

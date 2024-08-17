@@ -20,7 +20,7 @@ $movobj->join("mv_movie m","dm.mv_id=m.mv_id");
 $movobj->where("m.mv_id",$mvid);
 $movobj->where("dm.dm_id",$dmid);
 $movobj->join("mv_distributor d","d.dist_id=dm.dist_id","INNER");
-$mvarray=$movobj->getOne("mv_dcrmaster dm","m.mv_title,m.mv_lang,m.mv_certificate,m.mv_3d,d.dist_name,d.dist_id,dm.dm_percent,dm.dm_date,dm.dm_percent,dm.dm_bata,dm.dm_kfc");
+$mvarray=$movobj->getOne("mv_dcrmaster dm","m.mv_title,m.mv_lang,mv_3d,m.mv_certificate,m.mv_3d,d.dist_name,d.dist_id,dm.dm_percent,dm.dm_date,dm.dm_percent,dm.dm_bata,dm.dm_kfc");
 if($movobj->count <=0){
 echo "<script>window.close();</script>";
 }
@@ -108,7 +108,7 @@ $day=date("l",strtotime($dmdate));
 <tr>
 <td class="no-border" width="25%"></td>	
 <td class="no-border text-center" width="50%"> 
-<h3><?php echo $mvarray["mv_title"]." [".$LANGAR[$mvarray["mv_lang"]]."][".$mvarray["mv_certificate"]."]".($mvarray["mv_3d"]?"[3D]":""); ?></h3>
+<h3><?php echo $mvarray["mv_title"]." [".$LANGAR[$mvarray["mv_lang"]]." ".$VERSIONAR[$mvarray["mv_3d"]]."]";//[".$mvarray["mv_certificate"]."] ?></h3>
 <h3><?php echo $mvarray["dist_name"] ?></h3>
 <h4><?php echo $dcsname ?></h4>
 </td>

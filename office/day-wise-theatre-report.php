@@ -8,6 +8,7 @@ $today=date("Y-m-d");
 $dtarr=explode("to",$_GET["txtDate"]);
 $tdt=$dtarr[1]?$dtarr[1]:date('d-m-Y');
 $fdt = $dtarr[0]?$dtarr[0]:date("d-m-Y",strtotime("-7 day". $tdt));
+$version=$_GET["version"];
 ?>
 <style type="text/css">
   /* .table-bordered thead {
@@ -26,7 +27,7 @@ $fdt = $dtarr[0]?$dtarr[0]:date("d-m-Y",strtotime("-7 day". $tdt));
 }
 .dropleft{right: 100%!important;left: auto!important;top: -10px!important;}
 
-.sticky {
+/*.sticky {
   position: sticky;
   left: 0;
   background: #fff;
@@ -40,7 +41,7 @@ $fdt = $dtarr[0]?$dtarr[0]:date("d-m-Y",strtotime("-7 day". $tdt));
 .sticky-4 { left: 260px; } 
 .sticky-5 { left: 340px; } 
 .sticky-6 { left: 420px;} 
-.sticky-7 { left: 420px;} 
+.sticky-7 { left: 420px;} */
 
 
  
@@ -55,11 +56,7 @@ $fdt = $dtarr[0]?$dtarr[0]:date("d-m-Y",strtotime("-7 day". $tdt));
 
 
 <script>
-    $(document).ready(function(){
-        $("#tblDcm th,#tblDcm td").each(function(celky,cell){
-            //$(this).css("left",$(cell).offset().left);
-        });
-    });
+   
 function html_table_to_excel(type)
     {
         var data = document.getElementById('tblDcm');
@@ -72,11 +69,16 @@ function html_table_to_excel(type)
     }
 $(document).ready(function(){  
     const export_button = document.getElementById('btnExcel');
-
+if(export_button){
     export_button.addEventListener('click', () =>  {
         html_table_to_excel('xlsx');
     }); 
-    
+}
+ $(document).on("change","#selVersion",function () {
+    qs="<?php echo $_GET["txtDate"]?"?txtDate=".$_GET["txtDate"]."&version=":"?version=";?>"
+window.location.href="<?php echo ADMINROOT."day-wise-theatre-report"?>"+qs+$(this).val()
+ });
+ $("#vrsnTxt").html($("#selVersion").val()?" ["+$("#selVersion option:selected").html()+"]":"")   
 var selecteddt;
 var rptdt="<?php echo date("d-m-Y",strtotime($date));?>";
 wekdt="<?php echo $wekdt?>";
@@ -97,8 +99,8 @@ var tdt=selectedDates[1]?convert(selectedDates[1]):"";
             if (selectedDates[1] && selectedDates[1] > fdtPlus7) {
                 instance.setDate([selecteddt, fdtPlus7]);
             }
-
-            location.href = '<?php echo ADMINROOT ?>day-wise-theatre-report?txtDate=' + encodeURIComponent(fdt + 'to' + tdt);
+qs="<?php echo $_GET["version"]?"?version=".$_GET["version"]."&txtDate=":"?version=";?>"
+window.location.href="<?php echo ADMINROOT."day-wise-theatre-report"?>"+qs+ encodeURIComponent(fdt + 'to' + tdt)
         }
 }
 });
@@ -118,7 +120,7 @@ return [ day, mnth, date.getFullYear()  ].join("-");
 <input type="hidden" name="txtDate" id="txtDate" value="<?php echo $date;?>" >
 </form>
 <section class="content-header">
-<h1>Day Wise Theatre Report</h1>
+<h1>Day Wise Theatre Report <span id="vrsnTxt"></span></h1>
 <ol class="breadcrumb">
 <li><a href="<?php echo ROOT?>"><i class="fa fa-dashboard"></i> Home</a></li>
 <li><a href="#">Report</a></li>
@@ -136,7 +138,7 @@ return [ day, mnth, date.getFullYear()  ].join("-");
               if($_SESSION["DIST"]){
               $movobj->where("dst.dist_id",$_SESSION["DIST"]);  
               }
-              $movobj->join("mv_mvdistributor dst","dst.mv_id=mv.mm_id");
+              $movobj->join("mv_mmdistributor dst","dst.mm_id=mv.mm_id");
               $mvarray=$movobj->get("mv_moviemaster mv",null,"mv.mm_id,mv.mm_title");?>
         <select class="form-control selCookMov" >
           <option value="">Select Movie</option>
@@ -160,8 +162,13 @@ $fdt_cnvt = date('Y-m-d', strtotime($fdt));
 $tdt_cnvt = date('Y-m-d', strtotime($tdt));
 $dcobj->where("mm_id",$_COOKIE["movieid"]);
 $mvidar=$dcobj->getValue("mv_movie","mv_id",null);
-$collrptarr="SELECT COUNT(DISTINCT sh.sh_id) as shcnt,mv.mv_title,sh.sh_ftime,SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,SUM(td_entax*td_cnt) AS entax,sc.sc_name,sh.sh_date,th.th_sname,ds.dst_name as th_district,sc.sc_digital,th.th_town,th.th_zone,MAX(td_id) AS td_id,sh.sh_id,th.th_id,GROUP_CONCAT(DISTINCT TIME_FORMAT(sh.sh_ftime, '%H:%i') SEPARATOR ', ') AS shtime,mz.zn_name,mz.zn_id,SUM(dm.dm_bata+dm.dm_kfc) as exp,dm.dm_percent,COUNT(sh.sh_id) as scnt FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id JOIN mv_screen sc ON sc.sc_id=sh.sc_id JOIN mv_theatre th ON th.th_id=sc.th_id $joinqry JOIN mv_zone mz ON mz.zn_id = th.th_zone JOIN  mv_district ds ON ds.dst_id = th.th_district LEFT JOIN mv_dcrmaster dm on dm.th_id=th.th_id AND td.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date WHERE sh.sh_date  >= '$fdt_cnvt' AND sh.sh_date  <= '$tdt_cnvt' AND mv.mv_id IN(".implode(",",$mvidar).")  GROUP BY th.th_id,sh.sh_date ORDER BY mz.zn_id,th.th_town,sh.sh_date ASC";
+//ini_set("display_errors",1);
+$mvqry=$version?"mv.mv_id=$version":"mv.mv_id IN(".implode(",",$mvidar).")";
+$collrptarr="SELECT COUNT(DISTINCT sh.sh_id) as shcnt,mv.mv_id,mv.mv_3d,mv.mv_lang,sh.sh_ftime,SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,SUM(td_entax*td_cnt) AS entax,sc.sc_name,sh.sh_date,th.th_sname,ds.dst_name as th_district,sc.sc_digital,th.th_town,th.th_zone,MAX(td_id) AS td_id,sh.sh_id,th.th_id,GROUP_CONCAT(DISTINCT TIME_FORMAT(sh.sh_ftime, '%H:%i') SEPARATOR ', ') AS shtime,mz.zn_name,mz.zn_id,SUM(dm.dm_bata+dm.dm_kfc) as exp,dm.dm_percent,COUNT(sh.sh_id) as scnt FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id JOIN mv_screen sc ON sc.sc_id=sh.sc_id JOIN mv_theatre th ON th.th_id=sc.th_id $joinqry JOIN mv_zone mz ON mz.zn_id = th.th_zone JOIN  mv_district ds ON ds.dst_id = th.th_district LEFT JOIN mv_dcrmaster dm on dm.th_id=th.th_id AND td.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date WHERE sh.sh_date  >= '$fdt_cnvt' AND sh.sh_date  <= '$tdt_cnvt' AND  $mvqry GROUP BY mv.mv_id,th.th_id,sh.sh_date ORDER BY mz.zn_id,th.th_town,sh.sh_date ASC";
+
+//echo $collrptarr;
 $dcollrpt=$dcobj->rawQuery($collrptarr);
+$resexist=$dcobj->count;
   ?>
 <div class="row">
 <div class="col-xs-12">
@@ -171,7 +178,23 @@ $dcollrpt=$dcobj->rawQuery($collrptarr);
 <div id="dtpage"><input type="text" class="form-control" name="txtdt" id="txtdt"></div>
 <br>    
 </div>
-<?php if($dcobj->count){?>
+<div class=" col-md-6" ></div>
+<div class="col-md-2 text-right">
+    <?php if(sizeof($mvidar)>1){?>
+    <select class="form-control" name="selVersion" id="selVersion">
+        <option value="">All Versions</option>
+        <?php 
+$dcobj->where("mv_id",$mvidar,"IN");
+$verar=$dcobj->get("mv_movie",null,"mv_id,mv_lang,mv_3d");
+//echo $throbj->getLastQuery();
+foreach($verar as $ver){
+    $selected=$version==$ver["mv_id"]?"selected='selected'":"";
+    echo "<option $selected value='$ver[mv_id]'>".$LANGAR[$ver["mv_lang"]]." ".$VERSIONAR[$ver["mv_3d"]]."</option>";
+}        ?>
+    </select>
+<?php }?>
+</div>
+<?php if($resexist){?>
 <div id="tblWrpr" class="table-responsive col-md-12"> 
 <table id="tblDcm" class="table table-bordered table-hover">
 <?php
@@ -189,20 +212,20 @@ $netar[$colrpt["th_id"]]+=$net;
 $grsar[$colrpt["th_id"]]+=$colrpt["ttl"];
 $prc=$colrpt["dm_percent"];
 $shr=($net*($prc/100));
-$theatres[$colrpt["th_id"]]=Array("zone"=>$colrpt["zn_name"],"dist"=>$colrpt["th_district"],"name"=>$colrpt["th_sname"],"shtime"=>$colrpt["shtime"],"digital"=>$colrpt["sc_digital"],"town"=>$colrpt["th_town"]);
+$dispver=$LANGAR[$colrpt["mv_lang"]]." [".$VERSIONAR[$colrpt["mv_3d"]]."]";
+$theatres[$colrpt["th_id"]."|".$colrpt["mv_id"]]=Array("zone"=>$colrpt["zn_name"],"dist"=>$colrpt["th_district"],"name"=>$colrpt["th_sname"],"shtime"=>$colrpt["shtime"],"digital"=>$colrpt["sc_digital"],"town"=>$colrpt["th_town"],"version"=>$dispver);
 
-$thdtres[$colrpt["th_id"]][$colrpt["sh_date"]]=Array("net"=>$net,"aud"=>$colrpt["cnt"],"gross"=>$colrpt["ttl"],"showcnt"=>$colrpt["shcnt"],"share"=>$shr);
+$thdtres[$colrpt["th_id"]."|".$colrpt["mv_id"]][$colrpt["sh_date"]]=Array("net"=>$net,"aud"=>$colrpt["cnt"],"gross"=>$colrpt["ttl"],"showcnt"=>$colrpt["shcnt"],"share"=>$shr);
 endforeach;
-//print_r($th);
- $movobj=new MysqliDb(HOST,USER,PWD,DB); 
-              $movobj->where("mv.mv_status",0);
-              $movobj->where("mv.mv_id",$_COOKIE['movieid']);  
-              $mvname=$movobj->getOne("mv_movie mv","mv.mv_title");
+$movobj=new MysqliDb(HOST,USER,PWD,DB); 
+$movobj->where("mv.mm_status",0);
+$movobj->where("mv.mm_id",$_COOKIE['movieid']);  
+$mvname=$movobj->getValue("mv_moviemaster mv","mv.mm_title");
 ?>
 <thead>
     <tr>
-    <th colspan='5' class='tblhd sticky sticky-1' style="vertical-align: middle;text-align: center;font-size: 20px;"></th>
-     <th  class='tblhd sticky sticky-7' ><div style="width: 200px;">Zone</div></th>
+    <th colspan='6' class='tblhd sticky sticky-1' style="vertical-align: middle;text-align: center;font-size: 20px;width: 400px;"></th>
+     <th  class='tblhd sticky sticky-7' style="width:200px;" ><div style="width: 200px;">Zone</div></th>
 <?php
 // foreach ($admn as $zone => $dates) {
 $lffdt=strtotime($fdt);
@@ -219,7 +242,7 @@ echo "</tr>";
 
 </tr>
 <tr>
-<th colspan='5' rowspan=<?php echo count($admn);?> class='tblhd sticky sticky-1' style="vertical-align: middle;text-align: center;font-size: 20px;"><?php echo$mvname['mv_title']?></th>
+<th colspan='6' rowspan=<?php echo count($admn);?> class='tblhd sticky sticky-1' style="vertical-align: middle;text-align: center;font-size: 20px;width: 400px;"><?php echo $mvname?></th>
 <?php
 foreach ($admn as $zone => $dates) {
     echo "<td class='tblhd sticky sticky-7'>$zone</td>";
@@ -246,11 +269,12 @@ $dthead.="<th colspan='5' class='tblhd' style='text-align: center;'>Total</th>";
 
 <tr>
 
-    <th rowspan="2" class='tblhd sticky sticky-1'>Si NO</th>
-    <th rowspan="2" class='tblhd sticky sticky-2'>Theatre</th>
+    <th rowspan="2" class='tblhd sticky' style="width:30px">Si NO</th>
+    <th rowspan="2" class='tblhd sticky sticky-2' style="width:230px">Theatre</th>
     <th rowspan="2" class='tblhd sticky sticky-3'>Location</th>
     <th rowspan="2" class='tblhd sticky sticky-4'>Integrator</th>
     <th rowspan="2" class='tblhd sticky sticky-5'>Sub Circuit</th>
+    <th rowspan="2" class='tblhd sticky sticky-5'>Version</th>
     <th rowspan="2" class='tblhd sticky sticky-6' style="width: 100px !important;">Shows Timing</th>
 
     <?php echo $dthead; ?>
@@ -291,6 +315,7 @@ $counter++;?>
       <td class="sticky sticky-3"><?php echo $th["town"]; ?></td>
       <td class="sticky sticky-4"><?php echo $th["digital"]; ?></td>
       <td class="sticky sticky-5"><?php echo $th["zone"]; ?></td>
+      <td class="sticky sticky-5"><?php echo $th["version"]; ?></td>
       <td class="sticky sticky-6"><?php echo $th["shtime"]; ?></td>
 <?php
 $lptdt=strtotime($tdt); 
@@ -343,7 +368,7 @@ endforeach;?>
 </tbody>
 <tfoot>
     <tr>
-        <th colspan="6" class="sticky">Total</th>
+        <th colspan="7" class="sticky">Total</th>
         <?php for ($i=0;$i<$dtcnt;$i++) {
     $cls=$i%2?"bgcell":"";
     $resdt=date("Y-m-d",strtotime($fdt." + $i Day"));

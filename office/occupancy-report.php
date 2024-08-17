@@ -85,7 +85,7 @@ return [ day, mnth, date.getFullYear()  ].join("-");
               if($_SESSION["DIST"]){
               $movobj->where("dst.dist_id",$_SESSION["DIST"]);  
               }
-              $movobj->join("mv_mvdistributor dst","dst.mv_id=mv.mm_id");
+              $movobj->join("mv_mmdistributor dst","dst.mm_id=mv.mm_id");
               $mvarray=$movobj->get("mv_movie mv",null,"mv.mv_id,mv.mv_title");?>
         <select class="form-control selCookMov" >
           <option value="">Select Movie</option>
@@ -106,11 +106,15 @@ if($_SESSION['UTYPE']!=8){
 }
 $fdt_cnvt = date('Y-m-d', strtotime($fdt));
 $tdt_cnvt = date('Y-m-d', strtotime($tdt));
+$mvidar=Array();
+$dcobj->where("mm_id",$_COOKIE["movieid"]);
+$mvidar=$dcobj->getValue("mv_movie","mv_id",null);
+$mvidstr=implode(",",$mvidar);
 
 $collrptarr="SELECT DATE_FORMAT(sh.sh_date,'%d-%m-%Y') AS sh_date, SUM(cl.cl_count) AS occ,SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS admin,SUM(dm.dm_bata+dm.dm_kfc) as exp,COUNT(sh.sh_id) as scnt,SUM(td_cnt*td_total) AS ttl,th.th_zone,
 zn.zn_name,dm.dist_id FROM mv_zone zn LEFT JOIN mv_theatre th ON zn.zn_id = th.th_zone 
-LEFT JOIN mv_show sh ON sh.th_id=th.th_id AND sh.sh_date  >= '$fdt_cnvt' AND sh.sh_date  <= '$tdt_cnvt' AND sh.mv_id='$_COOKIE[movieid]' LEFT JOIN  mv_ticket td  ON th.th_id=td.th_id AND td.sh_id=sh.sh_id 
-AND td.mv_id='$_COOKIE[movieid]' JOIN mv_class cl ON cl.cl_id=td.cl_id  LEFT JOIN mv_dcrmaster dm on dm.dist_id = td.dist_id AND td.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date AND sh.th_id=dm.th_id 
+LEFT JOIN mv_show sh ON sh.th_id=th.th_id AND sh.sh_date  >= '$fdt_cnvt' AND sh.sh_date  <= '$tdt_cnvt' AND sh.mv_id IN($mvidstr) LEFT JOIN  mv_ticket td  ON th.th_id=td.th_id AND td.sh_id=sh.sh_id 
+AND td.mv_id IN($mvidstr) JOIN mv_class cl ON cl.cl_id=td.cl_id  LEFT JOIN mv_dcrmaster dm on dm.dist_id = td.dist_id AND td.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date AND sh.th_id=dm.th_id 
 $joinqry  GROUP BY th.th_zone,dm.dm_percent,dm.dm_date ORDER BY sh.sh_date,zn.zn_id ASC";
 // echo $collrptarr;
 $dcollrpt=$dcobj->rawQuery($collrptarr);
@@ -224,8 +228,8 @@ if($_SESSION['UTYPE']!=8){
 
 $collrptarr="SELECT SUM(td_cnt) AS cnt, SUM(cl.cl_count) AS occ,td.mv_id,SUM(td_cnt*td_admin) AS admin,td.th_id,SUM(dm.dm_bata+dm.dm_kfc) as exp,COUNT(DISTINCT td.th_id) as thcnt,COUNT(sh.sh_id) as scnt,
 COUNT(DISTINCT sh.sh_id) as shcnt,SUM(td_cnt*td_total) AS ttl,MAX(sh.sh_date)AS sh_date,ds.dst_name as th_district,MAX(td_id) AS td_id,ds.dst_id  FROM mv_district ds  JOIN  mv_theatre th ON ds.dst_id = th.th_district 
- JOIN mv_show sh ON sh.th_id=th.th_id AND sh.sh_date  >= '$fdt_cnvt' AND sh.sh_date  <= '$tdt_cnvt' AND sh.mv_id='$_COOKIE[movieid]'  JOIN  mv_ticket td  ON th.th_id=td.th_id AND td.sh_id=sh.sh_id 
-AND td.mv_id='$_COOKIE[movieid]' JOIN mv_class cl ON cl.cl_id=td.cl_id LEFT JOIN mv_dcrmaster dm on dm.th_id=th.th_id AND td.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date  
+ JOIN mv_show sh ON sh.th_id=th.th_id AND sh.sh_date  >= '$fdt_cnvt' AND sh.sh_date  <= '$tdt_cnvt' AND sh.mv_id IN($mvidstr)  JOIN  mv_ticket td  ON th.th_id=td.th_id AND td.sh_id=sh.sh_id 
+AND td.mv_id IN($mvidstr) JOIN mv_class cl ON cl.cl_id=td.cl_id LEFT JOIN mv_dcrmaster dm on dm.th_id=th.th_id AND td.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date  
 $joinqry  GROUP BY  th.th_district,td.th_id,sh.sh_date ORDER BY ds.dst_id ASC";
 // echo $collrptarr;
 $dcollrpt=$dcobj->rawQuery($collrptarr);

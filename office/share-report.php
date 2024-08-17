@@ -174,7 +174,7 @@ var exportThis = (function () {
               if($_SESSION["DIST"]){
               $movobj->where("dst.dist_id",$_SESSION["DIST"]);  
               }
-              $movobj->join("mv_mvdistributor dst","dst.mv_id=mv.mm_id");
+              $movobj->join("mv_mmdistributor dst","dst.mm_id=mv.mm_id");
               $mvarray=$movobj->get("mv_moviemaster mv",null,"mv.mm_id,mv.mm_title");?>
         <select class="form-control selCookMov" >
           <option value="">Select Movie</option>
@@ -190,7 +190,7 @@ var exportThis = (function () {
 <?php
 $chartobj=new MysqliDb(HOST,USER,PWD,DB);
 $chartobj->where("mm_id",$_COOKIE["movieid"]);
-$mvidar=json_decode($chartobj->getValue("mv_moviemaster","mv_id"));
+$mvidar=$chartobj->getValue("mv_movie","mv_id",null);
 $chartobj->where("mv_id",$mvidar,"IN");
 $versions=$chartobj->get("mv_movie",null,"mv_id,mv_lang,mv_3d");
 foreach($versions as $ver){

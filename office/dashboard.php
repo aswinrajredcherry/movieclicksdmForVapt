@@ -104,16 +104,19 @@ font-size: 9px;
               <h4>Today : <?php 
 if($_COOKIE["movieid"]){
 $dashbj->where("mm_id",$_COOKIE["movieid"]);
-$mvidar=json_decode($dashbj->getValue("mv_moviemaster","mv_id"));
+$mvidar=$dashbj->getValue("mv_movie","mv_id",null);
+//print_r($mvidar);
 $dashbj->where("sh.sh_date",date("Y-m-d"));
 if($_SESSION['UTYPE']!=8){
 $dashbj->join("mv_usertheatre ut","ut.th_id=sh.th_id AND ut.u_id='$_SESSION[LOGGED]'");
 }
 
 $dashbj->where("sh.mv_id",$mvidar,"IN");
-
-$dashbj->join("mv_mvdistributor md","sh.mv_id=md.mv_id");
+$dashbj->join("mv_movie mv","mv.mv_id=sh.mv_id");
+$dashbj->join("mv_mmdistributor md","md.mm_id=mv.mm_id");
 $shcnt=$dashbj->getValue("mv_show sh","COUNT(sh.sh_id)");
+//echo $dashbj->getLastQuery();
+
 echo $shcnt?$shcnt:"--";}
             ?></h4>
               <h4>Overall : <?php 
@@ -122,9 +125,10 @@ $dashbj->join("mv_usertheatre ut","ut.th_id=sh.th_id AND ut.u_id='$_SESSION[LOGG
 }
 
 $dashbj->where("sh.mv_id",$mvidar,"IN");
-
-$dashbj->join("mv_mvdistributor md","sh.mv_id=md.mv_id");
+$dashbj->join("mv_movie mv","mv.mv_id=sh.mv_id");
+$dashbj->join("mv_mmdistributor md","md.mm_id=mv.mm_id");
 $shcnt=$dashbj->getValue("mv_show sh","COUNT(sh.sh_id)");
+//echo $dashbj->getLastQuery();
 echo $shcnt?$shcnt:"--";}
             ?></h4>
           </a>
@@ -318,10 +322,10 @@ echo $thtr["sccnt"]?$thtr["sccnt"]:"--";
               
             <!-- /.box-body -->
             <div class="box-footer text-black table-responsive" style="height:430px;overflow-y: auto;" id="report">
+<table class="table table-bordered">
               <?php
 $dmdt=date("d-m-Y");
 // $dmdt="30-04-2024";
-
 $throbj=new MysqliDb(HOST,USER,PWD,DB);
 $throbj->where("mv_id",$mvidar,"IN");
 $throbj->where("sh_status",9,"!=");
@@ -369,7 +373,10 @@ $curwkobj->where("mv.mv_id",$mvidar,"IN");
 $curwkobj->where("sh.sh_date","$latfdrday",">=");
 $curwkobj->where("sh.sh_date","$nxtthsday","<=");
 $shreslt=$curwkobj->get("mv_ticket td",null,"COUNT(sh.sh_id) as scnt,COUNT(DISTINCT sh.sh_id) as showcnt,COUNT(DISTINCT sh.sc_id) as sccnt,SUM(cl.cl_count) as cnt,COUNT(DISTINCT sh.th_id) as thcnt,SUM(td.td_cnt) AS aud,SUM(td.td_total*td.td_cnt) AS gross,SUM((td.td_admin*td.td_cnt)) AS net,SUM(dm.dm_bata+dm.dm_kfc) AS totot,dm.dm_percent,sh.sh_date");
-
+$curwkcnt=$curwkobj->count;
+//echo $curwkobj->getLastQuery();
+$curwkobj->where("mv_id",$mvidar,"IN"); 
+$lastshdate=$curwkobj->getValue("mv_show","MAX(UNIX_TIMESTAMP(sh_date))");
 $allsql=$latfdrday<$nxtthsday?$latfdrday:$nxtthsday;
 $curwkobj->orderBy("sh.sh_date","ASC");
 $curwkobj->groupBy("dm_date,sh_date,td.th_id,dm_percent");
@@ -381,8 +388,7 @@ $curwkobj->where("mv.mv_id",$mvidar,"IN");
 $curwkobj->where("sh.sh_date",$allsql,"<");
 
 $wkshreslt=$curwkobj->get("mv_ticket td",null,"COUNT(sh.sh_id) as scnt,COUNT(DISTINCT sh.sh_id) as showcnt,COUNT(DISTINCT sh.sc_id) as sccnt,SUM(cl.cl_count) as cnt,COUNT(DISTINCT sh.th_id) as thcnt,SUM(td.td_cnt) AS aud,SUM(td.td_total*td.td_cnt) AS gross,SUM((td.td_admin*td.td_cnt)) AS net,SUM(dm.dm_bata+dm.dm_kfc) AS totot,dm.dm_percent,sh.sh_date");
-//echo $curwkobj->getLastQuery();
-
+$wkcntexist=$curwkobj->count;
 foreach($wkshreslt as $shr){
 $wnet=$shr["net"];
 $wkotamt=$shr["scnt"]?$shr["totot"]/$shr["scnt"]:$shr["totot"];
@@ -390,10 +396,14 @@ $wkotamt=$shr["scnt"]?$shr["totot"]/$shr["scnt"]:$shr["totot"];
 $wkprc=$shr["dm_percent"];
 $wkth[$shr["sh_date"]]+=($shr["thcnt"]);
 $wksc[$shr["sh_date"]]+=($shr["sccnt"]);
+try{
 $wkshow[$shr["sh_date"]]+=($shr["showcnt"]);
 $wkcnt[$shr["sh_date"]]+=($shr["cnt"]);
 $wkaud[$shr["sh_date"]]+=($shr["aud"]);
 $wkgross[$shr["sh_date"]]+=($shr["gross"]);
+}catch(Exception $exp){
+print_r($exp);
+}
 // $dtnet[$shr["sh_date"]]+=($net-$otamt);
 $wknet[$shr["sh_date"]]+=($shr["net"]-$wkotamt);
 $wkshare[$shr["sh_date"]]+=(($wnet-$wkotamt)*($wkprc/100));
@@ -406,11 +416,8 @@ $lstftim=strtotime($latfdrday);
 $looptime=strtotime($latfdrday);
 $fshtm=strtotime($fshdt);
 $ffdtime=strtotime($fstfrdy);
-?>
-<?php
- if($curwkobj->count>0){
+if($wkcntexist>0){
     ?>
-<table class="table table-bordered">
 <thead>
 <tr style="background: #c30001;color: white;">
 <th>Week</th>    
@@ -427,6 +434,10 @@ $ffdtime=strtotime($fstfrdy);
 <tbody id="weekTbdy">
 <?php
 while($ffdtime<$lstftim ){
+if($ffdtime >$lastshdate)    
+{
+    break;
+}   
 $alshcnt=0;
 $alticnt=0;
 $alhsnet=0;
@@ -521,7 +532,7 @@ $totshr+=$wksh;
     <th ><?php echo IND_money_format(round($totshr,2))."L"?></th>
     
 </tr>
-
+</tbody>
 <?php }  
 
 // echo $curwkobj->getLastQuery();
@@ -545,7 +556,7 @@ $share[$shr["sh_date"]]+=(($net-$otamt)*($prc/100));
 ?>
 
 <?php
- if($curwkobj->count>0){
+ if($curwkcnt>0){
     ?>
 <thead>
 <tr style="background: #c30001;color: white;">
@@ -572,8 +583,8 @@ $totnet=0;
 $totshare=0;
 for($i=0;$i<=6;$i++){
 $curwdy=date("D : d",strtotime($latfdrday."+$i Day"));
-$date=$share?array_keys($share)[$i]:date("d-m-Y");
-
+//$date=$share?array_keys($share)[$i]:date("d-m-Y");
+$date=date("Y-m-d",strtotime($latfdrday."+$i Day"));
 $prvdythcnt=$dythtr;
 $prvdysccnt=$dyscrn;
 $prvdyshcnt=$dyshowcnt;
@@ -648,22 +659,21 @@ $netdyprc="<span style='margin-left:10px;font-size:10px;".($netdyprc>0?"color:#2
 </tfoot>
 
 </tbody>
-</table>
 <?php
 
  }  else { 
 $disbtn=true; 
 ?>
-<div class="clearfix"></div>
-<div class="callout callout-danger row">
-<h4><i class="icon fa fa-warning"></i> Alert!</h4>
-Oops No Report
-</div><br>
+<tr>
+<td colspan="8"><h4><i class="icon fa fa-warning"></i>Nothing to show on current week</h4></td>
+
+</tr>
 <?php
  } 
 // echo $disbtn?"":"<button type='button' id='btnDownload'  class='btn btn-success pull-right'>Download</button>";
 
 ?>
+</table>
 </div>
 
 </div>

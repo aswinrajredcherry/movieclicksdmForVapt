@@ -64,7 +64,7 @@ window.location.href="<?php echo ADMINROOT?>weekly-report?version="+$(this).val(
               if($_SESSION["DIST"]){
               $movobj->where("dst.dist_id",$_SESSION["DIST"]);  
               }
-              $movobj->join("mv_mvdistributor dst","dst.mv_id=mv.mm_id");
+              $movobj->join("mv_mmdistributor dst","dst.mm_id=mv.mm_id");
               $mvarray=$movobj->get("mv_moviemaster mv",null,"mv.mm_id,mv.mm_title");?>
         <select class="form-control selCookMov" >
           <option value="">Select Movie</option>
@@ -84,7 +84,8 @@ $dmdt=date("d-m-Y");
 $throbj=new MysqliDb(HOST,USER,PWD,DB);
 $throbj->where("mm_id",$_COOKIE["movieid"]);
 $single=$throbj->getOne("mv_moviemaster","mv_id,mm_title");
-$mvidar=json_decode($single["mv_id"]);
+$throbj->where("mm_id",$_COOKIE["movieid"]);
+$mvidar=$throbj->getValue("mv_movie","mv_id",null);
 if($version){
 $throbj->where("mv_id",$version);
 }else{
@@ -139,6 +140,7 @@ $curwkobj->join("mv_dcrmaster dm","dm.dist_id = td.dist_id AND td.mv_id=dm.mv_id
 $curwkobj->where("sh.sh_date","$latfdrday",">=");
 $curwkobj->where("sh.sh_date","$nxtthsday","<=");
 $shreslt=$curwkobj->get("mv_ticket td",null,"COUNT(sh.sh_id) as scnt,COUNT(DISTINCT sh.sh_id) as showcnt,COUNT(DISTINCT sh.sc_id) as sccnt,SUM(cl.cl_count) as cnt,COUNT(DISTINCT sh.th_id) as thcnt,SUM(td.td_cnt) AS aud,SUM(td.td_total*td.td_cnt) AS gross,SUM((td.td_admin*td.td_cnt)) AS net,SUM(dm.dm_bata+dm.dm_kfc) AS totot,dm.dm_percent,sh.sh_date");
+$crwkcnt=$curwkobj->count;
 // echo $curwkobj->getLastQuery();
 foreach($shreslt as $shr){
 $net=$shr["net"];
@@ -211,8 +213,8 @@ $totnet=0;
 $totshare=0;
 for($i=0;$i<=6;$i++){
 $curwdy=date("D : d",strtotime($latfdrday."+$i Day"));
-$date=$share?array_keys($share)[$i]:date("d-m-Y");
-
+//$date=$share?array_keys($share)[$i]:date("d-m-Y");
+$date=date("Y-m-d",strtotime($latfdrday."+$i Day"));
 $prvdythcnt=$dythtr;
 $prvdysccnt=$dyscrn;
 $prvdyshcnt=$dyshowcnt;
@@ -304,6 +306,8 @@ No records on current week
 </tr>
 <?php
  } 
+$curwkobj->where("mv_id",$mvidar,"IN"); 
+$lastshdate=$curwkobj->getValue("mv_show","MAX(UNIX_TIMESTAMP(sh_date))");
 
 $allsql=$latfdrday<$nxtthsday?$latfdrday:$nxtthsday;
 
@@ -367,6 +371,10 @@ if($curwkobj->count>0){
 <tbody id="weekTbdy">
 <?php
 while($ffdtime<$lstftim ){
+if($ffdtime >$lastshdate)    
+{
+    break;
+}   
 $alshcnt=0;
 $alticnt=0;
 $alhsnet=0;

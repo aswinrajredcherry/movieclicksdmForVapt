@@ -34,7 +34,28 @@ var PayIds=[];
   $(function () {
 var saving=false;    
 $(".dp").flatpickr({dateFormat: "Y-m-d",maxDate:"today"});
-$('.selRep').selectpicker({"width":"280px","liveSearch":true});
+$(document).on("click",".btnRep",function(){
+$(this).closest(".reptd").hide();
+ids=$(this).data("id");
+mtid=$(this).data("mt");
+curtd=$(this).closest("td");
+rpfrm=$("#repWrap").clone();
+rpfrm.removeAttr("id");
+rpfrm.removeClass("hidden");
+rpfrm.find(".mtId").val(mtid);
+rpfrm.appendTo(curtd);
+if(ids){
+$.each(ids,function(index,id){
+rpfrm.find(".selRep option[value='"+id+"']").attr("selected","selected");
+});
+}
+rpfrm.find('.selRep').selectpicker({"width":"280px","liveSearch":true});
+});
+$(document).on("click",".btnRepCancel",function(){
+  td=$(this).closest("td");
+  td.find(".repWrap").remove();
+  td.find(".reptd").show();
+});
 $('#tblRep').DataTable({
 "paging": true,
 "lengthChange": false,
@@ -109,7 +130,8 @@ $(btn).removeAttr("disabled").html("Update");
               $movobj->groupBy("mt.mt_id,th.th_id");
               $movobj->join("mv_mmtheatre mt","th.th_id=mt.th_id AND mt.dist_id=$curdist AND mt.mm_id=$mvid");
               $movobj->join("mv_dist_payment dp","dp.mv_id=$mvid AND dp.th_id=th.th_id","LEFT");
-              $tharray=$movobj->get("mv_theatre th",null,"th.th_id,CONCAT(th.th_sname,' ',th.th_town) AS th_sname,mt.mt_id,mt.mt_rep,dp.dp_id");
+              $movobj->join("mv_rep rp","JSON_CONTAINS(mt.mt_rep,rp.r_id)","LEFT");
+              $tharray=$movobj->get("mv_theatre th",null,"th.th_id,CONCAT(th.th_sname,' ',th.th_town) AS th_sname,mt.mt_id,mt.mt_rep,dp.dp_id,GROUP_CONCAT(CONCAT(rp.r_name,'-',rp.r_mobile)) AS rep");
               if($movobj->count){?>
                 
               <table id="tblRep" class="table table-bordered table-hover">
@@ -126,27 +148,17 @@ $(btn).removeAttr("disabled").html("Update");
                 <?php 
                 foreach($tharray as $key=>$threp){
                   $viewbtn=!$threp["dp_id"]?"style='display: none;'":"";
-                  $curep=$threp["mt_rep"]?json_decode($threp["mt_rep"],true):Array();
                 ?>
                 <tr>
                   <td><?php echo $key+1;?></td>
                   <td><?php echo $threp["th_sname"];?></td>
-                  <td><form class="frmRepMap">
-                      <input type="hidden" name="action" value="mapRep">
-                      <input type="hidden" name="mtId" value="<?php echo $threp["mt_id"]?>">
-
-                  <div class="input-group">
-                      <select class="form-control selRep" name="selRep[]" multiple="multiple"></select>
-                      <span class="input-group-btn">
-                        <button class="btn btn-danger btnSubmit">Update</button>
-                      </span>
-                    </div><!-- /input-group -->
-                                    <div class="input-group">
-                
-
-                </div></form>
+                  <td>
+                    <div class="reptd">
+                    <button class="btn btn-sm bg-aqua btnRep" data-mt="<?php echo $threp["mt_id"];?>" data-id="<?php echo $threp["mt_rep"];?>"><i class="fa fa-pencil-square-o"></i></button>
+                    <?php echo $threp["rep"];?>
+                    
                                    <?php if($delperm){?>
-                                    <a class="btn bg-maroon btn-sm" data-type="movvmap" data-title="Mapping" data-toggle="modal" data-target="#delConDlg" data-delid="<?php echo $threp["md_id"]?>" ><i class="fa fa-trash-o" data-toggle="tooltip" title="Remove" data-placement = "top"></i></a><?php }?></td>
+                                    <a class="btn bg-maroon btn-sm" data-type="movvmap" data-title="Mapping" data-toggle="modal" data-target="#delConDlg" data-delid="<?php echo $threp["md_id"]?>" ><i class="fa fa-trash-o" data-toggle="tooltip" title="Remove" data-placement = "top"></i></a><?php }?></div></td>
                 <td class='noprint'>
             <?php echo "<a class='btn btn-sm btn-success modlOpener' data-thid='$threp[th_id]' >Pay Now</a> ";?>
             <?php echo "<a class='btn btn-sm btn-info openModal' data-thid='$threp[th_id]' data-mvid='$mvid' $viewbtn>view detalis</a>";?>
@@ -176,6 +188,25 @@ $(btn).removeAttr("disabled").html("Update");
       <!-- /.row -->
     </section>
     <!-- /.content -->
+  </div>
+  <div class="hidden repWrap" id="repWrap">
+   <form class="frmRepMap">
+                      <input type="hidden" name="action" value="mapRep">
+                      <input type="hidden" name="mtId" class="mtId" >
+
+                  <div class="input-group">
+                      <select class="form-control selRep" name="selRep[]" multiple="multiple">
+                        <?php foreach($reps as $rep){
+                          echo "<option value='$rep[r_id]'>$rep[r_name] - $rep[r_mobile]</option>";
+                          ?>
+                        <?php }?>
+                      </select>
+                      <span class="input-group-btn">
+                        <button class="btn btn-danger btnRepCancel" type="button">Cancel</button>
+                        <button class="btn btn-success btnSubmit">Update</button>
+                      </span>
+                    </div>
+                    </form> 
   </div>
   <div class="modal fade " id="mdlPayDetail" data-backdrop="static" data-keyboard="false" tabindex="-1" aria-labelledby="mdlPayDetailLabel" aria-hidden="true">
   <div class="modal-dialog modal-lg">

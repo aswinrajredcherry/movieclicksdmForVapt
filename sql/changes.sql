@@ -1,37 +1,50 @@
-INSERT INTO `mv_menudetail` (`md_id`, `md_icon`, `mm_id`, `md_slug`, `md_titile`, `md_url`, `md_menu`) VALUES (NULL, 'fa fa-file-text', '6', 'share_report', 'Share report', 'share-report', '1') 
+
+CREATE TABLE `mv_moviemaster` (
+  `mm_id` int(11) NOT NULL,
+  `mm_title` varchar(200) DEFAULT NULL,
+  `mv_id` varchar(200) DEFAULT NULL,
+  `mm_date` date DEFAULT NULL,
+  `dist_id` int(11) DEFAULT NULL,
+  `mm_status` int(11) DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+ALTER TABLE `mv_moviemaster`
+  ADD PRIMARY KEY (`mm_id`);
+  ALTER TABLE `mv_moviemaster`
+  MODIFY `mm_id` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE `mv_mvtheatre` ADD `mm_id` INT NOT NULL AFTER `mt_rep`; 
+
+CREATE TABLE `mv_mmdistributor` (
+  `md_id` int(11) NOT NULL,
+  `mm_id` int(11) DEFAULT NULL,
+  `dist_id` int(11) DEFAULT NULL,
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `md_status` tinyint(4) NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+ALTER TABLE `mv_mmdistributor`
+  ADD PRIMARY KEY (`md_id`),
+  ADD UNIQUE KEY `mm_id` (`mm_id`,`dist_id`);
+  ALTER TABLE `mv_mmdistributor`
+  MODIFY `md_id` int(11) NOT NULL AUTO_INCREMENT;
+
+  CREATE TABLE `mv_mmtheatre` (
+  `mt_id` int(11) NOT NULL,
+  `mm_id` int(11) DEFAULT NULL,
+  `th_id` int(11) DEFAULT NULL,
+  `dist_id` int(11) DEFAULT NULL,
+  `mt_rep` varchar(200) NOT NULL,
+  `mt_time` timestamp NULL DEFAULT NULL,
+  `mt_status` tinyint(4) DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 
 
+ALTER TABLE `mv_mmtheatre`
+  ADD PRIMARY KEY (`mt_id`),
+  ADD UNIQUE KEY `mm_id` (`mm_id`,`th_id`,`dist_id`);
 
-ZONE
+ALTER TABLE `mv_mmtheatre`
+  MODIFY `mt_id` int(11) NOT NULL AUTO_INCREMENT;
 
-
-UPDATE `mv_theatre` SET th_zone=1 WHERE th_zone="Trivandrum Zone";
-UPDATE `mv_theatre` SET th_zone=2 WHERE th_zone="Kottayam Zone"; 
-UPDATE `mv_theatre` SET th_zone=3 WHERE th_zone="Ernakulam Zone"; 
-UPDATE `mv_theatre` SET th_zone=4 WHERE th_zone="Palakkad Zone"; 
-UPDATE `mv_theatre` SET th_zone=5 WHERE th_zone="Malabar Zone"; 
-
-
-UPDATE `mv_theatre` SET th_district=1 WHERE th_district="Thiruvananthapuram";
-UPDATE `mv_theatre` SET th_district=2 WHERE th_district="Kollam"; 
-UPDATE `mv_theatre` SET th_district=3 WHERE th_district="Pathanamthitta"; 
-UPDATE `mv_theatre` SET th_district=4 WHERE th_district="Alapuzha"; 
-UPDATE `mv_theatre` SET th_district=5 WHERE th_district="Kottayam"; 
-UPDATE `mv_theatre` SET th_district=6 WHERE th_district="Idukki"; 
-UPDATE `mv_theatre` SET th_district=7 WHERE th_district="Ernakulam"; 
-UPDATE `mv_theatre` SET th_district=8 WHERE th_district="Thrissur"; 
-UPDATE `mv_theatre` SET th_district=9 WHERE th_district="Palakkad"; 
-UPDATE `mv_theatre` SET th_district=10 WHERE th_district="Malappuram"; 
-UPDATE `mv_theatre` SET th_district=11 WHERE th_district="Kozhikode"; 
-UPDATE `mv_theatre` SET th_district=12 WHERE th_district="Wayanad"; 
-UPDATE `mv_theatre` SET th_district=13 WHERE th_district="Kannur"; 
-UPDATE `mv_theatre` SET th_district=14 WHERE th_district="Kasaragod"; 
-
-INSERT INTO `mv_menumaster` (`mm_id`, `mm_title`, `mm_url`, `mm_icon`, `mm_display`, `mm_utype`, `mm_order`) VALUES (NULL, 'Performance Reports', NULL, 'fa fa-file-text-o', '1', '0', '8') ;
-INSERT INTO `mv_menudetail` (`md_id`, `md_icon`, `mm_id`, `md_slug`, `md_titile`, `md_url`, `md_menu`, `md_order`) VALUES (NULL, 'fa fa-file-text', '12', 'district_report', 'District Report', 'district-report', '1', '0') ;
-INSERT INTO `mv_menudetail` (`md_id`, `md_icon`, `mm_id`, `md_slug`, `md_titile`, `md_url`, `md_menu`, `md_order`) VALUES (NULL, 'fa fa-file-text', '12', 'weekly_report', 'Weekly Report', 'weekly-report', '1', '1');
-INSERT INTO `mv_menudetail` (`md_id`, `md_icon`, `mm_id`, `md_slug`, `md_titile`, `md_url`, `md_menu`, `md_order`) VALUES (NULL, 'fa fa-file-text', '12', 'zone_report', 'Zone Report', 'zone-report', '1', '2');
-INSERT INTO `mv_menudetail` (`md_id`, `md_icon`, `mm_id`, `md_slug`, `md_titile`, `md_url`, `md_menu`, `md_order`) VALUES (NULL, 'fa fa-file-text', '12', 'day-wise-report', 'Day Wise Thetare Report', 'day-wise-theatre-report', '1', '3') ;
-INSERT INTO `mv_menudetail` (`md_id`, `md_icon`, `mm_id`, `md_slug`, `md_titile`, `md_url`, `md_menu`, `md_order`) VALUES (NULL, 'fa fa-file-text', '12', 'time_zone_report', 'Time Wise Zone Report', 'time-zone-report', '1', '4') ;
-
-INSERT INTO `mv_menudetail` (`md_id`, `md_icon`, `mm_id`, `md_slug`, `md_titile`, `md_url`, `md_menu`, `md_order`) VALUES (NULL, 'fa fa-file-text', '12', 'occupancy_report', 'Occupancy Report', 'occupancy-report', '1', '5'); 
+ALTER TABLE `mv_movie` ADD `mm_id` INT NULL AFTER `mv_id`; 
+ALTER TABLE `mv_movie` ADD UNIQUE(`mm_id`, `mv_lang`, `mv_3d`); 
+ALTER TABLE `mv_mmtheatre` CHANGE `mt_rep` `mt_rep` VARCHAR(200) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL; 
+INSERT INTO `mv_menudetail` (`md_id`, `md_icon`, `mm_id`, `md_slug`, `md_titile`, `md_url`, `md_menu`, `md_order`) VALUES (NULL, NULL, '4', 'export_rp', 'Export Release Plan', 'export-release-plan', '0', '0'), (NULL, NULL, '4', 'release_paln', 'Release Plan', 'release-plan', '0', '0') ;

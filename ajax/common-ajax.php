@@ -8,6 +8,7 @@ if (!isset($_SERVER['HTTP_X_REQUESTED_WITH'])){
 $action=$_REQUEST['action'];
 switch($action):
 case "moveMaster":
+//ini_set("display_errors",1);
 $movobj=new MysqliDb(HOST,USER,PWD,DB);
 $mmId=$_POST["mmId"];
 $mvids=$_POST['mvid'];
@@ -22,7 +23,7 @@ if($mmId)
 $movobj->where("mm_id",$mmId); 
 $movobj->update("mv_moviemaster",$sqlarray); 
 $movobj->where("mm_id",$mmId); 
-$mvidar=json_decode($movobj->getValue("mv_moviemaster","mv_id"));
+$mvidar=$movobj->getValue("mv_moviemaster","mv_id",null);
 $movobj->where("mv_id",$mvidar,"IN"); 
 $movobj->update("mv_movie",Array("mv_status"=>9));
 }
@@ -130,16 +131,22 @@ $out["status"]="done";
 echo json_encode($out);
 break;
 case "copyTheatre":
+//ini_set("display_errors",1);
 $out["status"]="error";
 $thobj=new MysqliDb(HOST,USER,PWD,DB);
+$vrobj=new MysqliDb(HOST,USER,PWD,DB);
 $dist=$_POST["dist"];
 $mvid=$_POST["mvid"];
 $theatres=json_decode($_POST["thlist"],true);
 $thobj->where("mm_id",$mvid);
 $thobj->where("dist_id",$dist);
 if($theatres){
-$thobj->where("th_id",$theatres,"NOT IN");}
+$thobj->where("th_id",$theatres,"NOT IN");
+$vrobj->where("th_id",$theatres,"NOT IN");
+$vrobj->where("mm_id",$mvid);	
+}
 $thobj->delete("mv_mmtheatre");
+$vrobj->delete("mv_mvtheatre");	
 //echo $thobj->getLastQuery();
 if($theatres){
 foreach ($theatres as $key => $th) {
@@ -547,10 +554,9 @@ echo json_encode($json_data);
 /*GET TOP TEN MOVIES*/
 case 'topTen' :
 $chartobj=new MysqliDb(HOST,USER,PWD,DB);
-
 if($_COOKIE["movieid"]){
 $chartobj->where("mm_id",$_COOKIE["movieid"]);
-$mvidar=json_decode($chartobj->getValue("mv_moviemaster","mv_id"));	
+$mvidar=$chartobj->getValue("mv_movie","mv_id",null);	
 $chartobj->where("tm.mv_id",$mvidar,"IN");
 }
 if($_SESSION['UTYPE']!=8){
@@ -571,8 +577,8 @@ $chartobj=new MysqliDb(HOST,USER,PWD,DB);
 
 if($_COOKIE["movieid"]){
 $chartobj->where("mm_id",$_COOKIE["movieid"]);
-$mvidar=json_decode($chartobj->getValue("mv_moviemaster","mv_id"));
-$chartobj->where("tm.mv_id",$_COOKIE["movieid"]);
+$mvidar=$chartobj->getValue("mv_movie","mv_id",null);
+$chartobj->where("tm.mv_id",$mvidar,"IN");
 }
 if($_SESSION['UTYPE']!=8){
 $chartobj->join("mv_usertheatre ut","ut.th_id=tm.th_id AND ut.u_id='$_SESSION[LOGGED]'");
@@ -591,7 +597,7 @@ case 'screensale' :
 $chartobj=new MysqliDb(HOST,USER,PWD,DB);
 if($_COOKIE["movieid"]){
 $chartobj->where("mm_id",$_COOKIE["movieid"]);
-$mvidar=json_decode($chartobj->getValue("mv_moviemaster","mv_id"));
+$mvidar=$chartobj->getValue("mv_movie","mv_id",null);
 $chartobj->where("tm.mv_id",$mvidar,"IN");
 }
 $chartobj->where("(sh_date > ? AND sh_date < ?)",Array(date('Y-m-d',strtotime('-7 days')),date('Y-m-d')));
@@ -612,7 +618,7 @@ $chartobj=new MysqliDb(HOST,USER,PWD,DB);
 //$chartobj->where("td_time",$past." 00:00:00",">=");
 if($_COOKIE["movieid"]){
 $chartobj->where("mm_id",$_COOKIE["movieid"]);
-$mvidar=json_decode($chartobj->getValue("mv_moviemaster","mv_id"));
+$mvidar=$chartobj->getValue("mv_movie","mv_id",null);
 $chartobj->where("tm.mv_id",$mvidar,"IN");
 }
 if($_SESSION["DIST"]){
@@ -629,7 +635,7 @@ case 'mantopTen' :
 $chartobj=new MysqliDb(HOST,USER,PWD,DB);
 if($_COOKIE["movieid"]){
 $chartobj->where("mm_id",$_COOKIE["movieid"]);
-$mvidar=json_decode($chartobj->getValue("mv_moviemaster","mv_id"));
+$mvidar=$chartobj->getValue("mv_movie","mv_id",null);
 $chartobj->where("tm.mv_id",$mvidar,"IN");
 }
 if($_SESSION["DIST"]){
@@ -715,7 +721,7 @@ $robj=new MysqliDb(HOST,USER,PWD,DB);
 $mtid=$_POST["mtId"];
 $rids=$_POST["selRep"]?json_encode($_POST["selRep"],JSON_NUMERIC_CHECK):"[]";
 $robj->where("mt_id",$mtid);
-$robj->update("mv_mvtheatre",Array("mt_rep"=>$rids));
+$robj->update("mv_mmtheatre",Array("mt_rep"=>$rids));
 //echo json_encode(Array("status"=>"done"));
 break;
 endswitch;

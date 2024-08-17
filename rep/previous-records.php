@@ -14,7 +14,7 @@ $yestday=date("Y-m-d",strtotime("- 1 Day"));
 $disbtn=false; 
 $dcobj=new MysqliDb(HOST,USER,PWD,DB);
 $distqry=$_SESSION['RPUSER']?" WHERE td.r_id =$_SESSION[RPUSER]":"";
-$collrptarr="SELECT th.th_sname,mv.mv_title, SUM(td_cnt) AS cnt,SUM(td_cnt*td_total) AS ttl,sc.sc_name,DATE_FORMAT(sh.sh_ftime,'%b %d,%Y %h:%i %p') as shtime,MAX(td_id) AS td_id,sh.sh_id FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id JOIN  mv_theatre th ON th.th_id=sh.th_id JOIN mv_screen sc ON sc.sc_id=sh.sc_id   $distqry GROUP BY sh.sh_id ORDER BY td_id DESC LIMIT 10";
+$collrptarr="SELECT th.th_sname,mv.mv_title,mv.mv_lang,mv.mv_3d, SUM(td_cnt) AS cnt,SUM(td_cnt*td_total) AS ttl,sc.sc_name,DATE_FORMAT(sh.sh_ftime,'%b %d,%Y %h:%i %p') as shtime,MAX(td_id) AS td_id,sh.sh_id FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id JOIN  mv_theatre th ON th.th_id=sh.th_id JOIN mv_screen sc ON sc.sc_id=sh.sc_id   $distqry GROUP BY sh.sh_id ORDER BY td_id DESC LIMIT 10";
 //WHERE  sh.sh_date IN('$todaty','$yestday')
 $dcollrpt=$dcobj->rawQuery($collrptarr);
 if($dcobj->count>0){
@@ -33,13 +33,15 @@ if($dcobj->count>0){
     </tr>
   </thead>
   <tbody>
-<?php foreach($dcollrpt as $index=>$row){?>
+<?php foreach($dcollrpt as $index=>$row){
+$mvttl="[".$LANGAR[$row["mv_lang"]]." ".$VERSIONAR[$row["mv_3d"]]."] ".$row["mv_title"];
+  ?>
   <tr>
 <td><?php echo $index+1;?></td>
 <td><?php echo $row["th_sname"]?></td>
 <td><?php echo $row["sc_name"]?></td>
-<td><?php echo $row["mv_title"]?></td>
-<td><a href="#" style="color: #c30001;font-weight: 600;" class='openModal' data-movie="<?php echo $row["mv_title"]?>" data-screen="<?php echo $row["sc_name"]?>" data-shtm="<?php echo $row["shtime"]?>"  data-id="<?php echo $row["sh_id"]?>"> <?php echo $row["shtime"]?> </a></td>
+<td><?php echo $mvttl?></td>
+<td><a href="#" style="color: #c30001;font-weight: 600;" class='openModal' data-movie="<?php echo $mvttl?>" data-screen="<?php echo $row["sc_name"]?>" data-shtm="<?php echo $row["shtime"]?>"  data-id="<?php echo $row["sh_id"]?>"> <?php echo $row["shtime"]?> </a></td>
 <td><?php echo $row["cnt"]?></td>
 <td><?php echo number_format($row["ttl"],2)?></td>
 </tr>

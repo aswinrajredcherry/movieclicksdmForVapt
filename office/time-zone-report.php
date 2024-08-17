@@ -106,7 +106,7 @@ return [ day, mnth, date.getFullYear()  ].join("-");
               if($_SESSION["DIST"]){
               $movobj->where("dst.dist_id",$_SESSION["DIST"]);  
               }
-              $movobj->join("mv_mvdistributor dst","dst.mv_id=mv.mm_id");
+              $movobj->join("mv_mmdistributor dst","dst.mm_id=mv.mm_id");
               $mvarray=$movobj->get("mv_movie mv",null,"mv.mv_id,mv.mv_title");?>
         <select class="form-control selCookMov" >
           <option value="">Select Movie</option>
@@ -124,6 +124,10 @@ $fdt_cnvt = date('Y-m-d', strtotime($fdt));
 $tdt_cnvt = date('Y-m-d', strtotime($tdt));
 $disbtn=false; 
 $dcobj=new MysqliDb(HOST,USER,PWD,DB);
+$mvidar=Array();
+$dcobj->where("mm_id",$_COOKIE["movieid"]);
+$mvidar=$dcobj->getValue("mv_movie","mv_id",null);
+$mvidstr=implode(",",$mvidar);
 if($_SESSION['UTYPE']!=8){
     $joinqry=" JOIN mv_usertheatre ut ON ut.th_id=th.th_id AND ut.u_id='$_SESSION[LOGGED]'";
 }
@@ -134,8 +138,8 @@ WHEN TIME(sh.sh_ftime) BETWEEN '14:00:00' AND '15:59:00' THEN '2' WHEN TIME(sh.s
 WHEN TIME(sh.sh_ftime) BETWEEN '19:00:00' AND '22:29:00' THEN '4' WHEN TIME(sh.sh_ftime) BETWEEN '22:30:00' AND '23:59:00' THEN '5' END AS time_slot,
 COUNT(DISTINCT sh.sh_id) as shcnt,SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS admin,SUM(dm.dm_bata+dm.dm_kfc) as exp,COUNT(sh.sh_id) as scnt,SUM(td_cnt*td_total) AS ttl,th.th_zone,
 zn.zn_name,dm.dist_id FROM mv_zone zn LEFT JOIN mv_theatre th ON zn.zn_id = th.th_zone 
-LEFT JOIN mv_show sh ON sh.th_id=th.th_id AND sh.mv_id='$_COOKIE[movieid]' LEFT JOIN  mv_ticket td  ON th.th_id=td.th_id AND td.sh_id=sh.sh_id 
-AND td.mv_id='$_COOKIE[movieid]' LEFT JOIN mv_dcrmaster dm on dm.th_id=th.th_id AND td.mv_id=dm.mv_id AND dm.dm_date =sh.sh_date 
+LEFT JOIN mv_show sh ON sh.th_id=th.th_id AND sh.mv_id IN($mvidstr) LEFT JOIN  mv_ticket td  ON th.th_id=td.th_id AND td.sh_id=sh.sh_id 
+AND td.mv_id IN($mvidstr) LEFT JOIN mv_dcrmaster dm on dm.th_id=th.th_id AND td.mv_id=dm.mv_id AND dm.dm_date =sh.sh_date 
 $joinqry WHERE sh.sh_date  >= '$fdt_cnvt' AND sh.sh_date  <= '$tdt_cnvt' GROUP BY th.th_id,dm.dm_percent,time_slot ORDER BY time_slot,zn.zn_id ASC";
 
 // echo $collrptarr;

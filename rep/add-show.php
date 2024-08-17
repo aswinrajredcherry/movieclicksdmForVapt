@@ -70,7 +70,7 @@ head();
   <select name="selTheatre" id="selTheatre" class="form-control inputsty fontw">
     <?php 
 $thobj=new MysqliDb(HOST,USER,PWD,DB);
-$thobj->join("mv_mvtheatre mt","th.th_id=mt.th_id");
+$thobj->join("mv_mmtheatre mt","th.th_id=mt.th_id");
 $thobj->where("th.th_status",0);
 $thobj->where("JSON_CONTAINS(mt.mt_rep,'$_SESSION[RPUSER]')");
 $theares=$thobj->get("mv_theatre th",null,"DISTINCT(th.th_id),th.th_sname");

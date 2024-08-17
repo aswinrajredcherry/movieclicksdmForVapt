@@ -10,6 +10,7 @@ die("cheating");
 $action=$_REQUEST['action'];
 switch($action):
 case "getScANDMv":
+//ini_set("display_errors",1);
 if(!$_SESSION["RPUSER"]){
 $out["status"]="logout";
 $out["msg"]="You are logged out please login again";
@@ -19,10 +20,16 @@ $myth=$_POST["myth"];
 $mvobj=new MysqliDb(HOST,USER,PWD,DB);
 $mvobj->where("mv.mv_status",0);
 $mvobj->where("mt.th_id",$myth);
+$mvobj->where("mm.th_id",$myth);
 $mvobj->where("mv.mv_date",date("Y-m-d"),"<=");
-$mvobj->where("JSON_CONTAINS(mt.mt_rep,'$_SESSION[RPUSER]')");
-$mvobj->join("mv_mvtheatre mt","mt.mv_id=mv.mv_id");
-$out["movies"]=$mvobj->get("mv_movie mv",null,"mv.mv_id,mv_title"); 
+$mvobj->where("JSON_CONTAINS(mm.mt_rep,'$_SESSION[RPUSER]')");
+$mvobj->join("mv_mmtheatre mm","mm.mm_id=mv.mm_id");
+$mvobj->join("mv_mvtheatre mt","mt.mm_id=mv.mm_id AND mv.mv_id=mt.mv_id AND mt.th_id=mm.th_id");
+$mvar=$mvobj->get("mv_movie mv",null,"mv.mv_id,mv_title,mv_lang,mv_3d"); 
+foreach($mvar as $mv){
+$out["movies"][]=Array("mv_id"=>$mv["mv_id"],"mv_title"=>"[".$LANGAR[$mv["mv_lang"]]." ".$VERSIONAR[$mv["mv_3d"]]."] $mv[mv_title]");
+}
+//$out["qry"]=$mvobj->getLastQuery();
 $mvobj->where("sc.th_id",$myth);
   $mvobj->where("sc.sc_status",9,"!=");
   $mvobj->where("cl.cl_status",9,"!=");
