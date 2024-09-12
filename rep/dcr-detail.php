@@ -149,7 +149,6 @@ foreach($result as $index=>$detail){
 foreach($shows as $index=>$show){?>
 	<div class="table-responsive">
 		<h4>Show Time <?php echo "$show[showtime] @ $show[screen]"?></h4>
-?>
 <table class="table table-bordered table-hover">
 
 <tr>

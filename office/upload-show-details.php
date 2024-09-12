@@ -164,8 +164,9 @@ if(Object.keys(jsclass).length)
     /*console.log(cls)
   $.each(cls,function(key,cl){*/
 wrpr=$("<div class='row classrow'>").appendTo("#clsWrpr");
-$("<div class='fontw col-md-12 clsdisp'>").html(cl.name).appendTo(wrpr);
+//$("<div class='fontw col-md-12 clsdisp'>").html(cl.name).appendTo(wrpr);
 admwrp=$("<div class='col-md-6 col-xs-6 padr5'>").appendTo(wrpr);
+$('<label></label>').html("Rate : "+cl.name).appendTo(admwrp);
 curate=jsrate?jsrate[index]["rate"]:"";
 cucnt=jsrate?jsrate[index]["cnt"]:"";
 if(cl.rate){
@@ -200,6 +201,7 @@ $("<input type='number' name='clsadmin[]' class='form-control inputsty numeric i
 }
 
 fldwrp=$("<div class='col-md-6 col-xs-6 padl5 '>").appendTo(wrpr);
+$('<label></label>').html("Sold : "+cl.name).appendTo(fldwrp);
 $("<input type='hidden' name='clsid[]'>").val(index).appendTo(fldwrp);
 $("<input type='number' name='clscnt[]' class='form-control inputsty numeric inptsold' placeholder='No. of Tickets'>").val(cucnt).appendTo(fldwrp);
   /*});*/
@@ -262,19 +264,19 @@ setTimeout(function(){location.reload()},3000);
     <div  style="width: 400px; margin:auto;">
         <strong>Please Select Movie first</strong>
 <div class="mt20">
-        <?php $movobj=new MysqliDb(HOST,USER,PWD,DB); 
-              $movobj->where("mv.mv_status",0);
-              $movobj->orderBy("mv.mv_id");
+        <?php  $movobj=new MysqliDb(HOST,USER,PWD,DB); 
+              $movobj->where("mv.mm_status",0);
+              $movobj->orderBy("mv.mm_id");
               if($_SESSION["DIST"]){
               $movobj->where("dst.dist_id",$_SESSION["DIST"]);  
               }
               $movobj->join("mv_mmdistributor dst","dst.mm_id=mv.mm_id");
-              $mvarray=$movobj->get("mv_movie mv",null,"mv.mv_id,mv.mv_title");?>
+              $mvarray=$movobj->get("mv_moviemaster mv",null,"mv.mm_id,mv.mm_title");?>
         <select class="form-control selCookMov" >
           <option value="">Select Movie</option>
           <?php foreach($mvarray as $mov){
-            $selected=$_COOKIE['movieid']==$mov["mv_id"]?'selected="selected"':"";
-            echo "<option value='$mov[mv_id]' $selected>$mov[mv_title]</option>";
+            $selected=$_COOKIE['movieid']==$mov["mm_id"]?'selected="selected"':"";
+            echo "<option value='$mov[mm_id]' $selected>$mov[mm_title]</option>";
              }?>
         </select>
       </div>
@@ -291,10 +293,10 @@ $dcobj->join("mv_usertheatre ut","th.th_id=ut.th_id");
 $dcobj->where("ut.u_id",$_SESSION["LOGGED"]);
 }
 
-$dcobj->join("mv_mvtheatre mt","th.th_id=mt.th_id AND mt.dist_id='$_SESSION[DIST]' AND mt.mv_id='$_COOKIE[movieid]'");
+$dcobj->join("mv_mvtheatre mt","th.th_id=mt.th_id AND mt.dist_id='$_SESSION[DIST]' AND mt.mm_id='$_COOKIE[movieid]'");
 $dcobj->join("mv_show sh","sh.mv_id=mt.mv_id AND sh.sc_id=sc.sc_id AND sh.sh_date LIKE '$date%'","LEFT");
 $dcobj->join("mv_district ds","ds.dst_id=th.th_district","LEFT");
-$dcobj->orderBy("th.th_sname,sh.sh_ftime","ASC");
+$dcobj->orderBy("ds.dst_id,th.th_sname,sh.sh_ftime","ASC");
 $res=$dcobj->get("mv_screen sc",null,"sc.sc_id,sc.sc_name,th.th_sname,th.th_id,ds.dst_name as th_district,th.th_town,DATE_FORMAT(sh.sh_ftime,'%h:%i %p') as shtime,sh.sh_id");
 //echo $dcobj->getLastQuery();
 foreach($res as $data){
@@ -397,37 +399,53 @@ Oops No Report on <?php echo date("d-m-Y",strtotime($date))?>.
         <input type="hidden" name="shid" id="shid" >
         <input type="hidden" name="selTheatre" id="selTheatre" >
         <input type="hidden" name="selScreen" id="selScreen" > 
-        <input type="hidden" name="selMovie" id="selMovie" value="<?php echo $_COOKIE["movieid"]?>" >
+        
         <input type="hidden" name="txtdt" id="txtdt" value="<?php echo $date?>" >
       <div class="modal-body">
         
 
 <div class="col-xs-12 text-left ">
-<div class="form-group">
-<div class="row">
-<div class="col-xs-12 nopad mt20">
-<div class="col-xs-6 padl5 p-3"><span class="fontw"> Movie : </span> <span class="colred" id="mvname">  </span></div>
 
-<div class="col-xs-6 padl5" >
-    <span class="fontw"> Screen :
- </span> <span class="" id="scname">  </span>
-</div>
-</div>
-</div>
-<div class="row">
-<div class="col-xs-12 nopad mt20">
-<div class="col-xs-6 padl5" style="font-size: 14px;"><span class="fontw"> Date : 
- </span> <span class="" id="shdat">  </span></div>
+ <div class="row">
+  <div class="col-md-6">
+  <div class="form-group">
+    <label for="shdat">Date</label>
+    <span class="form-control" id="shdat">  </span>
+  </div>
+  </div> 
+  <div class="col-md-6">
+  <div class="form-group">
+    <label for="shdat">Time</label>
+    <input type="text" name="txtStime" id="txtStime" class="form-control tpckr" placeholder="Showtime">
+  </div>
+  </div>
 
-<div class="col-xs-6 padl5" style="font-size: 14px;"><input type="text" name="txtStime" id="txtStime" class="inputsty form-control tpckr" placeholder="Showtime"></div>
-</div>
-</div>
+</div> 
 <div class="row">
-<div class="col-xs-12 nopad mt20">
-  
-</div>
-</div>
-</div>
+  <div class="col-md-6">
+  <div class="form-group">
+    <label for="selMovie">Movie</label>
+    <select class="form-control" name="selMovie" id="selMovie">
+      <?php 
+$dcobj->where("mv.mm_id",$_COOKIE['movieid']);
+$movies=$dcobj->get("mv_movie mv",null,"mv.mv_id,mv_title,mv_lang,mv_3d"); 
+foreach($movies as $mv){
+echo "<option value='".$mv["mv_id"]."'>"."[".$LANGAR[$mv["mv_lang"]]." ".$VERSIONAR[$mv["mv_3d"]]."] $mv[mv_title]"."</option>";
+}
+
+      ?>
+      
+    </select>
+  </div>
+  </div> 
+  <div class="col-md-6">
+  <div class="form-group">
+    <label for="shdat">Screen</label>
+    <span class="form-control" id="scname">  </span>
+  </div>
+  </div>
+</div> 
+
 <div style="clear: both;"></div>
 <div id="clsWrpr"></div>
 

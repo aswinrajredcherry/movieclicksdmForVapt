@@ -85,11 +85,12 @@ $("#btnMvThUpdate").removeAttr("disabled").html("Save");
             <div class="box-body">
               
               <?php
-              $movobj->orderBy("th.th_sname","ASC");
+              $movobj->orderBy("mz.zn_id,th.th_sname","ASC");
               $movobj->where("th_status",0);
 
               $movobj->join("mv_usertheatre ut","th.th_id=ut.th_id AND ut.u_id=$uid","LEFT");
-              $tharray=$movobj->get("mv_theatre th",null,"th.th_id,CONCAT(th.th_sname,' ',th.th_town) AS th_sname,ut.ut_id");
+              $movobj->join("mv_zone mz","mz.zn_id=th.th_zone");
+              $tharray=$movobj->get("mv_theatre th",null,"th.th_id,CONCAT(th.th_sname,' ',th.th_town,' - ',mz.zn_name) AS th_sname,ut.ut_id");
               //echo $movobj->getLastQuery();
               if($movobj->count){?>
                 <select id="selTheatre" name="selTheatre[]" multiple="multiple">

@@ -9,6 +9,19 @@ if (!isset($_SERVER['HTTP_X_REQUESTED_WITH'])){
 	}
 $action=$_REQUEST['action'];
 switch($action):
+case "delrlsplan":
+$delobj=new MysqliDb(HOST,USER,PWD,DB);
+$delid=$_POST["delid"];
+
+$sqlarray=Array("rp_status"=>9);
+if($delid)
+{
+$delobj->where("rp_id",$delid); 
+$delobj->where("rp_status",1,"!="); 
+$delobj->update("mv_release_plan",$sqlarray);  
+}
+echo json_encode(Array("status"=>"done"));
+break;
 case "delTickSale":
 $delobj=new MysqliDb(HOST,USER,PWD,DB);
 $delid=$_POST["delid"];
@@ -79,6 +92,7 @@ $delobj->update("mv_theatre",$sqlarray);
 }
 echo json_encode(Array("status"=>"done"));
 break;
+
 case "deldcr":
 $delobj=new MysqliDb(HOST,USER,PWD,DB);
 $delid=$_POST["delid"];

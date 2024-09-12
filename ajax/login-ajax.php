@@ -17,6 +17,7 @@ $encpwd=md5($pwd);
 $loginobj=new MysqliDb(HOST,USER,PWD,DB);
 $loginobj->where("u_pwd",$encpwd);
 $loginobj->where("u_email",$user);
+$loginobj->where("u_status",9,"!=");
 $loginarray=$loginobj->getOne('mv_user','u_id,dist_id,u_name,u_type,u_email,u_phone,u_address,u_pwd');
 
 if($loginobj->count >0)

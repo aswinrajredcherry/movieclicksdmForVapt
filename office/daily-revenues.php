@@ -4,7 +4,7 @@ head("Movieclick - Daily Show Report");
 main_nav();
 $date=$_GET["txtDate"]?$_GET["txtDate"]:date("Y-m-d");
 $today=date("Y-m-d");
-?>
+$version=$_GET['version'];?>
 <style type="text/css">
 .padbt5{padding-bottom: 5px;
 padding-top: 5px;}
@@ -46,7 +46,7 @@ padding-left: 10px;}
 <script src="<?php echo ROOT?>plugins/datatables/dataTables.bootstrap.min.js"></script>
 <script src="<?php echo ROOT?>js/flatpickr.js"></script>
 <script>
-
+var mvr={};
 /*EXPORT TO EXCEL*/
   
 $(document).on("click","#btnExcel",function () { });
@@ -124,7 +124,17 @@ otable=$('#tblCollection').DataTable({
             $( api.column( 9 ).footer()).html(pagenet);
             $( api.column( 10 ).footer()).html(pagegross);
         }
-});    
+}); 
+selbox=$("<select class='form-control input-sm' name='version' id='selVersion'>");
+if(Object.keys(mvr).length>1){
+$("<option value=''>").html("All Versions").appendTo(selbox);}
+$(mvr).each(function(key,itm){
+$("<option value='"+itm.id+"'>").html(itm.version).appendTo(selbox);
+});
+$("#tblCollection_filter").append(selbox);
+$(selbox).val(<?php echo $version?>);
+
+$("#vrsnTxt").html($("#selVersion").val()?" ["+$("#selVersion option:selected").html()+"]":"");   
 var rptdt="<?php echo date("d-m-Y",strtotime($date));?>";
 /*DATEPAGINATOR*/
 //endDate:'<?php echo $today;?>',
@@ -137,13 +147,16 @@ onSelectedDateChanged: function(event, date) {
 var curdate=moment(date).format("YYYY-MM-DD");
 $("#txtDate").val(curdate);
 //$("#frmDate").submit();
-location.href='<?php echo ADMINROOT?>daily-revenue/'+encodeURIComponent(curdate);
+location.href='<?php echo ADMINROOT?>daily-revenue/'+encodeURIComponent(curdate)+($("#selVersion").val()?"&version="+$("#selVersion").val():"");
 
 }
 }
 $('#dtpage').datepaginator(options);
 /*DATEPAGINATOR ENDS*/
-
+$(document).on("change","#selVersion",function () {
+location.href='<?php echo ADMINROOT?>daily-revenue/'+encodeURIComponent("<?php echo $date?>")+($(this).val()?"&version="+$(this).val():"");
+ });
+ 
 $(document).on("click","#btnPrint",function(){
     var cnt=$("#tblWrpr").clone();
     
@@ -282,8 +295,12 @@ $(document).on("submit","#frmshowDetail",function(evt){
 <form id="frmDate" method="post" action="">
 <input type="hidden" name="txtDate" id="txtDate" value="<?php echo $date;?>" >
 </form>
+<?php 
+$dcobj=new MysqliDb(HOST,USER,PWD,DB);
+$dcobj->where("mm_id",$_COOKIE["movieid"]);
+$single=$dcobj->getOne("mv_moviemaster","mv_id,mm_title");?>
 <section class="content-header">
-<h1>Daily Show Report  On <?php echo date("d-m-Y",strtotime($date));?></h1>
+<h1>Daily Show Report  for <?php echo $single["mm_title"]?><span id="vrsnTxt"></span> On <?php echo date("d-m-Y",strtotime($date));?></h1>
 <ol class="breadcrumb">
 <li><a href="<?php echo ROOT?>"><i class="fa fa-dashboard"></i> Home</a></li>
 <li><a href="#">Daily Show Report</a></li>
@@ -316,16 +333,25 @@ $(document).on("submit","#frmshowDetail",function(evt){
 <section class="content">
 <?php
 $disbtn=false; 
-$dcobj=new MysqliDb(HOST,USER,PWD,DB);
 $joinqry="";
 //ini_set("display_errors",1);
 $dcobj->where("mm_id",$_COOKIE["movieid"]);
 $mvidar=$dcobj->getValue("mv_movie","mv_id",null);
+$dcobj->where("mv_id",$mvidar,"IN");
+$versions=$dcobj->get("mv_movie",null,"mv_id,mv_lang,mv_3d");
+foreach($versions as $ver){
+$vrar[]=Array("id"=>$ver["mv_id"],"version"=>$LANGAR[$ver["mv_lang"]]." ".$VERSIONAR[$ver["mv_3d"]]);    
+}
+echo "<script>mvr=".json_encode($vrar).";</script>";
 if($_SESSION['UTYPE']!=8){
     $joinqry=" JOIN mv_usertheatre ut ON ut.th_id=th.th_id AND ut.u_id='$_SESSION[LOGGED]'";
 }
-
-$collrptarr="SELECT mv.mv_title,mv.mv_lang,mv.mv_3d,sh.sh_ftime,th.th_town, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,SUM(td_entax*td_cnt) AS entax,sc.sc_name,sh.sh_date,th.th_sname,ds.dst_name as th_district,th.th_town,th.th_zone,MAX(td_id) AS td_id,sh.sh_id,DATE_FORMAT(sh.sh_ftime,'%b %d,%Y %h:%i %p') as shtime,TIMESTAMPDIFF(HOUR, sh_ftime, td.td_time) AS hours,DATE_FORMAT(td.td_time,'%b %d,%Y %h:%i %p') as uptime,mz.zn_name FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id JOIN mv_screen sc ON sc.sc_id=sh.sc_id JOIN mv_theatre th ON th.th_id=sc.th_id $joinqry JOIN mv_zone mz ON mz.zn_id = th.th_zone JOIN  mv_district ds ON ds.dst_id = th.th_district WHERE  sh.sh_ftime LIKE '$date%' AND mv.mv_id IN(".implode(",", $mvidar).")  GROUP BY sh.sh_id ORDER BY mz.zn_id,th.th_district ASC";
+if($version){
+$versql="AND mv.mv_id IN($version)";
+}else{
+$versql="AND mv.mv_id IN(".implode(",", $mvidar).")";
+}
+$collrptarr="SELECT mv.mv_title,mv.mv_lang,mv.mv_3d,sh.sh_ftime,th.th_town, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,SUM(td_entax*td_cnt) AS entax,sc.sc_name,sh.sh_date,th.th_sname,ds.dst_name as th_district,th.th_town,th.th_zone,MAX(td_id) AS td_id,sh.sh_id,DATE_FORMAT(sh.sh_ftime,'%b %d,%Y %h:%i %p') as shtime,TIMESTAMPDIFF(HOUR, sh_ftime, td.td_time) AS hours,DATE_FORMAT(td.td_time,'%b %d,%Y %h:%i %p') as uptime,mz.zn_name FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id JOIN mv_screen sc ON sc.sc_id=sh.sc_id JOIN mv_theatre th ON th.th_id=sc.th_id $joinqry JOIN mv_zone mz ON mz.zn_id = th.th_zone JOIN  mv_district ds ON ds.dst_id = th.th_district WHERE  sh.sh_ftime LIKE '$date%' $versql  GROUP BY sh.sh_id ORDER BY mz.zn_id,th.th_district ASC";
 //echo $collrptarr;
 $dcollrpt=$dcobj->rawQuery($collrptarr);
 
@@ -383,7 +409,7 @@ $grttl+=$colrpt["ttl"];
 <td><?php echo $colrpt["th_town"];?></td>
 <td><?php echo $colrpt["th_sname"];?></td>
 <td><?php echo $colrpt["sc_name"];?></td>
-<td><?php echo $LANGAR[$colrpt["mv_lang"]]." ".$VERSIONAR[0];?></td>
+<td><?php echo $LANGAR[$colrpt["mv_lang"]]." ".$VERSIONAR[$colrpt["mv_3d"]];?></td>
 <td><?php echo $colrpt["hours"]>9 || $colrpt["hours"]<-1?"<div class='blink-bg'>$colrpt[uptime]</div><br>":"";
  echo  date("h:i a",strtotime($colrpt["sh_ftime"]));
 ?></td>

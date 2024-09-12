@@ -379,6 +379,9 @@ $curwkobj->where("mv_id",$mvidar,"IN");
 $lastshdate=$curwkobj->getValue("mv_show","MAX(UNIX_TIMESTAMP(sh_date))");
 $allsql=$latfdrday<$nxtthsday?$latfdrday:$nxtthsday;
 $curwkobj->orderBy("sh.sh_date","ASC");
+if($_SESSION['UTYPE']!=8){
+$curwkobj->join("mv_usertheatre ut","ut.th_id=td.th_id AND ut.u_id='$_SESSION[LOGGED]'");
+}
 $curwkobj->groupBy("dm_date,sh_date,td.th_id,dm_percent");
 $curwkobj->join("mv_show sh","sh.sh_id = td.sh_id");
 $curwkobj->join("mv_movie mv","mv.mv_id = sh.mv_id");
@@ -411,7 +414,7 @@ $wkshare[$shr["sh_date"]]+=(($wnet-$wkotamt)*($wkprc/100));
 $wshcnt=0;  
 $wtnet=0;
 $wkhsnet=0;
-$curwk=-1;
+$curwk=0;
 $lstftim=strtotime($latfdrday); 
 $looptime=strtotime($latfdrday);
 $fshtm=strtotime($fshdt);

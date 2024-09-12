@@ -323,7 +323,9 @@ $curwkobj->where("mv.mv_id",$version);
 $curwkobj->where("mv.mv_id",$mvidar,"IN");
 }
 $curwkobj->where("sh.sh_date",$allsql,"<");
-
+if($_SESSION['UTYPE']!=8){
+$curwkobj->join("mv_usertheatre ut","ut.th_id=td.th_id AND ut.u_id='$_SESSION[LOGGED]'");
+}
 $shreslt=$curwkobj->get("mv_ticket td",null,"COUNT(sh.sh_id) as scnt,COUNT(DISTINCT sh.sh_id) as showcnt,COUNT(DISTINCT sh.sc_id) as sccnt,SUM(cl.cl_count) as cnt,COUNT(DISTINCT sh.th_id) as thcnt,SUM(td.td_cnt) AS aud,SUM(td.td_total*td.td_cnt) AS gross,SUM((td.td_admin*td.td_cnt)) AS net,SUM(dm.dm_bata+dm.dm_kfc) AS totot,dm.dm_percent,sh.sh_date");
 //echo $curwkobj->getLastQuery();
 
@@ -345,7 +347,7 @@ $wkshare[$shr["sh_date"]]+=(($wnet-$wkotamt)*($wkprc/100));
 $wshcnt=0;  
 $wtnet=0;
 $wkhsnet=0;
-$curwk=-1;
+$curwk=0;
 $lstftim=strtotime($latfdrday); 
 $looptime=strtotime($latfdrday);
 $fshtm=strtotime($fshdt);
@@ -441,7 +443,7 @@ $shrprc=$prvshr?((($wshare-$prvshr)/$prvshr)*100):0;
 $shrprc="<span style='margin-left:10px;font-size:10px;".($shrprc>0?"color:#28c31a;'>":"color:#c31a1a;'>").(round($shrprc,2))." %</span>";
 ?>
 
-<tr id="drpdown" data-mvid=<?php echo "$_COOKIE[movieid]" ?> data-wkstart='<?php echo date("Y-m-d",$ffdtime-604800); ?>' data-wkend='<?php echo date("Y-m-d",($ffdtime)); ?>' >
+<tr class="drpdown" data-mvid=<?php echo "$_COOKIE[movieid]" ?> data-version='<?php echo $version ?>'  data-wkstart='<?php echo date("Y-m-d",$ffdtime-604800); ?>' data-wkend='<?php echo date("Y-m-d",($ffdtime)); ?>' >
 
 <td><?php echo "Week : $curwk"; ?></td> 
 <td><?php echo $wkthtr."<small>$thprc </small>"?></td>  
@@ -497,13 +499,13 @@ $totshr+=$wksh;
 <?php footer();?>
 <script>
 $("#vrsnTxt").html($("#selVersion").val()?" ["+$("#selVersion option:selected").html()+"]":"")  
-$(document).on("click","#weekTbdy #drpdown",function(){ 
+$(document).on("click","#weekTbdy .drpdown",function(){ 
    
    var tr = $(this);
    var mvid = $(this).data("mvid");
    var wkstart = tr.data("wkstart");
    var wkend = tr.data("wkend");
-
+   var version= tr.data("version")
 
    if($(this).hasClass("iamparent")){
      $(this).next(".iamchild").remove();
@@ -513,7 +515,7 @@ $(document).on("click","#weekTbdy #drpdown",function(){
      $.ajax({
        url: '<?php echo ROOT?>ajax/theatre-ajax.php',
        type: 'POST',
-       data: {"action": 'getWeekdates', "wkstart": wkstart, "mvid": mvid, "wkend": wkend},
+       data: {"action": 'getWeekdates', "wkstart": wkstart, "mvid": mvid, "wkend": wkend,"version":version},
    })
    .done(function(response) {
      jsnresp=$.parseJSON(response);

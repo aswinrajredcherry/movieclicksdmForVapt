@@ -99,7 +99,7 @@ var tdt=selectedDates[1]?convert(selectedDates[1]):"";
             if (selectedDates[1] && selectedDates[1] > fdtPlus7) {
                 instance.setDate([selecteddt, fdtPlus7]);
             }
-qs="<?php echo $_GET["version"]?"?version=".$_GET["version"]."&txtDate=":"?version=";?>"
+qs="<?php echo $_GET["version"]?"?version=".$_GET["version"]."&txtDate=":"?txtDate=";?>"
 window.location.href="<?php echo ADMINROOT."day-wise-theatre-report"?>"+qs+ encodeURIComponent(fdt + 'to' + tdt)
         }
 }
@@ -164,7 +164,7 @@ $dcobj->where("mm_id",$_COOKIE["movieid"]);
 $mvidar=$dcobj->getValue("mv_movie","mv_id",null);
 //ini_set("display_errors",1);
 $mvqry=$version?"mv.mv_id=$version":"mv.mv_id IN(".implode(",",$mvidar).")";
-$collrptarr="SELECT COUNT(DISTINCT sh.sh_id) as shcnt,mv.mv_id,mv.mv_3d,mv.mv_lang,sh.sh_ftime,SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,SUM(td_entax*td_cnt) AS entax,sc.sc_name,sh.sh_date,th.th_sname,ds.dst_name as th_district,sc.sc_digital,th.th_town,th.th_zone,MAX(td_id) AS td_id,sh.sh_id,th.th_id,GROUP_CONCAT(DISTINCT TIME_FORMAT(sh.sh_ftime, '%H:%i') SEPARATOR ', ') AS shtime,mz.zn_name,mz.zn_id,SUM(dm.dm_bata+dm.dm_kfc) as exp,dm.dm_percent,COUNT(sh.sh_id) as scnt FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id JOIN mv_screen sc ON sc.sc_id=sh.sc_id JOIN mv_theatre th ON th.th_id=sc.th_id $joinqry JOIN mv_zone mz ON mz.zn_id = th.th_zone JOIN  mv_district ds ON ds.dst_id = th.th_district LEFT JOIN mv_dcrmaster dm on dm.th_id=th.th_id AND td.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date WHERE sh.sh_date  >= '$fdt_cnvt' AND sh.sh_date  <= '$tdt_cnvt' AND  $mvqry GROUP BY mv.mv_id,th.th_id,sh.sh_date ORDER BY mz.zn_id,th.th_town,sh.sh_date ASC";
+$collrptarr="SELECT COUNT(DISTINCT sh.sh_id) as shcnt,mv.mv_id,mv.mv_3d,mv.mv_lang,sh.sh_ftime,SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,SUM(td_entax*td_cnt) AS entax,sc.sc_name,sh.sh_date,th.th_sname,ds.dst_name as th_district,sc.sc_digital,th.th_town,th.th_zone,MAX(td_id) AS td_id,sh.sh_id,th.th_id,GROUP_CONCAT(DISTINCT TIME_FORMAT(sh.sh_ftime, '%H:%i') SEPARATOR ', ') AS shtime,mz.zn_name,mz.zn_id,SUM(dm.dm_bata+dm.dm_kfc) as exp,dm.dm_percent,COUNT(sh.sh_id) as scnt FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id JOIN mv_screen sc ON sc.sc_id=sh.sc_id JOIN mv_theatre th ON th.th_id=sc.th_id $joinqry JOIN mv_zone mz ON mz.zn_id = th.th_zone JOIN  mv_district ds ON ds.dst_id = th.th_district LEFT JOIN mv_dcrmaster dm on dm.th_id=th.th_id AND td.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date WHERE sh.sh_date  >= '$fdt_cnvt' AND sh.sh_date  <= '$tdt_cnvt' AND  $mvqry GROUP BY mv.mv_id,th.th_id,sh.sh_date ORDER BY mz.zn_id,th.th_town,th.th_id,sh.sh_date ASC";
 
 //echo $collrptarr;
 $dcollrpt=$dcobj->rawQuery($collrptarr);

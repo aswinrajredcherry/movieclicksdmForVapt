@@ -140,10 +140,11 @@ $mvid=$_POST["mvid"];
 $theatres=json_decode($_POST["thlist"],true);
 $thobj->where("mm_id",$mvid);
 $thobj->where("dist_id",$dist);
+$vrobj->where("dist_id",$dist);
+$vrobj->where("mm_id",$mvid);	
 if($theatres){
 $thobj->where("th_id",$theatres,"NOT IN");
 $vrobj->where("th_id",$theatres,"NOT IN");
-$vrobj->where("mm_id",$mvid);	
 }
 $thobj->delete("mv_mmtheatre");
 $vrobj->delete("mv_mvtheatre");	
@@ -185,6 +186,79 @@ $thobj->delete("mv_mvtheatre");
 if($qry)	
 {$sql="INSERT INTO mv_mvtheatre (mm_id,th_id,mv_id,dist_id,mt_time) VALUES ".implode(",",$qry)."ON DUPLICATE KEY UPDATE mt_time=VALUES(mt_time),mm_id=VALUES(mm_id)";
 $thobj->rawQuery($sql);}
+//$out["qry"]=$sql;	
+
+if($thobj->getLastError())
+{
+$out["status"]="error";	
+}
+else
+{
+$out["status"]="done";
+}
+echo json_encode($out);	
+break;
+case "activateRp":
+$rpid=$_POST["rpid"];
+$thobj=new MysqliDb(HOST,USER,PWD,DB);
+$thobj->where("rp_id",$rpid);
+$single=$thobj->getOne("mv_release_plan","mm_id,dist_id");	
+$thobj->where("mm_id",$single["mm_id"]);	
+$thobj->where("dist_id",$single["dist_id"]);	
+$thobj->delete("mv_mvtheatre");	
+$sql="INSERT INTO mv_mvtheatre (mv_id, th_id,dist_id,mm_id,mt_time)SELECT mv_id, th_id,dist_id,mm_id,'".date("Y-m-d H:i:s")."' FROM mv_release_plan_detail WHERE rp_id=$rpid";
+$thobj->rawQuery($sql);
+$thobj->where("mm_id",$single["mm_id"]);	
+$thobj->where("rp_id",$rpid,"!=");	
+$thobj->where("dist_id",$single["dist_id"]);	
+$thobj->update("mv_release_plan",["rp_status"=>0]);
+$thobj->where("rp_id",$rpid);	
+$thobj->update("mv_release_plan",["rp_status"=>1]);
+echo json_encode(["status"=>"done"]);
+break;
+case "releasePlan":
+//echo json_encode($_POST);
+$rpid=$_POST["rpid"];
+$rpname=$_POST["rpname"];
+$mmid=$_POST["mmId"];
+$dist=$_POST["distId"];
+$vrmvth=$_POST["curth"]?explode(",",$_POST["curth"]):null;
+$delids=$_POST["delIds"];
+$thobj=new MysqliDb(HOST,USER,PWD,DB);
+
+$msql=Array("mm_id"=>$mmid,"dist_id"=>$dist,"rp_name"=>$rpname,"rp_date"=>date("Y-m-d H:i:s"));
+if($rpid){
+$thobj->where("rp_id",$rpid);
+$thobj->update("mv_release_plan",$msql);
+if($delids){
+$thobj->where("rpd_id",$delids,"IN");	
+$thobj->delete("mv_release_plan_detail");		
+}
+//echo $thobj->getLastQuery();
+/*CODE TO UPDATE mv_mvtheatre*/
+$thobj->where("mm_id",$mmid);	
+$thobj->where("dist_id",$dist);	
+$thobj->delete("mv_mvtheatre");	
+$sql="INSERT INTO mv_mvtheatre (mv_id, th_id,dist_id,mm_id,mt_time)SELECT mv_id, th_id,dist_id,mm_id,'".date("Y-m-d H:i:s")."' FROM mv_release_plan_detail WHERE rp_id=$rpid";
+$thobj->rawQuery($sql);
+}else{
+$rpid=$thobj->insert("mv_release_plan",$msql);	
+}
+foreach ($vrmvth as $key => $mvth) {
+$mt=explode("|",$mvth);	
+$qry[]=	"($rpid,$mmid,$mt[0],$mt[1],$dist)";
+$thdel[$mt[0]][]=$mt[1];
+}
+if($qry)	
+{$sql="INSERT INTO mv_release_plan_detail (rp_id,mm_id,th_id,mv_id,dist_id) VALUES ".implode(",",$qry)."ON DUPLICATE KEY UPDATE mm_id=VALUES(mm_id)";
+$thobj->rawQuery($sql);}
+/*if($delids){
+$thobj->where("mt_id",$delids,"IN");	
+$thobj->delete("mv_mvtheatre");	
+}
+if($qry)	
+{$sql="INSERT INTO mv_mvtheatre (mm_id,th_id,mv_id,dist_id,mt_time) VALUES ".implode(",",$qry)."ON DUPLICATE KEY UPDATE mt_time=VALUES(mt_time),mm_id=VALUES(mm_id)";
+$thobj->rawQuery($sql);}*/
 //$out["qry"]=$sql;	
 
 if($thobj->getLastError())

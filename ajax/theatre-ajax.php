@@ -459,12 +459,13 @@ echo json_encode($out);
 	break;					
 	case "getWeekdates":
 			$mvid = $_POST["mvid"];
+			$version=$_POST['version'];
 			$wkstart = $_POST["wkstart"];
 			$wkend = $_POST["wkend"];
 			// print_r($_POST);exit;
 			$curwkobj=new MysqliDb(HOST,USER,PWD,DB);
-			$curwkobj->where("td.mv_id",$_COOKIE["movieid"]);
-			
+				/*$curwkobj->where("mm_id",$mvid);
+				$mvidar=$curwkobj->getValue("mv_movie","mv_id",null);*/
 			if($_SESSION['UTYPE']!=8){
 			$curwkobj->join("mv_usertheatre ut","ut.th_id=td.th_id AND ut.u_id='$_SESSION[LOGGED]'");
 			}
@@ -476,11 +477,15 @@ $curwkobj->join("mv_show sh","sh.sh_id = td.sh_id");
 $curwkobj->join("mv_movie mv","mv.mv_id = sh.mv_id");
 $curwkobj->join("mv_class cl","cl.cl_id = td.cl_id");
 $curwkobj->join("mv_dcrmaster dm","dm.dist_id = td.dist_id AND td.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date AND sh.th_id=dm.th_id","LEFT");
-			$curwkobj->where("mv.mv_id","$mvid");
-			$curwkobj->where("sh.sh_date","$wkstart",">=");
-			$curwkobj->where("sh.sh_date","$wkend","<");
+			$curwkobj->where("mv.mm_id",$mvid);
+			if($version){
+			$curwkobj->where("mv.mv_id",$version);
+			$curwkobj->where("td.mv_id",$version);
+					}
+			$curwkobj->where("sh.sh_date",$wkstart,">=");
+			$curwkobj->where("sh.sh_date",$wkend,"<");
 			$shreslt=$curwkobj->get("mv_ticket td",null,"COUNT(sh.sh_id) as scnt,COUNT(DISTINCT sh.sh_id) as showcnt,COUNT(DISTINCT sh.sc_id) as sccnt,SUM(cl.cl_count) as cnt,COUNT(DISTINCT sh.th_id) as thcnt,SUM(td.td_cnt) AS aud,SUM(td.td_total*td.td_cnt) AS gross,SUM((td.td_admin*td.td_cnt)) AS net,SUM(dm.dm_bata+dm.dm_kfc) AS totot,dm.dm_percent,DATE_FORMAT(sh.sh_date,'%b %d,%Y') as sh_date");
-			// echo $curwkobj->getLastQuery();
+			//echo $curwkobj->getLastQuery();
 			foreach($shreslt as $shr){
 				$net=$shr["net"];
 				$scnt=$shr["scnt"];

@@ -2,20 +2,31 @@
 include("template.php");
 $mmid=$_GET["mvid"];
 $dist=$_GET["dist"];
-if(!$mmid || !$dist){
+$rpid=$_GET["rpid"];
+if((!$mmid || !$dist )&& !$rpid){
   header("location:".ADMINROOT."notfound");
 }
 check_access();
-head("Movieclick Distribution - Movie Distributions");
-main_nav();
+
 $movobj=new MysqliDb(HOST,USER,PWD,DB); 
+if($rpid){
+$movobj->where("rp_id",$rpid);
+$single=$movobj->getOne("mv_release_plan","rp_name,mm_id");
+if($movobj->count<=0){
+ header("location:".ADMINROOT."notfound"); 
+}
+$rpname=$single["rp_name"];
+$mmid=$single["mm_id"];
+}else{
 $movobj->where("mm_id",$mmid);
 $moviename=$movobj->getValue("mv_moviemaster","mm_title");
 
 $movobj->where("dist_id",$_SESSION["DIST"]?$_SESSION["DIST"]:$dist);
 $distname=$movobj->getValue("mv_distributor","dist_name");
+}
 $curdist=$_SESSION["DIST"]?$_SESSION["DIST"]:$dist;
-
+head("Movieclick Distribution - Movie Distributions");
+main_nav();
 ?>
 <link rel="stylesheet" href="<?php echo ROOT?>plugins/datatables/dataTables.bootstrap.css">
 <script src="<?php echo ROOT?>plugins/datatables/jquery.dataTables.min.js"></script>
@@ -86,7 +97,7 @@ $("<td>").html(item[5]).appendTo(tr);
   <div class="content-wrapper">
     <!-- Content Header (Page header) -->
     <section class="content-header">
-      <h1 id="pgHead">Release Plan for <?php echo "$moviename By $distname"?></h1>
+      <h1 id="pgHead"> <?php echo $rpname?:"Release Plan for $moviename By $distname"?></h1>
       <ol class="breadcrumb">
         <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
         <li class="active">Release Plan</li>
@@ -102,16 +113,21 @@ $("<td>").html(item[5]).appendTo(tr);
             
             <div class="box-body">
               <?php
-              $movobj=new MysqliDb(HOST,USER,PWD,DB); 
               $movobj->where("mm_id",$mmid);
               $movobj->where("mv_status",9,"!=");
               $versions=$movobj->get("mv_movie",null,"mv_id,mv_lang,mv_3d");
               foreach($versions as $vr){
                 $vrstr[$vr["mv_id"]]=$LANGAR[$vr["mv_lang"]]." ".$VERSIONAR[$vr["mv_3d"]];
               }
-              /*echo $movobj->getLastQuery();
-              print_r($exist);*/
-              $movobj->groupBy("mt.th_id,mt.mv_id","ASC");
+              if($rpid){
+              $movobj->groupBy("th.th_id,rd.mv_id");
+                $movobj->where("rd.rp_id",$rpid);
+                $movobj->join("mv_release_plan_detail rd","rd.th_id=th.th_id");
+                $movobj->join("mv_zone zn","zn.zn_id=th.th_zone");
+              $movobj->join("mv_screen sc","sc.th_id=th.th_id AND sc.sc_status!=9");
+                $tharray=$movobj->get("mv_theatre th",null,"th.th_id,th.th_sname,th.th_town,zn.zn_name,rd.mv_id,GROUP_CONCAT(DISTINCT sc.sc_digital) AS intg");
+              }else{
+              $movobj->groupBy("mt.th_id,mt.mv_id");
               $movobj->orderBy("th.th_zone,th.th_town,th.th_sname","ASC");
               $movobj->where("th.th_status",9,"!=");
               //$movobj->where("mt.mm_id",$mmid);
@@ -119,7 +135,7 @@ $("<td>").html(item[5]).appendTo(tr);
               $movobj->join("mv_zone zn","zn.zn_id=th.th_zone");
               $movobj->join("mv_screen sc","sc.th_id=th.th_id AND sc.sc_status!=9");
               $tharray=$movobj->get("mv_theatre th",null,"th.th_id,th.th_sname,th.th_town,zn.zn_name,mt.mv_id,GROUP_CONCAT(DISTINCT sc.sc_digital) AS intg");
-
+            }
               if($movobj->count){
               ?>
               <table id="tblERP" class="table table-bordered table-hover">
@@ -152,6 +168,7 @@ $("<td>").html(item[5]).appendTo(tr);
                 
               </table>
               <div class="col-md-12 no-padding text-right">
+                <button class="btn btn-success"  onclick="history.back()">Go Back</button>
               <button class="btn btn-primary" id="btnExcel"  >Export To Excel</button></div>
               <?php }  else {  ?>
               <div class="callout callout-danger row">

@@ -95,7 +95,7 @@ echo check_access("assaign_movie",'<button class="btn btn-primary" data-toggle="
               $delperm=check_access("unlink_movie");
               $thperm=check_access("movie_theatre");
               $prmrep=check_access("movie_th_rep");
-              $rp=check_access("release_paln");
+              $rp=check_access("list_rp");
               $erp=check_access("export_rp");
 
               $movobj=new MysqliDb(HOST,USER,PWD,DB); 
@@ -137,8 +137,8 @@ echo check_access("assaign_movie",'<button class="btn btn-primary" data-toggle="
                       <a class="btn bg-green btn-sm" data-type="movie" data-title="movie" data-toggle="modal" href="<?php echo ADMINROOT."movie-rep-theatre?mvid=".$movie["mm_id"]."&dist=".$movie["dist_id"]?>" ><i class="fa fa-users" data-toggle="tooltip" title="List of Theatres with Rep" data-placement = "top"></i></a><?php }
                     if($delperm){?>
                     <a class="btn bg-maroon btn-sm" data-type="movvmap" data-title="Mapping" data-toggle="modal" data-target="#delConDlg" data-delid="<?php echo $movie["md_id"]?>" ><i class="fa fa-trash-o" data-toggle="tooltip" title="Remove" data-placement = "top"></i></a><?php }if($rp){?>
-                    <a class="btn bg-olive btn-sm" href="<?php echo ADMINROOT."release-plan?mvid=".$movie["mm_id"]."&dist=".$movie["dist_id"]?>" >Release Plan</a><?php }if($erp){?> 
-                    <a class="btn bg-aqua btn-sm" href="<?php echo ADMINROOT."export-release-plan?mvid=".$movie["mm_id"]."&dist=".$movie["dist_id"]?>" >Release Versions<?php }?></a>
+                    <a class="btn bg-olive btn-sm" href="<?php echo ADMINROOT."list-rp?mvid=".$movie["mm_id"]."&dist=".$movie["dist_id"]?>" >Release Plans</a><?php }if($erp){?> 
+                    <a class="btn bg-aqua btn-sm" href="<?php echo ADMINROOT."export-release-plan?mvid=".$movie["mm_id"]."&dist=".$movie["dist_id"]?>" >Running Theatres<?php }?></a>
                   </td>
                 </tr>
                 <?php }?>
@@ -151,7 +151,6 @@ echo check_access("assaign_movie",'<button class="btn btn-primary" data-toggle="
                 <h4><i class="icon fa fa-warning"></i> Alert!</h4>
                 Oops No movies to display.
               </div>
-
                 <?php } ?>
             </div>
             <!-- /.box-body -->

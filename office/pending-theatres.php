@@ -6,7 +6,7 @@ $date=$_GET["txtDate"]?$_GET["txtDate"]:date("Y-m-d");
 $today=date("Y-m-d");
 $chartobj=new MysqliDb(HOST,USER,PWD,DB);
 $chartobj->where("mm.mm_id",$_COOKIE["movieid"]);
-$chartobj->join("mv_moviemaster mm","JSON_CONTAINS(mm.mv_id,mv.mv_id)");
+$chartobj->join("mv_moviemaster mm","mm.mm_id=mv.mm_id");
 $versions=$chartobj->get("mv_movie mv",null,"mv.mv_id,mv.mv_lang,mv.mv_3d");
 
 foreach($versions as $ver){
