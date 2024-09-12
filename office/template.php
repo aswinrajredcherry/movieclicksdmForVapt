@@ -197,6 +197,7 @@ $subMenu[$menu["mm_id"]][]=Array("url"=>$menu["md_url"],"title"=>$menu["md_titil
       <div class="mt20">
         <?php $movobj=new MysqliDb(HOST,USER,PWD,DB); 
               $movobj->where("mv.mm_status",0);
+              $movobj->groupBy("mv.mm_id");
               $movobj->orderBy("mv.mm_id");
               if($_SESSION["DIST"]){
               $movobj->where("dst.dist_id",$_SESSION["DIST"]);  
