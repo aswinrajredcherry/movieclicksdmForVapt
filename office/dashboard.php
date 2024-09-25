@@ -370,8 +370,8 @@ $curwkobj->join("mv_movie mv","mv.mv_id = sh.mv_id");
 $curwkobj->join("mv_class cl","cl.cl_id = td.cl_id");
 $curwkobj->join("mv_dcrmaster dm","dm.dist_id = td.dist_id AND td.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date AND sh.th_id=dm.th_id","LEFT");
 $curwkobj->where("mv.mv_id",$mvidar,"IN");
-$curwkobj->where("sh.sh_date","$latfdrday",">=");
-$curwkobj->where("sh.sh_date","$nxtthsday","<=");
+$curwkobj->where("sh.sh_date",date("Y-m-d",strtotime($latfdrday."- 1 Day")),">=");
+$curwkobj->where("sh.sh_date",$nxtthsday,"<=");
 $shreslt=$curwkobj->get("mv_ticket td",null,"COUNT(sh.sh_id) as scnt,COUNT(DISTINCT sh.sh_id) as showcnt,COUNT(DISTINCT sh.sc_id) as sccnt,SUM(cl.cl_count) as cnt,COUNT(DISTINCT sh.th_id) as thcnt,SUM(td.td_cnt) AS aud,SUM(td.td_total*td.td_cnt) AS gross,SUM((td.td_admin*td.td_cnt)) AS net,SUM(dm.dm_bata+dm.dm_kfc) AS totot,dm.dm_percent,sh.sh_date");
 $curwkcnt=$curwkobj->count;
 //echo $curwkobj->getLastQuery();
@@ -588,14 +588,15 @@ for($i=0;$i<=6;$i++){
 $curwdy=date("D : d",strtotime($latfdrday."+$i Day"));
 //$date=$share?array_keys($share)[$i]:date("d-m-Y");
 $date=date("Y-m-d",strtotime($latfdrday."+$i Day"));
-$prvdythcnt=$dythtr;
-$prvdysccnt=$dyscrn;
-$prvdyshcnt=$dyshowcnt;
-$prvdyaudcnt=$dyaudcnt;
+$prvdate=date("Y-m-d",strtotime($date."-1 Day"));
+$prvdythcnt=$dtth[$prvdate]?$dtth[$prvdate]:'0';
+$prvdysccnt=$dtsc[$prvdate]?$dtsc[$prvdate]:'0';
+$prvdyshcnt=$dtshow[$prvdate]?$dtshow[$prvdate]:'0';
+$prvdyaudcnt=$dtaud[$prvdate]?$dtaud[$prvdate]:'0';
+$prvdyshr=$share[$prvdate]?$share[$prvdate]:'0';  
+$prvdygrs=$dtgross[$prvdate]?$dtgross[$prvdate]:'0';
+$prvdynet=$dtnet[$prvdate]?$dtnet[$prvdate]:'0';
 
-$prvdygrs=$dygrs;
-$prvdynet=$dynt;
-$prvdyshr=$dyshare;
 $dythtr=0;
 $dyscrn=0;
 

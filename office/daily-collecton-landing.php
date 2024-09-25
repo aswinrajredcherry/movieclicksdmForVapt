@@ -284,7 +284,7 @@ $versql="AND mv.mv_id IN($version)";
 }else{
 $versql="AND mv.mv_id IN(".implode(",", $mvidar).")";
 }
-$collrptarr="SELECT mv.mv_lang,mv.mv_3d,mv.mv_title, SUM(cl.cl_count) AS occ, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,COUNT(DISTINCT sh.sh_id) AS shcnt,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,MAX(sh.sh_date)AS sh_date,th.th_sname,th.th_town,th.th_user,ds.dst_name as th_district,MAX(td_id) AS td_id,dm.dm_percent,dm.dm_file,dm.dm_bata,dm.dm_kfc,dm.dm_id,dm.dist_id,th.th_id,mv.mv_id,th.th_zone,mz.zn_name FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id  JOIN mv_class cl ON cl.cl_id=td.cl_id JOIN mv_theatre th ON th.th_id=td.th_id LEFT JOIN  mv_dcrmaster dm on dm.th_id=th.th_id AND mv.mv_id=dm.mv_id AND dm.dm_date LIKE '$date%' $joinqry JOIN mv_zone mz ON mz.zn_id = th.th_zone JOIN  mv_district ds ON ds.dst_id = th.th_district WHERE  sh.sh_ftime LIKE '$date%'  $versql GROUP BY sh.th_id,th.th_zone,th.th_sname,th.th_district,th.th_id,dm.dm_percent,dm.dm_bata,dm.dm_id,mv.mv_id ORDER BY  mz.zn_id,th.th_district ASC";
+$collrptarr="SELECT mv.mm_id,mv.mv_lang,mv.mv_3d,mv.mv_title, SUM(cl.cl_count) AS occ, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,COUNT(DISTINCT sh.sh_id) AS shcnt,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,MAX(sh.sh_date)AS sh_date,th.th_sname,th.th_town,th.th_user,ds.dst_name as th_district,MAX(td_id) AS td_id,dm.dm_percent,dm.dm_file,dm.dm_bata,dm.dm_kfc,dm.dm_id,dm.dist_id,th.th_id,mv.mv_id,th.th_zone,mz.zn_name FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id  JOIN mv_class cl ON cl.cl_id=td.cl_id JOIN mv_theatre th ON th.th_id=td.th_id LEFT JOIN  mv_dcrmaster dm on dm.th_id=th.th_id AND mv.mv_id=dm.mv_id AND dm.dm_date LIKE '$date%' $joinqry JOIN mv_zone mz ON mz.zn_id = th.th_zone JOIN  mv_district ds ON ds.dst_id = th.th_district WHERE  sh.sh_ftime LIKE '$date%'  $versql GROUP BY sh.th_id,th.th_zone,th.th_sname,th.th_district,th.th_id,dm.dm_percent,dm.dm_bata,dm.dm_id,mv.mv_id ORDER BY  mz.zn_id,th.th_district ASC";
  //echo $collrptarr;
 $dcollrpt=$dcobj->rawQuery($collrptarr);
 ?>
@@ -346,7 +346,7 @@ $grttl+=$colrpt["ttl"];
 <td><?php echo $colrpt["th_district"];?></td>
 <td><?php echo $colrpt["th_town"];?></td>
 
-<td><a href="#" style="color: black;font-weight: 600;text-decoration: underline;text-decoration-color: #c30001;" class='openModal' data-thid=<?php echo $colrpt["th_id"]?> data-mvid=<?php echo $colrpt["mv_id"]?> data-thname="<?php echo $colrpt["th_sname"]?>"> <?php echo $colrpt["th_sname"]?> </a></td>
+<td><a href="#" style="color: black;font-weight: 600;text-decoration: underline;text-decoration-color: #c30001;" class='openModal' data-thid=<?php echo $colrpt["th_id"]?>  data-mmid=<?php echo $colrpt["mm_id"]?> data-mvid=<?php echo $colrpt["mv_id"]?> data-thname="<?php echo $colrpt["th_sname"]?>"> <?php echo $colrpt["th_sname"]?> </a></td>
 
 <td><?php echo $LANGAR[$colrpt["mv_lang"]]." [".$VERSIONAR[$colrpt["mv_3d"]]."]";?></td>
 <td><?php echo $colrpt["cnt"];?></td>
@@ -602,15 +602,6 @@ foreach ($dstar as $key => $dst) {
   <div class="form-group">
     <label for="selMovie">Movie</label>
     <select class="form-control" name="selMovie" id="selMovie">
-      <?php 
-$dcobj->where("mv.mm_id",$_COOKIE['movieid']);
-$movies=$dcobj->get("mv_movie mv",null,"mv.mv_id,mv_title,mv_lang,mv_3d"); 
-foreach($movies as $mv){
-echo "<option value='".$mv["mv_id"]."'>"."[".$LANGAR[$mv["mv_lang"]]." ".$VERSIONAR[$mv["mv_3d"]]."] $mv[mv_title]"."</option>";
-}
-
-      ?>
-      
     </select>
   </div>
   </div> 
@@ -672,19 +663,20 @@ location.href='<?php echo ADMINROOT?>daily-collection/'+encodeURIComponent("<?ph
 
     thid=$(this).data("thid");
     mvid=$(this).data("mvid");
-   
+    mmid=$(this).data("mmid");
     
     $.ajax({
       url: '<?php echo ROOT?>ajax/theatre-ajax.php',
       type: 'POST',
-      data: {"action": 'getPrevCollection',"thid":thid,"mvid":mvid,"curdate":"<?php echo $date?>"},
+      data: {"action": 'getPrevCollection',"mmid":mmid,"thid":thid,"mvid":mvid,"curdate":"<?php echo $date?>"},
     })
     .done(function(response) {
       // console.log(response);
           // clicked=false;
           try{
           jsnresp=$.parseJSON(response);
-          if(jsnresp.status=="done"){    
+          if(jsnresp.status=="done"){ 
+          $("#selMovie").html("");   
           $.each(jsnresp.data,function(index,elm){
             date=elm.dmdate;
             cnt=elm.cnt;
@@ -710,6 +702,9 @@ location.href='<?php echo ADMINROOT?>daily-collection/'+encodeURIComponent("<?ph
             $("<td>").html(net).appendTo(tr);
             $("<td>").html(ttl+'<i class="icon fa fa-caret-down padicon"></i>').appendTo(tr);
 });
+          $.each(jsnresp.movies,function(index,elm){
+            $("<option>").val(elm.id).html(elm.title).appendTo("#selMovie");
+          });
 if(jsnresp.data.length){
 $("#mdlPrevCollection").modal("show");
 }
@@ -776,7 +771,7 @@ $(document).on("click","#dispWrp tr",function(){
                     $("<td>").html(ttl).appendTo(bdrow);
                     $("<td>").html(occupancy).appendTo(bdrow);
 
-                    $("<td>").html('<a class="btn btn-info btn-sm openShwModal" style="font-size: 10px;" data-id='+show.sh_id+' data-scrn="'+show.sc_name+'" data-thid='+show.th_id+' data-mvnm="'+show.mv_title+'" data-scid='+show.sc_id+' data-time="'+show.shtime+'" data-date="'+show.shdate+'"><i class="fa fa-pencil-square-o" data-toggle="tooltip" title="Edit" data-placement="top"></i></a>').appendTo(bdrow);
+                    $("<td>").html('<a class="btn btn-info btn-sm openShwModal" style="font-size: 10px;" data-id='+show.sh_id+' data-scrn="'+show.sc_name+'" data-thid='+show.th_id+' data-mv="'+show.mv_id+'"  data-mvnm="'+show.mv_title+'" data-scid='+show.sc_id+' data-time="'+show.shtime+'" data-date="'+show.shdate+'"><i class="fa fa-pencil-square-o" data-toggle="tooltip" title="Edit" data-placement="top"></i></a>').appendTo(bdrow);
                     
 
                 });
@@ -827,7 +822,7 @@ $.ajax({
     shid=$(this).data("id");
     thid=$(this).data("thid");
     scid=$(this).data("scid");
-    mvnm=$(this).data("mvnm");
+    mvid=$(this).data("mv");
     stime=$(this).data("time");
     scname=$(this).data("scrn");
     shdate=$(this).data("date");
@@ -845,12 +840,12 @@ $.ajax({
     $("#selScreen").val(scid);
     $("#txtStime").val(stime);
     $("#txtdt").val(shdate);
-
+    $("#selMovie").val(mvid);
     tp.setDate(stime);
 
     $("#shdat").html(shdate);
     $("#scname").html(scname);
-    $("#mvname").html(mvnm);
+   // $("#mvname").html(mvnm);
     $.ajax({
   url: '<?php echo ROOT?>ajax/theatre-ajax.php',
   type: 'POST',

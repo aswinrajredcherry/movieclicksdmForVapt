@@ -310,6 +310,7 @@ switch ($action):
 
 		$thid = $_POST["thid"];
 		$mvid = $_POST["mvid"];
+		$mmid=$_POST['mmid'];
 		$curdt = $_POST["curdate"];
 		// print_r($_POST);exit;
 		$dcobj = new MysqliDb(HOST, USER, PWD, DB);
@@ -323,9 +324,17 @@ switch ($action):
 		//  echo$collrptarr;
 		$data = $dcobj->rawQuery($collrptarr);
 		// $out["dataq"] = $dcobj->getLastQuery();
-		
+		$dcobj->where("mv.mm_id",$mmid);
+		$dcobj->where("mt.th_id",$thid);
+$dcobj->join("mv_mvtheatre mt","mt.mv_id=mv.mv_id");
+$mvres=$dcobj->get("mv_movie mv",null,"mv.mv_id,mv_title,mv_lang,mv_3d"); 
+//$data["qry"]=$dcobj->getLastQuery();
+foreach($mvres as $mv){
+$movies[]=Array("id"=>$mv["mv_id"],"title"=>"[".$LANGAR[$mv["mv_lang"]]." ".$VERSIONAR[$mv["mv_3d"]]."] $mv[mv_title]")	;
+}
 		$out["data"] = $data;
 		$out["status"] = "done";
+		$out["movies"] = $movies;
 		echo json_encode($out);
 		break;
 	case "editPaydetail":
