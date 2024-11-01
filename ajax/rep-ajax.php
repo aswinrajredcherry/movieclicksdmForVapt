@@ -51,6 +51,7 @@ echo json_encode($out);exit;
 }
 $scid=$_POST["scid"];
 $shid=$_POST["shid"];
+$thid=$_POST["thid"];
 $mvobj=new MysqliDb(HOST,USER,PWD,DB);
 $mvobj->where("cl.sc_id",$scid);
   $mvobj->where("cl.cl_status",9,"!=");
@@ -63,8 +64,18 @@ $tickar=$mvobj->get("mv_ticket",null,"cl_id,td_total,td_cnt");
 foreach($tickar as $tick){
   $tickets[$tick["cl_id"]]=Array("rate"=>$tick["td_total"],"cnt"=>$tick["td_cnt"]);
   }
+$mvobj->join("mv_mvtheatre mt","mt.mm_id=mv.mm_id AND mt.mv_id=mv.mv_id");
+$mvobj->where("mt.th_id",$thid);
+$mvobj->where("mt.mm_id",$_COOKIE['movieid']);
+$mvobj->groupBy("mv.mv_id");
+$movies=$mvobj->get("mv_movie mv",null,"mv.mv_id,mv_title,mv_lang,mv_3d"); 
+foreach($movies as $mv){
+$jsnmovies[]=Array("id"=>$mv["mv_id"],"name"=>"[".$LANGAR[$mv["mv_lang"]]." ".$VERSIONAR[$mv["mv_3d"]]."] $mv[mv_title]");
+}
+
 $out["classes"]=$classes;  
 $out["tickets"]=$tickets;  
+$out["movies"]=$jsnmovies;  
 $out["status"]="done";  
 echo json_encode($out);
 break;
@@ -192,6 +203,139 @@ $sql="INSERT INTO  mv_ticket (u_id,r_id,sh_id,cl_id,mv_id,th_id,dist_id,sc_id,td
 // echo $sql;exit;
 $thobj->rawQuery($sql);
 echo json_encode(Array("status"=>"done"));
+break;
+case"inputDaily":
+$thobj=new MysqliDb(HOST,USER,PWD,DB);
+//echo json_encode($_POST);exit;
+$txtdt=$_POST["txtdt"];
+$shid=$_POST["shid"];
+$shtm=$_POST["txtStime"];
+$movie=$_POST["selMovie"];
+$nets=$_POST["clsnet"];
+$grosses=$_POST["clsgrs"];
+$entaxes=$_POST["clsentax"];
+
+$screen=$_POST["selScreen"];
+$clsid=$_POST["clsid"];
+$cntar=$_POST["clscnt"];
+
+$entax=0;
+$thid=$_POST["selTheatre"];
+$repid=$_SESSION["RPUSER"]?:0;
+$user=$_SESSION["LOGGED"]?:0;
+
+$sqlshtm=date("Y-m-d H:i:s",strtotime($txtdt." ".$shtm));
+if(!$repid && !$user){
+echo json_encode(Array("status"=>"logout","msg"=>"Session expired Please login again"));
+exit;
+}
+$thobj->where("sc_id",$screen);
+$thobj->where("sh_ftime",$sqlshtm);
+if($shid){
+$thobj->where("sh_id",$shid,"!=");
+}
+$exist=$thobj->getValue("mv_show","COUNT(sh_id)");
+// echo $thobj->getLastQuery();exit;
+if($exist){
+echo json_encode(Array("status"=>"exist","msg"=>"Sorry show exists on same time"));
+exit;	
+}
+$thobj->where("th_id",$thid);
+$thobj->where("mv_id",$movie);
+$distid=$thobj->getValue("mv_mvtheatre","dist_id");
+$cess=3;
+$sc=2;
+$chkdt=date("Y-m-d",strtotime($txtdt));
+
+if($chkdt>="2022-01-01"){
+$applyentax=true;	
+}
+
+
+$showsql=Array("u_id"=>$user,"r_id"=>$repid,"th_id"=>$thid,"sc_id"=>$screen,"mv_id"=>$movie,"sh_date"=>date("Y-m-d",strtotime($txtdt)),"sh_ftime"=>$sqlshtm);
+if($shid){
+$thobj->where("sh_id",$shid);
+$thobj->update("mv_show",$showsql);
+$thobj->where("sh_id",$shid);
+$thobj->delete("mv_ticket");
+}else{
+$shid=$thobj->insert("mv_show",$showsql);
+}
+foreach($clsid as $index=>$cid){
+	if($cntar[$index]>0)
+	{
+		try{
+		$cnt=$cntar[$index]?:0;
+		$rate=$grosses[$index]?:0;
+		$rate=$cnt>0?$rate/$cnt:0;
+		/*if($rate<=112 && $rate>0){
+	$rtclc=$rate/1.12;
+	}else{
+	$rtclc=$rate/1.18;
+	}
+	
+	$gst=round($rate-$rtclc,3);*/
+	$net=$nets[$index]?:0;
+	$net=$cnt>0?$net/$cnt:0;
+	/*if($applyentax){
+	if($net<=105 && $rtclc>0){
+	$ennet=($net/1.05);
+	}else{
+	$ennet=($net/1.085);
+	}
+	$entax=$net-$ennet;
+	$net=round($ennet,3);
+	}*/
+	$entax=$entaxes[$index]?:0;
+	$entax=$cnt>0?$entax/$cnt:0;
+	$gst=$rate-$net-$entax-$cess-$sc;
+		}catch(Exception $ex){
+	echo $ex;
+		}
+		
+		$qry[]="($user,$repid,$shid,$cid,$movie,$thid,$distid,$screen,$rate,$gst,$gst,$net,$cess,$sc,$cnt,$entax)";
+	}
+}
+
+$sql="INSERT INTO  mv_ticket (u_id,r_id,sh_id,cl_id,mv_id,th_id,dist_id,sc_id,td_total,td_taxrate,td_gst,td_admin,td_cess,td_sc,td_cnt,td_entax) VALUES ".implode(",",$qry);
+// echo $sql;exit;
+$thobj->rawQuery($sql);
+echo json_encode(Array("status"=>"done"));
+break;
+case "getSoldDaily":
+if(!$_SESSION["LOGGED"]){
+$out["status"]="logout";
+$out["msg"]="You are logged out please login again";
+echo json_encode($out);exit;	
+}
+$scid=$_POST["scid"];
+$shid=$_POST["shid"];
+$thid=$_POST["thid"];
+$mvobj=new MysqliDb(HOST,USER,PWD,DB);
+$mvobj->where("cl.sc_id",$scid);
+  $mvobj->where("cl.cl_status",9,"!=");
+  $scres=$mvobj->get("mv_class cl",null,"cl.sc_id,cl.cl_id,cl.cl_count,cl.cl_name,cl.cl_rate");
+  foreach($scres as $sc){
+  $classes[$sc["cl_id"]]=Array("name"=>$sc["cl_name"],"cnt"=>$sc["cl_count"],"rate"=>$sc["cl_rate"]);
+  }
+$mvobj->where("sh_id",$shid);
+$tickar=$mvobj->get("mv_ticket",null,"cl_id,ROUND(td_total*td_cnt,2) AS gross,ROUND(td_admin*td_cnt,2) AS net,ROUND(td_entax*td_cnt,2) AS entax,td_cnt");
+foreach($tickar as $tick){
+  $tickets[$tick["cl_id"]]=Array("gross"=>$tick["gross"],"net"=>$tick["net"],"ent"=>$tick["entax"],"cnt"=>$tick["td_cnt"]);
+  }
+$mvobj->join("mv_mvtheatre mt","mt.mm_id=mv.mm_id AND mt.mv_id=mv.mv_id");
+$mvobj->where("mt.th_id",$thid);
+$mvobj->where("mt.mm_id",$_COOKIE['movieid']);
+$mvobj->groupBy("mv.mv_id");
+$movies=$mvobj->get("mv_movie mv",null,"mv.mv_id,mv_title,mv_lang,mv_3d"); 
+foreach($movies as $mv){
+$jsnmovies[]=Array("id"=>$mv["mv_id"],"name"=>"[".$LANGAR[$mv["mv_lang"]]." ".$VERSIONAR[$mv["mv_3d"]]."] $mv[mv_title]");
+}
+$out["classes"]=$classes;  
+$out["tickets"]=$tickets;  
+$out["movies"]=$jsnmovies;  
+$out["status"]="done";  
+echo json_encode($out);
 break;
 endswitch;
 

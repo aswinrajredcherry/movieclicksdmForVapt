@@ -160,7 +160,7 @@ $movobj->groupBy("cl.cl_id,sh.sh_id,cl.cl_name,sc.sc_name,td.td_total");
 $movobj->join("mv_show sh","sh.sh_id = td.sh_id");
 $movobj->join("mv_class cl","cl.cl_id=td.cl_id");
 $movobj->join("mv_screen sc","sc.sc_id=td.sc_id");
-$result=$movobj->get("mv_ticket td",null,"SUM(td.td_cnt) AS cnt,td.td_total,SUM(td.td_total*td.td_cnt) AS gross,SUM(td.td_admin*td.td_cnt) AS net,SUM(td.td_gst*td.td_cnt) AS gst,SUM(td.td_sc*td.td_cnt) AS sc,SUM(td.td_cess*td.td_cnt) AS cess,SUM(td.td_entax*td.td_cnt) AS entax,cl.cl_name,sc.sc_name,DATE_FORMAT(sh.sh_ftime,'%b %d,%Y %h:%i %p') AS shtime,sh.sh_id");
+$result=$movobj->get("mv_ticket td",null,"SUM(td.td_cnt) AS cnt,ROUND(td.td_total,2) AS td_total,SUM(td.td_total*td.td_cnt) AS gross,SUM(td.td_admin*td.td_cnt) AS net,SUM(td.td_gst*td.td_cnt) AS gst,SUM(td.td_sc*td.td_cnt) AS sc,SUM(td.td_cess*td.td_cnt) AS cess,SUM(td.td_entax*td.td_cnt) AS entax,cl.cl_name,sc.sc_name,DATE_FORMAT(sh.sh_ftime,'%b %d,%Y %h:%i %p') AS shtime,sh.sh_id");
 //print_r($showarray);
 //echo $movobj->getLastQuery();
 $scnt=0;

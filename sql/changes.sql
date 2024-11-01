@@ -50,3 +50,5 @@ INSERT INTO `mv_menudetail` (`md_id`, `md_icon`, `mm_id`, `md_slug`, `md_titile`
 (NULL,NULL, 4, 'list_rp', 'List Release Plans', 'list-rp', 0, 2),
 (NULL, NULL, 4, 'release_paln', 'Release Plan', 'release-plan', 0, 0),
 (NULL, NULL, 4, 'export_rp', 'Export Release Plan', 'export-release-plan', 0, 0);
+
+INSERT INTO `mv_menudetail` (`md_id`, `md_icon`, `mm_id`, `md_slug`, `md_titile`, `md_url`, `md_menu`, `md_order`) VALUES (NULL, 'fa fa-list', '5', 'upload_daily', 'Upload Daily Collection', 'net-show-details', '1', '0') 

@@ -9,13 +9,8 @@ $today=date("Y-m-d");
 .padbt5{padding-bottom: 5px;
 padding-top: 5px;}
 
-.padlr5{padding-left: 5px !important;
-padding-right: 5px!important;}
-.padl5{padding-left: 5px !important;
-}
+
 .pt10{padding-top: 10px!important;}
-.padr5{
-padding-right: 5px!important;}
 .colred{color: #ff2121 !important;}
 .fontw{font-weight: 700!important;}
 .inputsty{border: 1px solid #858585;box-shadow: none!important;
@@ -36,6 +31,7 @@ padding-left: 10px;}
 $(document).ready(function(){
 var jsclass={};
 var jsrate={}
+var jsmovies={}
 $("#inptStime").flatpickr({enableTime: true,
     noCalendar: true,
     dateFormat: "h:i K",
@@ -137,7 +133,7 @@ $(document).on("click",".openModal",function(evt){
     $.ajax({
   url: '<?php echo ROOT?>ajax/rep-ajax.php',
   type: 'POST',
-  data: {"action": 'getSoldCls',"scid":scid,"shid":shid},
+  data: {"action": 'getSoldCls',"scid":scid,"shid":shid,"thid":thid},
 })
 .done(function(resposne) {
   try{
@@ -148,6 +144,7 @@ $(document).on("click",".openModal",function(evt){
     }
     jsclass=jsn.classes;
     jsrate=jsn.tickets;
+    jsmovies=jsn.movies;
     if(jsn.status=="done"){
     drowClass();    
     $("#mdlShowDetail").modal("show");
@@ -157,6 +154,7 @@ $(document).on("click",".openModal",function(evt){
 function drowClass(){
 $("#btnConfirm").hide();
 $("#clsWrpr").html("");
+$("#selMovie").html("");
 if(Object.keys(jsclass).length)
 {
   loopclass=jsclass;
@@ -165,10 +163,10 @@ if(Object.keys(jsclass).length)
   $.each(cls,function(key,cl){*/
 wrpr=$("<div class='row classrow'>").appendTo("#clsWrpr");
 //$("<div class='fontw col-md-12 clsdisp'>").html(cl.name).appendTo(wrpr);
-admwrp=$("<div class='col-md-6 col-xs-6 padr5'>").appendTo(wrpr);
+admwrp=$("<div class='col-md-6 col-xs-6'>").appendTo(wrpr);
 $('<label></label>').html("Rate : "+cl.name).appendTo(admwrp);
-curate=jsrate?jsrate[index]["rate"]:"";
-cucnt=jsrate?jsrate[index]["cnt"]:"";
+curate=jsrate&&jsrate[index]?jsrate[index]["rate"]:"";
+cucnt=jsrate&&jsrate[index]?jsrate[index]["cnt"]:"";
 if(cl.rate){
   try{
 actrate=$.parseJSON(cl.rate)[0];
@@ -200,14 +198,21 @@ $(actrate).each(function(ind,itm){
 $("<input type='number' name='clsadmin[]' class='form-control inputsty numeric inptadmin' placeholder='Ticket Charge'>").val(curate).appendTo(admwrp);
 }
 
-fldwrp=$("<div class='col-md-6 col-xs-6 padl5 '>").appendTo(wrpr);
+fldwrp=$("<div class='col-md-6 col-xs-6'>").appendTo(wrpr);
 $('<label></label>').html("Sold : "+cl.name).appendTo(fldwrp);
 $("<input type='hidden' name='clsid[]'>").val(index).appendTo(fldwrp);
 $("<input type='number' name='clscnt[]' class='form-control inputsty numeric inptsold' placeholder='No. of Tickets'>").val(cucnt).appendTo(fldwrp);
   /*});*/
-$("#btnConfirm").show();
-});}
 
+});
+$("#btnConfirm").show();
+}
+if(jsmovies)
+{
+$.each(jsmovies,function(key,movie){
+  $("<option value='"+movie.id+"'>").html(movie.name).appendTo("#selMovie");
+});
+}
   }
 $(document).on("click","#btnConfirm",function(e){
     e.preventDefault();
@@ -426,16 +431,7 @@ Oops No Report on <?php echo date("d-m-Y",strtotime($date))?>.
   <div class="form-group">
     <label for="selMovie">Movie</label>
     <select class="form-control" name="selMovie" id="selMovie">
-      <?php 
-$dcobj->where("mv.mm_id",$_COOKIE['movieid']);
-$movies=$dcobj->get("mv_movie mv",null,"mv.mv_id,mv_title,mv_lang,mv_3d"); 
-foreach($movies as $mv){
-echo "<option value='".$mv["mv_id"]."'>"."[".$LANGAR[$mv["mv_lang"]]." ".$VERSIONAR[$mv["mv_3d"]]."] $mv[mv_title]"."</option>";
-}
-
-      ?>
-      
-    </select>
+      </select>
   </div>
   </div> 
   <div class="col-md-6">
