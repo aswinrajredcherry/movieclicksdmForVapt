@@ -203,7 +203,8 @@ $subMenu[$menu["mm_id"]][]=Array("url"=>$menu["md_url"],"title"=>$menu["md_titil
               $movobj->where("dst.dist_id",$_SESSION["DIST"]);  
               }
               $movobj->join("mv_mmdistributor dst","dst.mm_id=mv.mm_id");
-              $mvarray=$movobj->get("mv_moviemaster mv",null,"mv.mm_id,mv.mm_title");?>
+              $mvarray=$movobj->get("mv_moviemaster mv",null,"mv.mm_id,mv.mm_title");
+              ?>
         <select class="form-control selCookMov" >
           <option value="">Select Movie</option>
           <?php foreach($mvarray as $mov){

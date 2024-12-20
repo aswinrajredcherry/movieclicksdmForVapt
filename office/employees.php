@@ -139,8 +139,9 @@ if($_SESSION["UTYPE"]!=8){
 $empobj->where("dist_id",$_SESSION["DIST"]);	
 }
 $empobj->orderBy('u_type',"ASC");
+$empobj->join("mv_distributor ds","ds.dist_id=mu.dist_id","LEFT");
 $empobj->join("mv_utype ut","ut.ut_id=u_type");
-$emparr=$empobj->get("mv_user mu",null,"mu.u_id,mu.u_name,mu.u_type,mu.u_email,mu.u_phone,mu.u_address,mu.dist_id,ut.ut_name");
+$emparr=$empobj->get("mv_user mu",null,"mu.u_id,mu.u_name,mu.u_type,mu.u_email,mu.u_phone,mu.u_address,mu.dist_id,ut.ut_name,ds.dist_name");
 if($empobj->count){
 ?>
 <table id="tblEmply" class="table table-bordered table-hover">
@@ -149,6 +150,7 @@ if($empobj->count){
 <th>Si NO</th>
 <th>Name</th>
 <th>Emp. Roll</th>
+<th>Distributor</th>
 <th>Contact No</th>
 <th>Email Id</th>
 <th>Action</th>
@@ -162,6 +164,7 @@ foreach ($emparr as $key => $empl) {
 <td><?php echo $key+1;?></td>
 <td><?php echo $empl["u_name"]?></td>
 <td><?php echo $empl["ut_name"]?></td>
+<td><?php echo $empl["dist_name"]?:"--"?></td>
 <td><?php echo $empl["u_phone"]?></td>
 <td><?php echo $empl["u_email"]?></td>
 <td>

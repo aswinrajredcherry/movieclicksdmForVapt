@@ -337,6 +337,14 @@ $out["movies"]=$jsnmovies;
 $out["status"]="done";  
 echo json_encode($out);
 break;
+case "rpFields":
+$rdid=$_POST["rdid"];
+$typ=$_POST["typ"];
+$val=$_POST["val"];
+$rpobj=new MysqliDb(HOST,USER,PWD,DB);
+$rpobj->where("rpd_id",$rdid);
+$rpobj->update("mv_release_plan_detail",Array($typ=>$val));
+break;
 endswitch;
 
 ?>

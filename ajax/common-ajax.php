@@ -211,6 +211,7 @@ $thobj->rawQuery($sql);
 $thobj->where("mm_id",$single["mm_id"]);	
 $thobj->where("rp_id",$rpid,"!=");	
 $thobj->where("dist_id",$single["dist_id"]);	
+$thobj->where("rp_status",9,"!=");	
 $thobj->update("mv_release_plan",["rp_status"=>0]);
 $thobj->where("rp_id",$rpid);	
 $thobj->update("mv_release_plan",["rp_status"=>1]);
@@ -234,16 +235,13 @@ if($delids){
 $thobj->where("rpd_id",$delids,"IN");	
 $thobj->delete("mv_release_plan_detail");		
 }
-//echo $thobj->getLastQuery();
-/*CODE TO UPDATE mv_mvtheatre*/
-$thobj->where("mm_id",$mmid);	
-$thobj->where("dist_id",$dist);	
-$thobj->delete("mv_mvtheatre");	
-$sql="INSERT INTO mv_mvtheatre (mv_id, th_id,dist_id,mm_id,mt_time)SELECT mv_id, th_id,dist_id,mm_id,'".date("Y-m-d H:i:s")."' FROM mv_release_plan_detail WHERE rp_id=$rpid";
-$thobj->rawQuery($sql);
+
 }else{
 $rpid=$thobj->insert("mv_release_plan",$msql);	
 }
+$thobj->where("rp_id",$rpid);
+$checkactive=$thobj->getValue("mv_release_plan","rp_status");
+//echo $thobj->getLastQuery();
 foreach ($vrmvth as $key => $mvth) {
 $mt=explode("|",$mvth);	
 $qry[]=	"($rpid,$mmid,$mt[0],$mt[1],$dist)";
@@ -252,13 +250,17 @@ $thdel[$mt[0]][]=$mt[1];
 if($qry)	
 {$sql="INSERT INTO mv_release_plan_detail (rp_id,mm_id,th_id,mv_id,dist_id) VALUES ".implode(",",$qry)."ON DUPLICATE KEY UPDATE mm_id=VALUES(mm_id)";
 $thobj->rawQuery($sql);}
-/*if($delids){
+if($checkactive==1)
+{if($delids){
 $thobj->where("mt_id",$delids,"IN");	
 $thobj->delete("mv_mvtheatre");	
 }
-if($qry)	
-{$sql="INSERT INTO mv_mvtheatre (mm_id,th_id,mv_id,dist_id,mt_time) VALUES ".implode(",",$qry)."ON DUPLICATE KEY UPDATE mt_time=VALUES(mt_time),mm_id=VALUES(mm_id)";
-$thobj->rawQuery($sql);}*/
+//echo $checkactive;exit;
+$sql="INSERT INTO mv_mvtheatre (mm_id,th_id,mv_id,dist_id,mt_time) SELECT mm_id, th_id,mv_id,dist_id,'".date("Y-m-d H:i:s")."' FROM mv_release_plan_detail rpd WHERE rp_id=$rpid ON DUPLICATE KEY UPDATE mt_time='".date("Y-m-d H:i:s")."'";
+//$out["qry"]=$sql;	
+$thobj->rawQuery($sql);
+//echo $sql;
+}
 //$out["qry"]=$sql;	
 
 if($thobj->getLastError())

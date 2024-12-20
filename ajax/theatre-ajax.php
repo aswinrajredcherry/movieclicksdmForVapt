@@ -274,7 +274,7 @@ switch ($action):
 		if ($_SESSION['UTYPE'] != 8) {
 			$joinqry = " JOIN mv_usertheatre ut ON ut.th_id=th.th_id AND ut.u_id='$_SESSION[LOGGED]'";
 		}
-		$collrptarr = "SELECT mv.mv_title,mv.mv_lang,mv.mv_3d,COUNT(DISTINCT sh.sh_id) AS cnt,th.th_sname,ds.dst_name as th_district,th.th_town,th.th_zone,mz.zn_name FROM mv_mvtheatre mth JOIN mv_theatre th ON th.th_id=mth.th_id JOIN mv_zone mz ON mz.zn_id = th.th_zone  LEFT JOIN mv_movie mv ON mv.mv_id=mth.mv_id  LEFT JOIN mv_show sh ON th.th_id=sh.th_id AND sh.mv_id=mth.mv_id AND sh.sh_ftime LIKE '$date%' LEFT JOIN mv_ticket td ON td.sh_id=sh.sh_id  $joinqry JOIN  mv_district ds ON ds.dst_id = th.th_district $mvqry  GROUP BY th.th_id,mv.mv_title,th.th_sname,th.th_district,th.th_town,th.th_zone  HAVING cnt<4  ORDER BY cnt,mz.zn_id  ASC";
+		$collrptarr = "SELECT mv.mv_title,mv.mv_lang,mv.mv_3d,COUNT(DISTINCT sh.sh_id) AS cnt,th.th_sname,ds.dst_name as th_district,th.th_town,th.th_zone,mz.zn_name FROM mv_mvtheatre mth JOIN mv_theatre th ON th.th_id=mth.th_id JOIN mv_zone mz ON mz.zn_id = th.th_zone  LEFT JOIN mv_movie mv ON mv.mv_id=mth.mv_id  LEFT JOIN mv_show sh ON th.th_id=sh.th_id AND sh.mv_id=mth.mv_id AND sh.sh_ftime LIKE '$date%' LEFT JOIN mv_ticket td ON td.sh_id=sh.sh_id  $joinqry JOIN  mv_district ds ON ds.dst_id = th.th_district $mvqry  GROUP BY th.th_id,mv.mv_title,th.th_sname,th.th_district,th.th_town,th.th_zone  HAVING cnt<20  ORDER BY cnt,mz.zn_id  ASC";
 		$pending = $dcobj->rawQuery($collrptarr);
 		// echo $dcobj->getLastQuery();
 

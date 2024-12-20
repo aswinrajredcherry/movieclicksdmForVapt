@@ -55,7 +55,7 @@ $('#tblDcm').DataTable({
 "aaSorting": []
 });    
 
-selbox=$("<select class='form-control input-sm' name='version' id='version'>");
+/*selbox=$("<select class='form-control input-sm' name='version' id='version'>");
 if(Object.keys(mvr).length>1){
 $("<option value=''>").html("All Versions").appendTo(selbox);}
 $(mvr).each(function(key,itm){
@@ -63,7 +63,7 @@ $("<option value='"+itm.id+"'>").html(itm.version).appendTo(selbox);
 });
 $("#tblDcm_filter").append(selbox);
 $(selbox).val(<?php echo $version?>);
-$("#pageHead").html($(selbox).find("option:selected").html());
+$("#pageHead").html($(selbox).find("option:selected").html());*/
 });  
 </script>
 <!-- Content Wrapper. Contains page content -->
@@ -120,11 +120,11 @@ if($_SESSION['UTYPE']!=8){
 }
 $mvsql=$version?"mv.mv_id='$version'":"mv.mv_id IN(".implode(",", $mvidar).")";
 $collrptarr="SELECT mv.mv_title, SUM(cl.cl_count) AS occ, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS admin,SUM(dm.dm_bata+dm.dm_kfc) as exp,
-COUNT(sh.sh_id) as scnt,SUM(td_cnt*td_total) AS ttl,MAX(sh.sh_date)AS sh_date,th.th_sname,th.th_user,ds.dst_name as th_district,MAX(td_id) AS td_id,dm.dm_percent,dm.dm_bata,dm.dm_kfc,dm.dm_id,dm.dist_id,th.th_id,mv.mv_id,mv.dist_id as distributeId,th.th_zone,dp.amount, mz.zn_name FROM mv_ticket td  JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id JOIN mv_class cl ON cl.cl_id=td.cl_id JOIN mv_theatre th ON th.th_id=td.th_id LEFT JOIN mv_dcrmaster dm on dm.dist_id = td.dist_id AND td.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date AND sh.th_id=dm.th_id JOIN mv_zone mz ON mz.zn_id = th.th_zone JOIN  mv_district ds ON ds.dst_id = th.th_district LEFT JOIN (SELECT SUM(amount) as amount,th_id,mv_id FROM mv_dist_payment GROUP BY th_id) as dp ON dp.th_id = th.th_id AND dp.mv_id = mv.mv_id $joinqry   WHERE  $mvsql  GROUP BY dm.dm_date,dm.dm_percent,th.th_id,mv.mv_id ORDER BY mz.zn_id,ds.dst_id ASC";
+COUNT(sh.sh_id) as scnt,SUM(td_cnt*td_total) AS ttl,MAX(sh.sh_date)AS sh_date,th.th_sname,th.th_user,ds.dst_name as th_district,MAX(td_id) AS td_id,dm.dm_percent,dm.dm_bata,dm.dm_kfc,dm.dm_id,IF(dm.dist_id IS NULL,'$_SESSION[DIST]',dm.dist_id) AS dist_id,th.th_id,mv.mm_id,mv.mv_id,th.th_zone,dp.amount, mz.zn_name FROM mv_ticket td  JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id JOIN mv_class cl ON cl.cl_id=td.cl_id JOIN   mv_theatre th ON th.th_id=td.th_id  LEFT JOIN mv_dcrmaster dm on dm.dist_id = td.dist_id AND td.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date AND sh.th_id=dm.th_id JOIN mv_zone mz ON mz.zn_id = th.th_zone JOIN  mv_district ds ON ds.dst_id = th.th_district LEFT JOIN (SELECT SUM(amount) as amount,th_id,mv_id FROM mv_dist_payment GROUP BY th_id) as dp ON dp.th_id = th.th_id AND dp.mv_id = mv.mm_id $joinqry   WHERE  $mvsql  GROUP BY dm.dm_date,dm.dm_percent,th.th_id,mv.mm_id ORDER BY mz.zn_id,ds.dst_id ASC";
 //AND th.th_id=105
 //ini_set("display_errors", 1);
 $dcollrpt=$dcobj->rawQuery($collrptarr);
-// echo $dcobj->getLastQuery();
+//echo $dcobj->getLastQuery();
 // testing
   ?>
 <div class="row">
@@ -134,7 +134,7 @@ $dcollrpt=$dcobj->rawQuery($collrptarr);
 <div class=" col-md-4" >
 <div id="dtpage"></div>
 <br>  
-<h3 id="pageHead"></h3>  
+<h3 ><span id="pageHead"></span></h3>  
 </div>
 <?php if($dcobj->count){?>
 <div id="tblWrpr" class="table-responsive col-md-12"> 
@@ -167,7 +167,7 @@ $countar[$colrpt["th_id"]]+=$colrpt["cnt"];
 $netar[$colrpt["th_id"]]+=$net;
 $grsar[$colrpt["th_id"]]+=$colrpt["ttl"];
 $share[$colrpt["th_id"]]+=$net*$colrpt["dm_percent"]/100;
-$theatres[$colrpt["th_id"]]=Array("zone"=>$colrpt["zn_name"],"dist"=>$colrpt["th_district"],"name"=>$colrpt["th_sname"],"amount"=>$colrpt["amount"],"dist_id"=>$colrpt["distributeId"],"mvid"=>$colrpt["mv_id"]);
+$theatres[$colrpt["th_id"]]=Array("zone"=>$colrpt["zn_name"],"dist"=>$colrpt["th_district"],"name"=>$colrpt["th_sname"],"amount"=>$colrpt["amount"],"dist_id"=>$colrpt["dist_id"],"mvid"=>$colrpt["mm_id"]);
 endforeach;
 //print_r($theatres);exit;
 foreach($theatres as $id=>$th):
@@ -182,7 +182,7 @@ $counter++;?>
 <td><?php echo number_format($grsar[$id],2);?></td>
 <td><?php echo IND_money_format(round($share[$id],2));?></td>
 <td><?php echo "<a href='#' class='openModal' data-thid='$id' data-mvid='$th[mvid]'>".IND_money_format(round($th['amount']),2)."</a>"?></td> 
-<td><?php echo IND_money_format(round($share[$id]-$th["amount"]),2);?></td> 
+<td><?php echo number_format(round($share[$id]-$th["amount"]),2);?></td> 
  <td><?php echo "<a class='btn btn-sm btn-success modlOpener' data-thid='$id' data-mv_id='$th[mvid]' data-dist_id='$th[dist_id]' >Pay Now</a> ";?></td>
 </tr>
 <?php endforeach;?>
@@ -290,7 +290,7 @@ echo $disbtn?"":"<button type='button' id='btnExcel' onclick='exportThis()' clas
        
       <table class="table table-bordered table-hover table-striped">
   <thead class="thead-dark">
-    <tr style="background-color: #428bca;color: white;">
+    <tr>
       <th scope="col">#</th>
       <th scope="col">Date</th>
       <th scope="col">Amount</th>
@@ -310,7 +310,7 @@ echo $disbtn?"":"<button type='button' id='btnExcel' onclick='exportThis()' clas
 
   </div>
   <div class="modal-footer">
-     <button type="button" class="btn btn-warning" id="paysave">Save</button>
+     <button type="button" class="btn btn-success" id="paysave">Confirm</button>
         <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
       </div>
       </div>
@@ -379,7 +379,7 @@ $("#dispWrp").html("");
             $("<td>").html(pdate).appendTo(tr);
             $("<td>").html(amt).appendTo(tr);
             $("<td>").html(note).appendTo(tr);
-            $("<td>").html("<button type='submit' id='paydelete' class='btn btn-danger' data-pt="+elm.dp_id+">Delete</button>").appendTo(tr);
+            $("<td>").html("<button type='submit' id='paydelete' class='btn btn-danger' data-pt="+elm.dp_id+"><i class='fa fa-trash'></i></button>").appendTo(tr);
 });
 if(jsnresp.data.length){
 $("#mdlPayDetail").modal("show");}

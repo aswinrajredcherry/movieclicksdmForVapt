@@ -199,9 +199,9 @@ $versql="AND mv.mv_id IN($version)";
 }else{
 $versql="AND mv.mv_id IN(".implode(",", $mvidar).")";
 }
-$collrptarr="SELECT mv.mv_title,mv.mv_lang,mv.mv_3d, COUNT(DISTINCT sh.sh_id) as shcnt, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS admn,SUM(dm.dm_bata+dm.dm_kfc) as exp,
-COUNT(DISTINCT sh.sh_id) as scnt,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,MAX(sh.sh_date)AS sh_date,th.th_sname,th.th_user,ds.dst_name as th_district,MAX(td_id) AS td_id,dm.dm_percent,dm.dm_file,dm.dm_bata,dm.dm_kfc,dm.dm_id,dm.dist_id,th.th_id,mv.mv_id,th.th_zone,mz.zn_name FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id  JOIN mv_class cl ON cl.cl_id=td.cl_id JOIN mv_theatre th ON th.th_id=td.th_id LEFT JOIN  mv_dcrmaster dm on dm.th_id=th.th_id AND mv.mv_id=dm.mv_id AND dm.dm_date LIKE '$date%' $joinqry JOIN mv_zone mz ON mz.zn_id = th.th_zone JOIN  mv_district ds ON ds.dst_id = th.th_district WHERE  sh.sh_ftime LIKE '$date%'  $versql GROUP BY sh.th_id,th.th_zone,th.th_sname,th.th_district,th.th_id,dm.dm_percent,dm.dm_bata,dm.dm_id,mv.mv_id ORDER BY  mz.zn_id,th.th_district ASC";
-//
+
+$collrptarr="SELECT mv.mv_title,mv.mv_lang,mv.mv_3d, COUNT(DISTINCT sh.sh_id) as shcnt, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS admn, COUNT(DISTINCT sh.sh_id) as scnt,SUM(td_cnt*td_total) AS ttl,th.th_zone,mz.zn_name,th.th_sname,ds.dst_name as th_district,dm.exp,dm.dm_percent FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id JOIN mv_class cl ON cl.cl_id=td.cl_id JOIN mv_theatre th ON th.th_id=td.th_id JOIN mv_zone mz ON mz.zn_id = th.th_zone JOIN mv_district ds ON ds.dst_id = th.th_district LEFT JOIN (SELECT SUM(dm_bata+dm_kfc) as exp,th_id,mv_id,dm_percent FROM mv_dcrmaster WHERE dm_date LIKE '$date%' GROUP BY dm_id) dm ON dm.th_id=th.th_id AND mv.mv_id=dm.mv_id WHERE sh.sh_ftime LIKE '$date%'  $versql GROUP BY sh.th_id,th.th_zone,th.th_sname,th.th_district,th.th_id,mv.mv_id ORDER BY mz.zn_id,th.th_district ASC";
+//echo $collrptarr;
 $dcollrpt=$dcobj->rawQuery($collrptarr);
 
 // echo $collrptarr;
@@ -243,11 +243,7 @@ $grttl=0; $oftkt=0;$ttlnet=0;$ttlgst=0;
 $onttl=0;$ontkt=0;
 foreach($dcollrpt as $colrpt):
 $counter++;
-$oftkt+=$colrpt["cnt"];
-$ttlnet+=$colrpt["net"];
-$ttlgst+=$colrpt["gst"];
-$grttl+=$colrpt["ttl"];
-$net=$colrpt["admn"]-($colrpt["exp"]/$colrpt["scnt"]);
+$net=$colrpt["admn"]-($colrpt["exp"]);
 $share=$net*$colrpt["dm_percent"]/100;
 ?>
 <tr>
@@ -260,7 +256,6 @@ $share=$net*$colrpt["dm_percent"]/100;
 <td><?php echo $colrpt["shcnt"];?></td>
 <td><?php echo $colrpt["cnt"];?></td>
 <td><?php echo number_format($net,2);?></td>
-
 <td><?php echo number_format($colrpt["ttl"],2);?></td>
 <td><?php echo $colrpt["dm_percent"];?></td>
 <td><?php echo $colrpt["dm_percent"]?IND_money_format(round($share,2)):"Nil";?></td>

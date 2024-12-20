@@ -105,30 +105,24 @@ font-size: 9px;
 if($_COOKIE["movieid"]){
 $dashbj->where("mm_id",$_COOKIE["movieid"]);
 $mvidar=$dashbj->getValue("mv_movie","mv_id",null);
-//print_r($mvidar);
 $dashbj->where("sh.sh_date",date("Y-m-d"));
 if($_SESSION['UTYPE']!=8){
 $dashbj->join("mv_usertheatre ut","ut.th_id=sh.th_id AND ut.u_id='$_SESSION[LOGGED]'");
 }
-
 $dashbj->where("sh.mv_id",$mvidar,"IN");
 $dashbj->join("mv_movie mv","mv.mv_id=sh.mv_id");
-$dashbj->join("mv_mmdistributor md","md.mm_id=mv.mm_id");
+//$dashbj->join("mv_mmdistributor md","md.mm_id=mv.mm_id");
 $shcnt=$dashbj->getValue("mv_show sh","COUNT(sh.sh_id)");
-//echo $dashbj->getLastQuery();
-
 echo $shcnt?$shcnt:"--";}
             ?></h4>
               <h4>Overall : <?php 
 if($_COOKIE["movieid"]){if($_SESSION['UTYPE']!=8){
 $dashbj->join("mv_usertheatre ut","ut.th_id=sh.th_id AND ut.u_id='$_SESSION[LOGGED]'");
 }
-
 $dashbj->where("sh.mv_id",$mvidar,"IN");
 $dashbj->join("mv_movie mv","mv.mv_id=sh.mv_id");
-$dashbj->join("mv_mmdistributor md","md.mm_id=mv.mm_id");
+//$dashbj->join("mv_mmdistributor md","md.mm_id=mv.mm_id");
 $shcnt=$dashbj->getValue("mv_show sh","COUNT(sh.sh_id)");
-//echo $dashbj->getLastQuery();
 echo $shcnt?$shcnt:"--";}
             ?></h4>
           </a>
@@ -528,7 +522,7 @@ $totshr+=$wksh;
  } ?> 
 <tr>
     <th colspan="3">Total</th>
-    <th ><?php echo IND_money_format(round($totshocnt,2))."L"?></th>
+    <th ><?php echo IND_money_format(round($totshocnt,2))?></th>
     <th ><?php echo IND_money_format(round($totaudcnt,2))."L"?></th>
     <th ><?php echo IND_money_format(round($totgrs,2))."L"?></th>
     <th ><?php echo IND_money_format(round($gtotnet,2))."L"?></th>

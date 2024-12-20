@@ -207,7 +207,7 @@ $chartobj->join("mv_usertheatre ut","ut.th_id=td.th_id AND ut.u_id='$_SESSION[LO
 if($version){
 $chartobj->where("td.mv_id",$version);
 }
-$chartobj->orderBy("dm.dm_id,sh.sh_date");
+$chartobj->orderBy("sh.sh_date","ASC");
 $chartobj->groupBy("dm_date,sh_date,td.th_id,td.mv_id,dm_percent");
 $chartobj->join("mv_show sh","sh.sh_id = td.sh_id");
 $chartobj->join("mv_class cl","cl.cl_id = td.cl_id AND cl.sc_id=sh.sc_id");
@@ -215,8 +215,8 @@ $chartobj->join("mv_class cl","cl.cl_id = td.cl_id AND cl.sc_id=sh.sc_id");
 $chartobj->join("mv_dcrmaster dm","dm.dist_id = td.dist_id AND td.mv_id=dm.mv_id AND sh.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date AND sh.th_id=dm.th_id","LEFT");
 $shreslt=$chartobj->get("mv_ticket td",null,"td.th_id,COUNT(sh.sh_id) as scnt,COUNT(DISTINCT sh.sc_id) as sccnt,SUM(cl.cl_count) as cnt,COUNT(DISTINCT sh.th_id) as thcnt,SUM(td.td_cnt) AS aud,ROUND(SUM(td.td_total*td.td_cnt),2) AS gross,ROUND(SUM((td.td_admin*td.td_cnt)),2) AS net,SUM(IF(dm.dm_id IS NULL,0,dm.dm_bata+dm.dm_kfc)) AS totot,IF(dm.dm_percent IS NULL,0,dm.dm_percent) AS dm_percent,IF(dm.dm_date IS NULL,sh.sh_date,dm.dm_date) AS dm_date");
 //echo $chartobj->getLastQuery();
-$showocc=true;
 foreach($shreslt as $shr){
+
 $net=$shr["net"];
 $scnt=$shr["scnt"];
 $otamt=$shr["scnt"]?$shr["totot"]/$shr["scnt"]:$shr["totot"];
@@ -229,7 +229,7 @@ $dtaud[$shr["dm_date"]]+=($shr["aud"]);
 $dtnet[$shr["dm_date"]]+=($net-$otamt);
 $share[$shr["dm_date"]]+=(($net-$otamt)*($prc/100));
 if($shr["cnt"]<=0){
- $showocc=false;   
+ $showocc[$shr["dm_date"]]++;   
 }
 }
 
@@ -278,7 +278,7 @@ $shr=$sh;///100000;
 <td><?php echo $dtaud[$index]?></td>
 <td><?php echo IND_money_format(round($net,2));//." L";?></td>
 <td><?php echo IND_money_format(round($shr,2));//." L";?></td>
-<td><?php echo  $showocc ?  number_format(($dtaud[$index]/$dtcnt[$index])*100) . " %":"<div style='color:red;font-weight:bolder;text-align:center;'>Nil</div>"; ?></td>
+<td><?php echo  !$showocc[$index] ?  number_format(($dtaud[$index]/$dtcnt[$index])*100) . " %":"<div style='color:red;font-weight:bolder;text-align:center;'>Nil</div>"; ?></td>
 </tr>
 <?php endforeach;?>
 </tbody>

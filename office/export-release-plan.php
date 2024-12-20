@@ -29,6 +29,63 @@ head("Movieclick Distribution - Movie Distributions");
 main_nav();
 ?>
 <link rel="stylesheet" href="<?php echo ROOT?>plugins/datatables/dataTables.bootstrap.css">
+<style type="text/css">
+  .input-td {
+  padding: 0px !important;
+}
+.input-td input {
+  width: 100%;
+  height: 100%;
+  border: 1px solid #ccc;
+  padding: 7px 10px;
+}
+.inputcontainer {
+  position: relative;
+}
+.icon-container {
+  position: absolute;
+  right: 0px;
+  bottom:0px;
+}
+.loader {
+  position: relative;
+  height: 20px;
+  width: 20px;
+  display: inline-block;
+  animation: around 5.4s infinite;
+}
+
+@keyframes around {
+  0% {
+    transform: rotate(0deg)
+  }
+  100% {
+    transform: rotate(360deg)
+  }
+}
+
+.loader::after, .loader::before {
+  content: "";
+  background: white;
+  position: absolute;
+  display: inline-block;
+  width: 100%;
+  height: 100%;
+  border-width: 2px;
+  border-color: #333 #333 transparent transparent;
+  border-style: solid;
+  border-radius: 20px;
+  box-sizing: border-box;
+  top: 0;
+  left: 0;
+  animation: around 0.7s ease-in-out infinite;
+}
+
+.loader::after {
+  animation: around 0.7s ease-in-out 0.1s infinite;
+  background: transparent;
+}
+</style>
 <script src="<?php echo ROOT?>plugins/datatables/jquery.dataTables.min.js"></script>
 <script src="<?php echo ROOT?>plugins/datatables/dataTables.bootstrap.min.js"></script>
 <script>
@@ -62,19 +119,27 @@ main_nav();
   $("<th>").html("Sl. No").appendTo(hdrw);
   $("<th>").html("Theatre").appendTo(hdrw);
   $("<th>").html("Town").appendTo(hdrw);
+  $("<th>").html("Zone").appendTo(hdrw);
   $("<th>").html("Integrator").appendTo(hdrw);
   $("<th>").html("Version").appendTo(hdrw);
-  $("<th>").html("Zone").appendTo(hdrw);
+  $("<th>").html("Terms (%)").appendTo(hdrw);
+  $("<th>").html("No.of Shows").appendTo(hdrw);
+  $("<th>").html("Show Times").appendTo(hdrw);
   tbdy=$("<tbody>").appendTo(tbl);
   $.each(curdata,function(key,item){
 tr=$("<tr>").appendTo(tbdy);
+id=$(item[6]).data("id");
 $("<td>").html(item[0]).appendTo(tr);
 $("<td>").html(item[1]).appendTo(tr);
 $("<td>").html(item[2]).appendTo(tr);
 $("<td>").html(item[3]).appendTo(tr);
 $("<td>").html(item[4]).appendTo(tr);
 $("<td>").html(item[5]).appendTo(tr);
+$("<td>").html($("#trm"+id).val()).appendTo(tr);
+$("<td>").html($("#shcnt"+id).val()).appendTo(tr);
+$("<td>").html($("#shtm"+id).val()).appendTo(tr);
   });
+  //return false;
   var uri = 'data:application/vnd.ms-excel;base64,',
             template = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"  xmlns="http://www.w3.org/TR/REC-html40"><head> <!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets> <x:ExcelWorksheet><x:Name>{worksheet}</x:Name> <x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions> </x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook> </xml><![endif]--></head><body> <table>{table}</table><div style="text-align:center"><h4>Solution by <span style="color:red;"> MovieClicks</span></h4></div><div style="text-align:center"><small>Powered by Integrated Redcherry Solutions</small></div></body></html>',  
 
@@ -92,12 +157,41 @@ $("<td>").html(item[5]).appendTo(tr);
         })
 
 /*EXPORT TO EXCEL ENDS*/ 
+  $(document).on("blur",".ajaxInput",function(e){
+    postValue(this);
+  });
+  $(document).on('keyup', ".ajaxInput",function (e) {
+    if (e.key === 'Enter' || e.keyCode === 13) {
+      $(e.currentTarget).blur();
+        //postValue(e.currentTarget);
+    }
+});
+  function postValue(inp){
+id=$(inp).data("id");
+oldval=$(inp).data("old");
+typ=$(inp).data("type");
+val=$(inp).val();
+if(oldval!=val){
+  $(inp).closest("td").find(".inputcontainer").remove();
+  loader='<div class="inputcontainer"><div class="icon-container"><i class="loader"></i></div></div>';
+  $(inp).closest("td").append(loader);
+  $.ajax({
+      url: '<?php echo ROOT?>ajax/rep-ajax.php',
+      type: 'POST',
+      data: {"action": 'rpFields',"rdid":id,"typ":typ,"val":val},
+    })
+    .done(function(response) {
+      $(inp).closest("td").find(".inputcontainer").remove();
+      $(inp).data("old",val);
+    })
+  }
+}
 </script>
 <!-- Content Wrapper. Contains page content -->
   <div class="content-wrapper">
     <!-- Content Header (Page header) -->
     <section class="content-header">
-      <h1 id="pgHead"> <?php echo $rpname?:"Release Plan for $moviename By $distname"?></h1>
+      <h1 id="pgHead"><?php echo $rpname?></h1>
       <ol class="breadcrumb">
         <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
         <li class="active">Release Plan</li>
@@ -125,7 +219,7 @@ $("<td>").html(item[5]).appendTo(tr);
                 $movobj->join("mv_release_plan_detail rd","rd.th_id=th.th_id");
                 $movobj->join("mv_zone zn","zn.zn_id=th.th_zone");
               $movobj->join("mv_screen sc","sc.th_id=th.th_id AND sc.sc_status!=9");
-                $tharray=$movobj->get("mv_theatre th",null,"th.th_id,th.th_sname,th.th_town,zn.zn_name,rd.mv_id,GROUP_CONCAT(DISTINCT sc.sc_digital) AS intg");
+                $tharray=$movobj->get("mv_theatre th",null,"rd.rpd_id,th.th_id,th.th_sname,th.th_town,zn.zn_name,rd.mv_id,GROUP_CONCAT(DISTINCT sc.sc_digital) AS intg,rd.rp_terms,rd.rp_shcount,rd.rp_shtime");
               }else{
               $movobj->groupBy("mt.th_id,mt.mv_id");
               $movobj->orderBy("th.th_zone,th.th_town,th.th_sname","ASC");
@@ -144,9 +238,12 @@ $("<td>").html(item[5]).appendTo(tr);
                   <th width="2%">Si NO</th>
                   <th width="20%">Theatre</th>
                   <th width="10%">Town</th>
-                  <th>Integrator</th>
-                  <th>Version</th>
                   <th width="10%">Zone</th>
+                  <th width="5%">Integrator</th>
+                  <th width="10%">Version</th>
+                  <th width="5%">Terms (%)</th>
+                  <th width="5%">No.of Shows</th>
+                  <th width="20%">Show Times</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -158,9 +255,13 @@ $("<td>").html(item[5]).appendTo(tr);
                   <td><?php echo $key+1;?></td>
                   <td><?php echo $th["th_sname"]?></td>
                   <td><?php echo $th["th_town"]?></td>
+                  <td><?php echo $th["zn_name"]?></td>
                   <td><?php echo $th["intg"]?></td>
                   <td><?php echo $vrstr[$th["mv_id"]]?></td>
-                  <td><?php echo $th["zn_name"]?></td>
+                  <td class="input-td"><input type="text" class="ajaxInput" id="trm<?php echo $th["rpd_id"]?>" data-id="<?php echo $th["rpd_id"]?>" data-type="rp_terms" data-old="<?php echo $th["rp_terms"]?>" value="<?php echo $th["rp_terms"]?>">
+                  </td>
+                  <td class="input-td"><input type="text" class="ajaxInput" id="shcnt<?php echo $th["rpd_id"]?>" data-id="<?php echo $th["rpd_id"]?>" data-type="rp_shcount" data-old="<?php echo $th["rp_terms"]?>" value="<?php echo $th["rp_shcount"]?>"></td>
+                  <td class="input-td"><input type="text" class="ajaxInput" id="shtm<?php echo $th["rpd_id"]?>" data-id="<?php echo $th["rpd_id"]?>" data-type="rp_shtime" data-old="<?php echo $th["rp_terms"]?>" value="<?php echo $th["rp_shtime"]?>"></td>
                 </tr>
                 <?php }?>
                 

@@ -161,7 +161,7 @@ $(btn).removeAttr("disabled").html("Update");
                                     <a class="btn bg-maroon btn-sm" data-type="movvmap" data-title="Mapping" data-toggle="modal" data-target="#delConDlg" data-delid="<?php echo $threp["md_id"]?>" ><i class="fa fa-trash-o" data-toggle="tooltip" title="Remove" data-placement = "top"></i></a><?php }?></div></td>
                 <td class='noprint'>
             <?php echo "<a class='btn btn-sm btn-success modlOpener' data-thid='$threp[th_id]' >Pay Now</a> ";?>
-            <?php echo "<a class='btn btn-sm btn-info openModal' data-thid='$threp[th_id]' data-mvid='$mvid' $viewbtn>view detalis</a>";?>
+            <?php echo "<a class='btn btn-sm btn-info openModal' data-thid='$threp[th_id]' data-mvid='$mvid' $viewbtn>View Detalis</a>";?>
 
 </td>
                 </tr>
@@ -221,7 +221,7 @@ $(btn).removeAttr("disabled").html("Update");
        
       <table class="table table-bordered table-hover table-striped">
   <thead class="thead-dark">
-    <tr style="background-color: #428bca;color: white;">
+    <tr>
       <th scope="col">#</th>
       <th scope="col">Date</th>
       <th scope="col">Amount</th>
@@ -241,7 +241,7 @@ $(btn).removeAttr("disabled").html("Update");
 
   </div>
   <div class="modal-footer">
-     <button type="button" class="btn btn-warning" id="paysave">Save</button>
+     <button type="button" class="btn btn-warning" id="paysave">Confirm</button>
         <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
       </div>
       </div>
@@ -358,7 +358,7 @@ $("#dispWrp").html("");
           jsnresp=$.parseJSON(response);
           if(jsnresp.status=="done"){
           $.each(jsnresp.data,function(index,elm){
-            amt=elm.amount;
+            amt=new Intl.NumberFormat('en-IN', { maximumSignificantDigits: 3 }).format(elm.amount,);
             note=elm.note;
             pdate=elm.payment_date;
             tr=$("<tr>").appendTo("#dispWrp");
@@ -397,6 +397,7 @@ data: {"action": 'editPaydetail',"payIds":PayIds},
     if(jsnresp.status=="done"){
 PayIds=[];     
 $("#mdlPayDetail").modal("hide");
+location.reload();
     }
 }
 catch(exp){
