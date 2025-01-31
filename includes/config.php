@@ -19,7 +19,7 @@ define("SALT", "GWZEbzroGU");
 define("GSTIN", "32ACZFS8240B1ZY");
 define("CLOSE", "+45 Minutes");
 define("SMSUSER", "a1MnzGmN10G7i9k0a7I53A");
-define("SENDEID", "MOVCLK");
+define("SENDEID", "RDCHRY");
 define("EMAIL", "spabacc1@gmail.com");
 define("TELE", "04884225555");
 define("PAN", "ACZFS8240B");
@@ -34,5 +34,5 @@ $RPCHARGE=Array("0"=>"Adm. Charge","1"=>"GST","2"=>"3D Charge","3"=>"Reservation
 
 $TICKETOPT=Array("0"=>"Normal Ticket","2"=>"Reservation");
 //,"5"=>"Free Ticket","4"=>"Telephone Reservation"
-ini_set( 'date.timezone', 'Asia/Calcutta' );
+ini_set( 'date.timezone', 'Asia/Kolkata' );
 //date_default_timezone_set('Asia/Calcutta'));

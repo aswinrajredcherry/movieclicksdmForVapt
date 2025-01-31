@@ -167,10 +167,7 @@ curl_setopt($ch, CURLOPT_CUSTOMREQUEST, "POST");
 }
 function sendSMS($mobilenos,$msgtxt,$user,$senderid,$dlt)
 {
-$ch=curl_init("http://sms.redcherrysolutions.com/api/mt/SendSMS?APIKey=$user&senderid=$senderid&EntityId=1301159021639713516&dlttemplateid=$dlt&channel=2&DCS=0&flashsms=0&number=$mobilenos&text=".urlencode($msgtxt)."&route=1");
-//&telemarketerid=1302157243747322354
-//echo "$user,$senderid,$dlt";exit;
-//echo $msgtxt;exit;
+$ch=curl_init("https://smsc.co.in/api/mt/SendSMS?APIkey=$user&senderid=$senderid&channel=2&DCS=0&flashsms=0&number=$mobilenos&text=".urlencode($msgtxt)."&route=1");
 curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
 curl_setopt($ch,CURLOPT_POST,1);
 curl_setopt($ch,CURLOPT_POSTFIELDS,"");
@@ -178,6 +175,7 @@ curl_setopt($ch, CURLOPT_RETURNTRANSFER,2);
 $data = curl_exec($ch);
     curl_close($ch);
 //print_r($data);
+return $data;   
 }
 function IND_money_format($number){     
             $decimal = (string)($number - floor($number));

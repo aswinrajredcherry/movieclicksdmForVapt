@@ -797,7 +797,16 @@ $robj=new MysqliDb(HOST,USER,PWD,DB);
 $mtid=$_POST["mtId"];
 $rids=$_POST["selRep"]?json_encode($_POST["selRep"],JSON_NUMERIC_CHECK):"[]";
 $robj->where("mt_id",$mtid);
-$robj->update("mv_mmtheatre",Array("mt_rep"=>$rids));
+$robj->update("mv_mmtheatre mm",Array("mt_rep"=>$rids));
+$robj->where("mm.mt_id",$mtid);
+$robj->join("mv_moviemaster mv","mv.mm_id=mm.mm_id");
+$robj->join("mv_theatre th","th.th_id=mm.th_id");
+$robj->join("mv_rep rp","JSON_CONTAINS(mm.mt_rep,rp.r_id)");
+$threp=$robj->get("mv_mmtheatre mm",null,"rp.r_mobile,mv.mm_title,th.th_sname");
+foreach($threp as $tr){
+$smsbdy="Dear Sir, Your are Assigned as Rep for the Movie $tr[mm_title] at $tr[th_sname] Please Enter the Show By Show Data at dm.movieclicks.in Your User name will be $tr[r_mobile] and Password 123456 -Integrated Redcherry Solutions Pvt Ltd";
+sendSMS($tr["r_mobile"],$smsbdy,SMSUSER,SENDEID,"1307173770777037733");
+}
 //echo json_encode(Array("status"=>"done"));
 break;
 endswitch;
