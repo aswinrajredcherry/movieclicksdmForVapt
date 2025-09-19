@@ -154,28 +154,28 @@ $counter=0;
 
 foreach($dcollrpt as $colrpt):
 $net=$colrpt["admin"]-($colrpt["exp"]/$colrpt["scnt"]);
-$countar[$colrpt["th_zone"]]+=$colrpt["cnt"];
+$tcountar[$colrpt["th_zone"]]+=$colrpt["cnt"];
 
-$netar[$colrpt["th_zone"]]+=$net;
-$grsar[$colrpt["th_zone"]]+=$colrpt["ttl"];
-$shcnt[$colrpt["th_zone"]]+=$colrpt["shcnt"];
-$thcnt[$colrpt["th_zone"]]+=$colrpt["thcnt"];
-$capcty[$colrpt["th_zone"]]+=$colrpt["occ"];
+$tnetar[$colrpt["th_zone"]]+=$net;
+$tgrsar[$colrpt["th_zone"]]+=$colrpt["ttl"];
+$tshcnt[$colrpt["th_zone"]]+=$colrpt["shcnt"];
+$tthcnt[$colrpt["th_zone"]]+=$colrpt["thcnt"];
+$tcapcty[$colrpt["th_zone"]]+=$colrpt["occ"];
 
 $zones[$colrpt["th_zone"]]=Array("zone"=>$colrpt["zn_name"]);
 
 endforeach;
 
 foreach($zones as $id=>$zn):
-$occpncy=($capcty[$id] == 0) ? "Nil" : (($countar[$id] / $capcty[$id]) * 100);
+$occpncy=($tcapcty[$id] == 0) ? "Nil" : (($tcountar[$id] / $tcapcty[$id]) * 100);
 
 $counter++;?>
 <tr>
 <td style="text-align: right;"><?php echo $counter?></td>
 <td><?php echo $zn["zone"]?></td>
-<td style="text-align: right;"><?php echo IND_money_format($countar[$id]);?></td>
-<td style="text-align: right;"><?php echo IND_money_format($netar[$id]);?></td>
-<td style="text-align: right;"><?php echo IND_money_format($grsar[$id]);?></td>
+<td style="text-align: right;"><?php echo IND_money_format($tcountar[$id]);?></td>
+<td style="text-align: right;"><?php echo IND_money_format($tnetar[$id]);?></td>
+<td style="text-align: right;"><?php echo IND_money_format($tgrsar[$id]);?></td>
 <td align="center"><?php echo ($occpncy == "Nil") ? "<div style='color:red;font-weight:bolder;text-align:center;'>Nil</div>" : number_format($occpncy,2)." %"; ?></td>
 
 </tr>

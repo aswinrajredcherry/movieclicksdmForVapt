@@ -226,6 +226,7 @@ Oops No Managers to display.
 <select class="form-control" name="selDist" id="selDist">
 <option value="">Select</option>
 <?php 
+$empobj->where("dist_status","9","!=");
 $dstar=$empobj->get("mv_distributor",null,"dist_id,dist_name");
 foreach ($dstar as $key => $dst) {
 echo "<option value='$dst[dist_id]'>$dst[dist_name]</option>";

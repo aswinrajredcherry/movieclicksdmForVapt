@@ -43,8 +43,7 @@ background-color: #c30001;
 <script src="<?php echo ROOT?>plugins/datatables/button.datatables.min.js"></script>
 
 <script src="<?php echo ROOT?>plugins/datatables/jquery.dataTables.min.js"></script>
-<script src="<?php echo ROOT?>plugins/datatables/dataTables.bootstrap.min.js"></script>
-
+<script src="<?php echo ROOT?>plugins/datatables/button.datatables.min.js"></script>
 <script src="<?php echo ROOT?>js/flatpickr.js"></script>
 
 <script>
@@ -74,10 +73,30 @@ otable=$('#tblDcm').DataTable({
                 columnText: function(dt, idx, title) {
                     return clmnames[idx];
                 }
-            }
+            },
+            {   className:"hide tblExcel",
+              "extend": 'excel',
+              "messageTop":"Daily Collection Report",
+              "messageBottom":"Solution by MovieClicks Powered By Integrated Redcherry Solutions",
+              exportOptions: {format: {
+body: function ( data, row, column, node ) {
+//return /*column>3 ? $(data).val():*/ data;
+if (column === 4 || column === 11 || column === 15) {
+data = $(data).html();
+}
+return data;
+}
+},modifer: {
+      page: 'all',
+      search: 'none'    }
+}
+          },
         ]
 
 });  
+$(document).on("click","#btnExcel",function(){
+      otable.button(".tblExcel").trigger();
+     })
 otable.on('order.dt search.dt', function () {
     otable.column(0, { search: 'applied', order: 'applied' }).nodes().each(function (cell, i) {
         cell.innerHTML = i + 1;
@@ -142,34 +161,7 @@ ifrm.print();
 
 
 /*EXPORT TO EXCEL*/
-$(document).on("click","#btnExcel",function(){
 
-exsinum=0;ttlamnt=0;sbttl=0;taxttl=0;grttl=0;pdttl=0;
-totsgst=0;totcgst=0;totcess=0;
-dtrw=otable.rows();
-grttl=sbttl+taxttl;
-
-tmpColDelim = String.fromCharCode(11), 
-tmpRowDelim = String.fromCharCode(0),
-colDelim = '","',
-rowDelim = '"\r\n"';
-exrow="";
-exrow='"Si.No","Zone","District","Theatre","Movie","Audience","Net","Gross","Occupancy","GST","BATA","KFC"\r\n';
-dtrw.every( function ( rowIdx, tableLoop, rowLoop ) {
-var data = this.data();
-/*expdttl=parseFloat(data.sd_qty)*parseFloat(data.kpm_uprice);
-extaxable=expdttl-(data.sgst+data.cgst+data.cess);*/
-exsinum++;
-thname=data[3].replace(/(&amp;|<([^>]+)>)/ig, " ");
-audienc=data[7].replace(/(&amp;|<([^>]+)>)/ig, " ");
-exrow+='"'+exsinum+'","'+data[1]+'","'+data[2]+'","'+thname+'","'+data[4]+'","'+data[5]+'","'+data[6]+'","'+audienc+'","'+data[8]+'","'+data[9]+'","'+data[10]+'"\r\n';
-});
-csvData = 'data:application/vnd.ms-excel;charset=utf-8,' + encodeURIComponent(exrow);
-var a=$("#exprtTag").attr({"href":csvData,"download":('daily-show-details-on-<?php echo date("d-m-Y",strtotime($date));?>').replace(/ /g, '-') + '.csv'});
-$("#exprtTag").get(0).click();
-
-});
-/*EXPORT TO EXCEL ENDS*/ 
 
 $(document).on("click",".modlOpener",function(){
 dmid=$(this).data("id");    
@@ -281,11 +273,13 @@ if($_SESSION['UTYPE']!=8){
 }
 if($version){
 $versql="AND mv.mv_id IN($version)";
+$shvrsn="AND sh.mv_id IN($version)";
 }else{
 $versql="AND mv.mv_id IN(".implode(",", $mvidar).")";
+$shvrsn="AND sh.mv_id IN(".implode(",", $mvidar).")";
 }
-$collrptarr="SELECT mv.mm_id,mv.mv_lang,mv.mv_3d,mv.mv_title, SUM(cl.cl_count) AS occ, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,COUNT(DISTINCT sh.sh_id) AS shcnt,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,MAX(sh.sh_date)AS sh_date,th.th_sname,th.th_town,th.th_user,ds.dst_name as th_district,MAX(td_id) AS td_id,dm.dm_percent,dm.dm_file,dm.dm_bata,dm.dm_kfc,dm.dm_id,dm.dist_id,th.th_id,mv.mv_id,th.th_zone,mz.zn_name FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id  JOIN mv_class cl ON cl.cl_id=td.cl_id JOIN mv_theatre th ON th.th_id=td.th_id LEFT JOIN  mv_dcrmaster dm on dm.th_id=th.th_id AND mv.mv_id=dm.mv_id AND dm.dm_date LIKE '$date%' $joinqry JOIN mv_zone mz ON mz.zn_id = th.th_zone JOIN  mv_district ds ON ds.dst_id = th.th_district WHERE  sh.sh_ftime LIKE '$date%'  $versql GROUP BY sh.th_id,th.th_zone,th.th_sname,th.th_district,th.th_id,dm.dm_percent,dm.dm_bata,dm.dm_id,mv.mv_id ORDER BY  mz.zn_id,th.th_district ASC";
- //echo $collrptarr;
+$collrptarr="SELECT IFNULL(act.actual,0)AS actual,mv.mm_id,mv.mv_lang,mv.mv_3d,mv.mv_title, SUM(cl.cl_count) AS occ, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,COUNT(DISTINCT sh.sh_id) AS shcnt,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,MAX(sh.sh_date)AS sh_date,th.th_sname,th.th_town,th.th_user,ds.dst_name as th_district,MAX(td_id) AS td_id,dm.dm_percent,dm.dm_file,dm.dm_bata,dm.dm_kfc,dm.dm_id,dm.dist_id,th.th_id,mv.mv_id,th.th_zone,mz.zn_name FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id  JOIN mv_class cl ON cl.cl_id=td.cl_id JOIN mv_theatre th ON th.th_id=td.th_id LEFT JOIN  mv_dcrmaster dm on dm.th_id=th.th_id AND mv.mv_id=dm.mv_id AND dm.dm_date LIKE '$date%' $joinqry JOIN mv_zone mz ON mz.zn_id = th.th_zone JOIN  mv_district ds ON ds.dst_id = th.th_district LEFT JOIN(SELECT COUNT(ac)AS actual,mv_id,th_id FROM (SELECT sh.mv_id,sh.th_id,COUNT(DISTINCT sh.sh_id) AS ac,SUM(td_cnt) AS cnt FROM mv_show sh JOIN mv_ticket mt ON mt.sh_id=sh.sh_id WHERE sh.sh_ftime LIKE '$date%' $shvrsn GROUP BY sh.th_id,sh.sh_id HAVING  cnt >0)  a GROUP BY th_id) act ON act.th_id=th.th_id AND act.mv_id=mv.mv_id WHERE  sh.sh_ftime LIKE '$date%'  $versql GROUP BY sh.th_id,th.th_zone,th.th_sname,th.th_district,th.th_id,dm.dm_percent,dm.dm_bata,dm.dm_id,mv.mv_id ORDER BY  mz.zn_id,th.th_district ASC";
+//echo $collrptarr;
 $dcollrpt=$dcobj->rawQuery($collrptarr);
 ?>
 <div class="row">
@@ -310,7 +304,8 @@ $dcollrpt=$dcobj->rawQuery($collrptarr);
 <th width="15%" >Theatre</th>
 <th width="15%" >Movie</th>
 <th width="10%" >Audience</th>
-<th width="10%" >Shows</th>
+<th width="10%" >Act. Shows</th>
+<th width="10%" >Sch. Shows</th>
 <th width="10%" >Net</th>
 <th width="10%" >Gross</th>
 <th width="10%" >Occupancy</th>
@@ -346,21 +341,22 @@ $grttl+=$colrpt["ttl"];
 <td><?php echo $colrpt["th_district"];?></td>
 <td><?php echo $colrpt["th_town"];?></td>
 
-<td><a href="#" style="color: black;font-weight: 600;text-decoration: underline;text-decoration-color: #c30001;" class='openModal' data-thid=<?php echo $colrpt["th_id"]?>  data-mmid=<?php echo $colrpt["mm_id"]?> data-mvid=<?php echo $colrpt["mv_id"]?> data-thname="<?php echo $colrpt["th_sname"]?>"> <?php echo $colrpt["th_sname"]?> </a></td>
+<td><a href="#" style="color: black;font-weight: 600;text-decoration: underline;text-decoration-color: #c30001;" class='data openModal' data-thid=<?php echo $colrpt["th_id"]?>  data-mmid=<?php echo $colrpt["mm_id"]?> data-mvid=<?php echo $colrpt["mv_id"]?> data-thname="<?php echo $colrpt["th_sname"]?>"> <?php echo $colrpt["th_sname"]?> </a></td>
 
 <td><?php echo $LANGAR[$colrpt["mv_lang"]]." [".$VERSIONAR[$colrpt["mv_3d"]]."]";?></td>
 <td><?php echo $colrpt["cnt"];?></td>
- <!-- <td><?php echo $colrpt["occ"];?></td> -->
+<td><?php echo $colrpt["actual"]?></td>
 <td><?php echo $colrpt["shcnt"];?></td>
 
 <td><?php echo number_format($colrpt["net"],2);?></td>
 <td><?php echo number_format($colrpt["ttl"],2);?></td> 
-<td align="center" style="background-color: <?php echo $bg_color; ?>"><?php echo ($occpncy == "Nil") ? "<div style='color:red;font-weight:bolder;text-align:center;'>Nil</div>" : number_format($occpncy)."%"; ?></td>
+<td align="center" style="background-color: <?php echo $bg_color; ?>"><?php echo ($occpncy == "Nil") ? "<div class='data' style='color:red;font-weight:bolder;text-align:center;'>Nil</div>" : "<span class='data'>".number_format($occpncy)."%</span>"; ?></td>
 <td><?php echo number_format($colrpt["gst"],2);?></td>
 <td><?php echo number_format($colrpt["dm_bata"],2);?></td>
 <td><?php echo number_format($colrpt["dm_kfc"],2);?></td>
 <td class='noprint'>
-    <?php echo $colrpt["dm_file"]?"<i class='fa fa-file fa-2x text-success'></i>":""?>
+    <?php echo $colrpt["dm_percent"]?"<strong class='data'>$colrpt[dm_percent] %</strong>":"<span></span>";?>
+    <?php echo $colrpt["dm_file"]?"<i class='fa fa-file fa-2x text-success'></i>":"<span></span>"?>
     <div class="btn-group"><a class="dropdown-toggle" href="#"  type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="font-size:1.5em;padding:10px;"><i class="fa fa-ellipsis-v" aria-hidden="true"></i></a>
   <ul role="menu" class="dropdown-menu dropleft">
       <?php echo $editperm?"<li><a class='text-success modlOpener' data-id='$colrpt[dm_id]' data-thid='$colrpt[th_id]' data-mvid='$colrpt[mv_id]' data-percent='$colrpt[dm_percent]' data-ttl='$colrpt[th_sname]' data-dist='$colrpt[dist_id]' data-kfc='$colrpt[dm_kfc]' data-bata='$colrpt[dm_bata]' >".($colrpt["dm_id"]?"Update":"Create")." DCR</a></li> ":"";
@@ -370,8 +366,10 @@ echo strstr($colrpt["dm_file"],"g")&& $colrpt["dm_file"]?"<li><a href='#' class=
 echo $colrpt["dm_file"]?"<li><a href='".ROOT."downloader?file=$colrpt[dm_file]&name=".urlencode($colrpt["th_sname"]." ".$date."-DCR")."' class='text-orange' target='_blank' >Download DCR Attachment</a></li> ":"";
 echo $delperm && $colrpt["dm_id"]?"<li><a class='text-maroon' data-type='dcr' data-title='DCR' data-toggle='modal' data-target='#delConDlg' data-delid='".$colrpt["dm_id"]."' >Delete</a></li>":"";
  ?>
-</ul></div>
-<?php echo $colrpt["dm_percent"]?"<strong>$colrpt[dm_percent] %</strong>":"";?>
+</ul>
+
+</div>
+
 </td>
 </tr>
 <?php endforeach;?>

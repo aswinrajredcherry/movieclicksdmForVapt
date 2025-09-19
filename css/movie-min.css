@@ -283,3 +283,18 @@ background-color: #8D8D8D;color: #212121; border-right:1px solid #212121;}
     color: #fff !important;
     width: 140px;
 }
+.dataTables_paginate{margin: 10px 0px !important;}
+.dataTables_paginate a{border:1px solid #ddd !important;margin: 0px !important;}
+.paginate_button.previous{margin-left:0;
+  border-top-left-radius:4px !important;
+  border-bottom-left-radius:4px !important}
+.paginate_button.next{
+ border-top-right-radius:4px !important;
+  border-bottom-right-radius:4px !important; 
+}
+
+.dataTables_paginate span .active,.dataTables_paginate span .current{z-index:3;
+  color:#fff !important;
+  cursor:default !important;
+  background:#c30001 !important;
+  border-color:#c30001 !important}

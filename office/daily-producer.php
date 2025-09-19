@@ -13,31 +13,16 @@ $version=$_GET['version'];?>
 <link rel="stylesheet" href="<?php echo ROOT?>plugins/datatables/dataTables.bootstrap.css">
 <script src="<?php echo ROOT?>plugins/datatables/jquery.dataTables.min.js"></script>
 <script src="<?php echo ROOT?>plugins/datatables/dataTables.bootstrap.min.js"></script>
+<script src="<?php echo ROOT?>plugins/datatables/button.datatables.min.js"></script>
+<link rel="stylesheet" href="<?php echo ROOT?>plugins/datatables/button-datatables.min.css">
 <script>
  var mvr={};
-  /*EXPORT TO EXCEL*/ 
-$(document).on("click","#btnExcel",function () { });
-var exportThis = (function () {  
-            var uri = 'data:application/vnd.ms-excel;base64,',
-            template = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"  xmlns="http://www.w3.org/TR/REC-html40"><head> <!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets> <x:ExcelWorksheet><x:Name>{worksheet}</x:Name> <x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions> </x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook> </xml><![endif]--></head><body> <table>{table}</table><div style="text-align:center"><h4>Solution by <span style="color:red;"> MovieClicks</span></h4></div><div style="text-align:center"><small>Powered by Integrated Redcherry Solutions</small></div></body></html>',  
-
-                base64 = function (s) {  
-                    return window.btoa(unescape(encodeURIComponent(s)))  
-                },  
-                format = function (s, c) {  
-                    return s.replace(/{(\w+)}/g, function (m, p) { return c[p]; })  
-                }  
-            return function () {  
-                var ctx = { worksheet:'producer-report'|| 'Worksheet', table: document.getElementById("tblDcm").innerHTML }  
-                window.location.href = uri + base64(format(template, ctx))  
-            }  
-        })();
-
+ 
 /*EXPORT TO EXCEL ENDS*/
 $(document).ready(function(){
   let rupee = new Intl.NumberFormat('en-IN');
 
-$('#tblDcm').DataTable({
+dtbl=$('#tblDcm').DataTable({
 "paging": true,
 "lengthChange": false,
 "searching": true,
@@ -67,42 +52,54 @@ $('#tblDcm').DataTable({
                 .data()
                 .reduce( function (a, b) {
                   return (intVal(a) + intVal(b)).toFixed(0);
-
-               
                 }, 0 );
             net = api
             .column( 7,{search:'applied', order:'applied'})
                 .data()
                 .reduce( function (a, b) {
                   return rupee.format(intVal(a) + intVal(b));
-
-               
                 }, 0 ); 
             grs = api
             .column( 8,{search:'applied', order:'applied'})
                 .data()
                 .reduce( function (a, b) {
                   return rupee.format(intVal(a) + intVal(b));
-
-               
                 }, 0 );
             share = api
             .column( 10,{search:'applied', order:'applied'})
                 .data()
                 .reduce( function (a, b) {
                     return rupee.format(intVal(a) + intVal(b));
-               
                 }, 0 );
             $( api.column( 5 ).footer()).html(shows);
             $( api.column( 6 ).footer()).html(aud);
             $( api.column( 7 ).footer()).html(net);
             $( api.column( 8 ).footer()).html(grs);
             $( api.column( 10 ).footer()).html(share);
-
-
-
-        }
+        },
+        "dom": 'Blfrtip',
+      "buttons": [
+          {   className:"hide tblExcel",
+              "extend": 'excel',
+              //"action": newexportaction,
+              "messageTop":"Daily Producer Report",
+              "messageBottom":"Solution by MovieClicks Powered By Integrated Redcherry Solutions",
+              exportOptions: {format: {
+body: function ( data, row, column, node ) {
+return /*column>3 ? $(data).val():*/ data;
+}
+},modifer: {
+      page: 'all',
+      search: 'none'    }
+}
+          },
+      ],
 });
+
+
+     $(document).on("click","#btnExcel",function(){
+      dtbl.button(".tblExcel").trigger();
+     })
 selbox=$("<select class='form-control input-sm' name='version' id='selVersion'>");
 if(Object.keys(mvr).length>1){
 $("<option value=''>").html("All Versions").appendTo(selbox);}
@@ -258,7 +255,7 @@ $share=$net*$colrpt["dm_percent"]/100;
 <td><?php echo number_format($net,2);?></td>
 <td><?php echo number_format($colrpt["ttl"],2);?></td>
 <td><?php echo $colrpt["dm_percent"];?></td>
-<td><?php echo $colrpt["dm_percent"]?IND_money_format(round($share,2)):"Nil";?></td>
+<td><?php echo $colrpt["dm_percent"]?IND_money_format(round($share,2)):"0";?></td>
 
 </tr>
 <?php endforeach;?>
@@ -286,7 +283,7 @@ Oops No Report on <?php echo date("d-m-Y",strtotime($date))?>.
 </div><br>
 <?php } 
 // echo $disbtn?"":"<button type='button' id='btnExcel' class='btn btn-success pull-right'>Export to excel</button>";
-echo $disbtn?"":"<button type='button' id='btnExcel' onclick='exportThis()' class='btn btn-success pull-right'>Export to Excel</button>";
+echo $disbtn?"":"<button type='button' id='btnExcel'  class='btn btn-success pull-right'>Export to Excel</button>";
 
 
 ?>
