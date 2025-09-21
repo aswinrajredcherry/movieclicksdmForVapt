@@ -109,13 +109,12 @@ switch ($action):
 		}
 		$cess = 3;
 		$sc = 2;
-		$chkdt = date("Y-m-d", strtotime($txtdt));
-		if ($chkdt >= "2022-01-01") {
+		 $inshdt=date("Y-m-d", strtotime($txtdt));
+		if ($inshdt >= "2022-01-01") {
 			$applyentax = true;
 		}
 
-
-		$showsql = array("th_id" => $thid, "sc_id" => $screen, "mv_id" => $movie, "sh_date" => date("Y-m-d", strtotime($txtdt)), "sh_ftime" => date("Y-m-d H:i:s", strtotime($txtdt . " " . $shtm)));
+		$showsql = array("th_id" => $thid, "sc_id" => $screen, "mv_id" => $movie, "sh_date" =>$inshdt, "sh_ftime" => date("Y-m-d H:i:s", strtotime($txtdt . " " . $shtm)));
 		$shid = $thobj->insert("mv_show", $showsql);
 		foreach ($clsid as $index => $cid) {
 			try {
@@ -128,8 +127,9 @@ switch ($action):
 					$rate = round(($net + $gst + $entax + $sc + $cess), 2);
 				} else {
 					$rate = $admins[$index] ? $admins[$index] : 0;
-					if ($rate <= 112 && $rate > 0) {
-						$rtclc = $rate / 1.12;
+					$gstper=$inshdt>="2025-09-22"?1.05:1.12;
+					if ($rate <= 105 && $rate > 0) {
+						$rtclc = $rate / $gstper;
 					} else {
 						$rtclc = $rate / 1.18;
 					}

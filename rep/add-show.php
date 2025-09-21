@@ -177,7 +177,7 @@ navigator.geolocation.getCurrentPosition(
   options
 );*/
 
-	$(".dp").flatpickr({dateFormat: "Y-m-d",maxDate:"today",minDate: new Date().fp_incr(-1)});
+	$(".dp").flatpickr({dateFormat: "Y-m-d",minDate: new Date().fp_incr(-1)});
   $(".tpckr").flatpickr({enableTime: true,
     noCalendar: true,
     dateFormat: "h:i K",
@@ -359,9 +359,10 @@ gst=parseFloat(ratejsn.gst);
 entax=parseFloat(ratejsn.ent);
 rate=net+gst+entax+5;}
 else{
+gstper=shdt>="2025-09-22"?1.05:1.12;
 rate=rate?parseFloat(rate):0;
-if(rate<=112 && rate>0){
-rtclc=rate/1.12;
+if(rate<=105 && rate>0){
+rtclc=rate/gstper;
 }else{
 rtclc=rate/1.18;
 }

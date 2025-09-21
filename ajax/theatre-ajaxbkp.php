@@ -122,7 +122,7 @@ foreach($clsid as $index=>$cid){
 	$rate=$admins[$index]?$admins[$index]:0;
 	$cnt=$cntar[$index]?$cntar[$index]:0;
 	if($rate<=112 && $rate>0){
-$rtclc=$rate/1.12;
+$rtclc=$rate/1.05;
 }else{
 $rtclc=$rate/1.18;
 }

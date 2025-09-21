@@ -146,14 +146,13 @@ $thobj->where("mv_id",$movie);
 $distid=$thobj->getValue("mv_mvtheatre","dist_id");
 $cess=3;
 $sc=2;
-$chkdt=date("Y-m-d",strtotime($txtdt));
-
-if($chkdt>="2022-01-01"){
+$inshdt=date("Y-m-d", strtotime($txtdt));
+if($inshdt>="2022-01-01"){
 $applyentax=true;	
 }
 
 
-$showsql=Array("u_id"=>$user,"r_id"=>$repid,"th_id"=>$thid,"sc_id"=>$screen,"mv_id"=>$movie,"sh_date"=>date("Y-m-d",strtotime($txtdt)),"sh_ftime"=>$sqlshtm);
+$showsql=Array("u_id"=>$user,"r_id"=>$repid,"th_id"=>$thid,"sc_id"=>$screen,"mv_id"=>$movie,"sh_date"=>$inshdt,"sh_ftime"=>$sqlshtm);
 if($shid){
 $thobj->where("sh_id",$shid);
 $thobj->update("mv_show",$showsql);
@@ -173,8 +172,9 @@ foreach($clsid as $index=>$cid){
 		$rate=round(($net+$gst+$entax+$sc+$cess),2);
 		}else{
 	$rate=$admins[$index]?$admins[$index]:0;
-	if($rate<=112 && $rate>0){
-$rtclc=$rate/1.12;
+	$gstper=$inshdt>="2025-09-22"?1.05:1.12;
+	if($rate<=105 && $rate>0){
+$rtclc=$rate/$gstper;
 }else{
 $rtclc=$rate/1.18;
 }
@@ -268,24 +268,9 @@ foreach($clsid as $index=>$cid){
 		$cnt=$cntar[$index]?:0;
 		$rate=$grosses[$index]?:0;
 		$rate=$cnt>0?$rate/$cnt:0;
-		/*if($rate<=112 && $rate>0){
-	$rtclc=$rate/1.12;
-	}else{
-	$rtclc=$rate/1.18;
-	}
-	
-	$gst=round($rate-$rtclc,3);*/
+		
 	$net=$nets[$index]?:0;
 	$net=$cnt>0?$net/$cnt:0;
-	/*if($applyentax){
-	if($net<=105 && $rtclc>0){
-	$ennet=($net/1.05);
-	}else{
-	$ennet=($net/1.085);
-	}
-	$entax=$net-$ennet;
-	$net=round($ennet,3);
-	}*/
 	$entax=$entaxes[$index]?:0;
 	$entax=$cnt>0?$entax/$cnt:0;
 	$gst=$rate-$net-$entax-$cess-$sc;

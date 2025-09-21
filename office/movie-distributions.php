@@ -17,7 +17,8 @@ $screen=$_GET["screen"];
       "searching": true,
       "ordering": true,
       "info": true,
-      "autoWidth": false
+      "autoWidth": false,
+      "pageLength":50
     });
 //btnMovUpdate 
 
