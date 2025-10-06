@@ -60,9 +60,10 @@ $mvobj->where("cl.sc_id",$scid);
   $classes[$sc["cl_id"]]=Array("name"=>$sc["cl_name"],"cnt"=>$sc["cl_count"],"rate"=>$sc["cl_rate"]);
   }
 $mvobj->where("sh_id",$shid);
-$tickar=$mvobj->get("mv_ticket",null,"cl_id,td_total,td_cnt");
+$tickar=$mvobj->get("mv_ticket",null,"cl_id,td_total,td_cnt,mv_id");
 foreach($tickar as $tick){
   $tickets[$tick["cl_id"]]=Array("rate"=>$tick["td_total"],"cnt"=>$tick["td_cnt"]);
+  $out["curshowmvid"]=$tick["mv_id"];
   }
 $mvobj->join("mv_mvtheatre mt","mt.mm_id=mv.mm_id AND mt.mv_id=mv.mv_id");
 $mvobj->where("mt.th_id",$thid);
@@ -172,6 +173,7 @@ foreach($clsid as $index=>$cid){
 		$rate=round(($net+$gst+$entax+$sc+$cess),2);
 		}else{
 	$rate=$admins[$index]?$admins[$index]:0;
+	$rate=round($rate,2);
 	$gstper=$inshdt>="2025-09-22"?1.05:1.12;
 	if($rate<=105 && $rate>0){
 $rtclc=$rate/$gstper;
@@ -182,7 +184,7 @@ $rtclc=$rate/1.18;
 $gst=round($rate-$rtclc,3);
 $net=round($rtclc-5,3);
 if($applyentax){
-if($net<=105 && $rtclc>0){
+if($rate<=129.8 && $rtclc>0){
 $ennet=($net/1.05);
 }else{
 $ennet=($net/1.085);
@@ -304,9 +306,10 @@ $mvobj->where("cl.sc_id",$scid);
   $classes[$sc["cl_id"]]=Array("name"=>$sc["cl_name"],"cnt"=>$sc["cl_count"],"rate"=>$sc["cl_rate"]);
   }
 $mvobj->where("sh_id",$shid);
-$tickar=$mvobj->get("mv_ticket",null,"cl_id,ROUND(td_total*td_cnt,2) AS gross,ROUND(td_admin*td_cnt,2) AS net,ROUND(td_entax*td_cnt,2) AS entax,td_cnt");
+$tickar=$mvobj->get("mv_ticket",null,"cl_id,ROUND(td_total*td_cnt,2) AS gross,ROUND(td_admin*td_cnt,2) AS net,ROUND(td_entax*td_cnt,2) AS entax,td_cnt,mv_id");
 foreach($tickar as $tick){
   $tickets[$tick["cl_id"]]=Array("gross"=>$tick["gross"],"net"=>$tick["net"],"ent"=>$tick["entax"],"cnt"=>$tick["td_cnt"]);
+  $out["curshowmvid"]=$tick["mv_id"];
   }
 $mvobj->join("mv_mvtheatre mt","mt.mm_id=mv.mm_id AND mt.mv_id=mv.mv_id");
 $mvobj->where("mt.th_id",$thid);

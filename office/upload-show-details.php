@@ -46,6 +46,7 @@ otable=$('#tblCollection').DataTable({
 "autoWidth": false,
 "pageLength": 100,
 "aaSorting": [],
+"stateSave": true,
 });    
 var rptdt="<?php echo date("d-m-Y",strtotime($date));?>";
 /*DATEPAGINATOR*/
@@ -95,12 +96,14 @@ $.ajax({
 });
 
 });
+var curshowmvid=null;
 $(document).on("click",".openModal",function(evt){
     evt.preventDefault();
     /*if(clicked){
       return false;
     }
     clicked=true;*/
+    curshowmvid=null;
     $("#pageNot,#shtime,#scname").html("");
     $("#delWrap,#cnfDel,#canDel").hide();
     isedit=false;
@@ -145,6 +148,7 @@ $(document).on("click",".openModal",function(evt){
     jsclass=jsn.classes;
     jsrate=jsn.tickets;
     jsmovies=jsn.movies;
+    curshowmvid=jsn.curshowmvid;
     if(jsn.status=="done"){
     drowClass();    
     $("#mdlShowDetail").modal("show");
@@ -212,6 +216,9 @@ if(jsmovies)
 $.each(jsmovies,function(key,movie){
   $("<option value='"+movie.id+"'>").html(movie.name).appendTo("#selMovie");
 });
+if(curshowmvid){
+ $("#selMovie").val(curshowmvid);
+}
 }
   }
 $(document).on("click","#btnConfirm",function(e){

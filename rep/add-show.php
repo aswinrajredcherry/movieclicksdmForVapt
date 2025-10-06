@@ -369,7 +369,7 @@ rtclc=rate/1.18;
 gst=rate-rtclc;
 net=rtclc-5;
 if(applyentax){
-if(net<=105 && rtclc>0){
+if(rate<=129.8 && rtclc>0){
 ennet=(net/1.05);
 }else{
 ennet=(net/1.085);

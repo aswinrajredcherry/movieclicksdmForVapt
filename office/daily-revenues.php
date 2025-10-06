@@ -82,6 +82,7 @@ otable=$('#tblCollection').DataTable({
 "info": true,
 "autoWidth": false,
 "pageLength": 100,
+"stateSave": true,
 "aaSorting": [],
 "footerCallback": function ( row, data, start, end, display ) {
             var api = this.api(), data;

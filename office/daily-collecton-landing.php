@@ -61,6 +61,7 @@ otable=$('#tblDcm').DataTable({
 "searching": true,
 "ordering": true,
 "info": true,
+"stateSave": true,
 "autoWidth": false,
 "pageLength": 100,
 "aaSorting": [],

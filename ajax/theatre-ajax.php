@@ -137,7 +137,7 @@ switch ($action):
 					$gst = round($rate - $rtclc, 3);
 					$net = round($rtclc - 5, 3);
 					if ($applyentax) {
-						if ($net <= 106 && $rtclc > 0) {
+						if ($rate<=129.8 && $rtclc > 0) {
 							$ennet = ($net / 1.05);
 						} else {
 							$ennet = ($net / 1.085);
