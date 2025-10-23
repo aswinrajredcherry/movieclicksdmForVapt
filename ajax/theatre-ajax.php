@@ -517,6 +517,66 @@ $curwkobj->join("mv_dcrmaster dm","dm.dist_id = td.dist_id AND td.mv_id=dm.mv_id
 				$out["status"] = "done";
 				echo json_encode($out);
 				break;
+case "getSoldCls":
+if(!$_SESSION["LOGGED"]){
+$out["status"]="logout";
+$out["msg"]="You are logged out please login again";
+echo json_encode($out);exit;	
+}
+$scid=$_POST["scid"];
+$shid=$_POST["shid"];
+$thid=$_POST["thid"];
+$mvobj=new MysqliDb(HOST,USER,PWD,DB);
+$mvobj->where("cl.sc_id",$scid);
+  $mvobj->where("cl.cl_status",9,"!=");
+  $scres=$mvobj->get("mv_class cl",null,"cl.sc_id,cl.cl_id,cl.cl_count,cl.cl_name,cl.cl_rate");
+  foreach($scres as $sc){
+  $classes[$sc["cl_id"]]=Array("name"=>$sc["cl_name"],"cnt"=>$sc["cl_count"],"rate"=>$sc["cl_rate"]);
+  }
+$mvobj->where("sh_id",$shid);
+$tickar=$mvobj->get("mv_ticket",null,"cl_id,td_total,td_cnt,mv_id");
+foreach($tickar as $tick){
+  $tickets[$tick["cl_id"]]=Array("rate"=>$tick["td_total"],"cnt"=>$tick["td_cnt"]);
+  $out["curshowmvid"]=$tick["mv_id"];
+  }
+$mvobj->join("mv_mvtheatre mt","mt.mm_id=mv.mm_id AND mt.mv_id=mv.mv_id");
+$mvobj->where("mt.th_id",$thid);
+$mvobj->where("mt.mm_id",$_COOKIE['movieid']);
+$mvobj->groupBy("mv.mv_id");
+$movies=$mvobj->get("mv_movie mv",null,"mv.mv_id,mv_title,mv_lang,mv_3d"); 
+foreach($movies as $mv){
+$jsnmovies[]=Array("id"=>$mv["mv_id"],"name"=>"[".$LANGAR[$mv["mv_lang"]]." ".$VERSIONAR[$mv["mv_3d"]]."] $mv[mv_title]");
+}
+
+$out["classes"]=$classes;  
+$out["tickets"]=$tickets;  
+$out["movies"]=$jsnmovies;  
+$out["status"]="done";  
+echo json_encode($out);
+break;
+
+case "getClass":
+			
+				$scid=$_POST["scid"];
+				$shid=$_POST["shid"];
+				// print_r($_POST);exit;
+				$mvobj=new MysqliDb(HOST,USER,PWD,DB);
+				$mvobj->where("cl.sc_id",$scid);
+				  $mvobj->where("cl.cl_status",9,"!=");
+				  $scres=$mvobj->get("mv_class cl",null,"cl.sc_id,cl.cl_id,cl.cl_count,cl.cl_name,cl.cl_rate");
+				  foreach($scres as $sc){
+				  $classes[$sc["cl_id"]]=Array("name"=>$sc["cl_name"],"cnt"=>$sc["cl_count"],"rate"=>$sc["cl_rate"]);
+				  }
+				$mvobj->where("sh_id",$shid);
+				$tickar=$mvobj->get("mv_ticket",null,"cl_id,td_total,td_cnt");
+				foreach($tickar as $tick){
+				  $tickets[$tick["cl_id"]]=Array("rate"=>$tick["td_total"],"cnt"=>$tick["td_cnt"]);
+				  }
+				$out["classes"]=$classes;  
+				$out["tickets"]=$tickets;  
+				$out["status"]="done";  
+				echo json_encode($out);
+				break;
 
 
 endswitch;
