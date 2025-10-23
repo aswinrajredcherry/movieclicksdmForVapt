@@ -213,7 +213,7 @@ $("#btnConfirm").show();
 }
 if(jsmovies)
 {
-$.each(jsmovies,function(key,movie){
+$.each(jsmovies,function(key,movie){ 
   $("<option value='"+movie.id+"'>").html(movie.name).appendTo("#selMovie");
 });
 if(curshowmvid){
