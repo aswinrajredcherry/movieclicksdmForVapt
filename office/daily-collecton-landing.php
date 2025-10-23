@@ -876,8 +876,8 @@ wrpr=$("<div class='row classrow'>").appendTo("#clsWrpr");
 //$("<div class='fontw col-md-12 clsdisp'>").html(cl.name).appendTo(wrpr);
 admwrp=$("<div class='col-md-6 col-xs-6 padr5'>").appendTo(wrpr);
 $('<label></label>').html("Rate : "+cl.name).appendTo(admwrp);
-curate=jsrate?jsrate[index]["rate"]:"";
-cucnt=jsrate?jsrate[index]["cnt"]:"";
+curate=jsrate&&jsrate[index]?jsrate[index]["rate"]:"";
+cucnt=jsrate&&jsrate[index]?jsrate[index]["cnt"]:"";
 if(cl.rate){
   try{
 actrate=$.parseJSON(cl.rate)[0];
