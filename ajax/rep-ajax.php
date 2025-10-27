@@ -95,9 +95,9 @@ $thobj->where("sh_ftime",$txtdt);
 $exist=$thobj->getValue("mv_show","COUNT(sh_id)");
 echo json_encode(Array("status"=>"done","exist"=>$exist));
 break;
+
 case"inputData":
 $thobj=new MysqliDb(HOST,USER,PWD,DB);
-
 $txtdt=$_POST["txtdt"];
 $shid=$_POST["shid"];
 $shtm=$_POST["txtStime"];
@@ -113,7 +113,6 @@ $entax=0;
 $thid=$_POST["selTheatre"];
 $repid=$_SESSION["RPUSER"]?:0;
 $user=$_SESSION["LOGGED"]?:0;
-
 if($clscap)
 
 {
@@ -140,7 +139,6 @@ $exist=$thobj->getValue("mv_show","COUNT(sh_id)");
 // echo $thobj->getLastQuery();exit;
 if($exist){
 echo json_encode(Array("status"=>"exist","msg"=>"Sorry show exists on same time"));
-exit;	
 }
 $thobj->where("th_id",$thid);
 $thobj->where("mv_id",$movie);
@@ -151,8 +149,6 @@ $inshdt=date("Y-m-d", strtotime($txtdt));
 if($inshdt>="2022-01-01"){
 $applyentax=true;	
 }
-
-
 $showsql=Array("u_id"=>$user,"r_id"=>$repid,"th_id"=>$thid,"sc_id"=>$screen,"mv_id"=>$movie,"sh_date"=>$inshdt,"sh_ftime"=>$sqlshtm);
 if($shid){
 $thobj->where("sh_id",$shid);
@@ -182,7 +178,7 @@ $rtclc=$rate/1.18;
 }
 
 $gst=round($rate-$rtclc,3);
-$net=round($rtclc-5,3);
+$net=round($rtclc-5,3); 
 if($applyentax){
 if($rate<=129.8 && $rtclc>0){
 $ennet=($net/1.05);
@@ -197,13 +193,12 @@ $net=round($ennet,3);
 	}catch(Exception $ex){
 echo $ex;
 	}
-	
 	$qry[]="($user,$repid,$shid,$cid,$movie,$thid,$distid,$screen,$rate,$gst,$gst,$net,$cess,$sc,$cnt,$entax)";
-}
-
 $sql="INSERT INTO  mv_ticket (u_id,r_id,sh_id,cl_id,mv_id,th_id,dist_id,sc_id,td_total,td_taxrate,td_gst,td_admin,td_cess,td_sc,td_cnt,td_entax) VALUES ".implode(",",$qry);
-// echo $sql;exit;
+	
 $thobj->rawQuery($sql);
+}
+// echo $sql;exit;
 echo json_encode(Array("status"=>"done"));
 break;
 case"inputDaily":
