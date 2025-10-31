@@ -133,11 +133,13 @@ switch ($action):
 		$thobj->where("sh_ftime", $sqlshtm);
 		if ($shid) {
 			$thobj->where("sh_id", $shid, "!=");
+
 		}
 		$exist = $thobj->getValue("mv_show","COUNT(sh_id)");
 		// echo $thobj->getLastQuery();exit;
 		if ($exist) {
 			echo json_encode(array("status" => "exist", "msg" => "Sorry show exists on same time"));
+			exit;
 		}
 		$thobj->where("th_id", $thid);
 		$thobj->where("mv_id", $movie);
@@ -196,6 +198,7 @@ switch ($action):
 		$sql = "INSERT INTO  mv_ticket (u_id,r_id,sh_id,cl_id,mv_id,th_id,dist_id,sc_id,td_total,td_taxrate,td_gst,td_admin,td_cess,td_sc,td_cnt,td_entax) VALUES " . implode(",", $qry);
 			$thobj->rawQuery($sql);
 		echo json_encode(array("status" => "done"));
+
 		break;
 	case "inputDaily":
 		$thobj = new MysqliDb(HOST, USER, PWD, DB);

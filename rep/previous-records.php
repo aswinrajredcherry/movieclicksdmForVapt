@@ -164,7 +164,7 @@ $yestday = date("Y-m-d", strtotime("- 1 Day"));
         <input type="hidden" name="selTheatre" id="selTheatre">
         <input type="hidden" name="selScreen" id="selScreen">
         <input type="hidden" name="selMovie" id="mvid">
-        <input type="hidden" name="txtdt" id="txtdt" value="<?php echo $date ?>">
+        <input type="hidden" name="txtdt" id="txtdt">
         <div class="modal-body">
           <div class="col-xs-12 text-left ">
             <div class="row">
@@ -330,7 +330,6 @@ $yestday = date("Y-m-d", strtotime("- 1 Day"));
     curshowmvid = null;
     $("#EditpageNot,#shtime,#scname").html("");
     $("#delWrap,#cnfDel,#canDel").hide();
-    $("#shdate").html($(this).data("shdt"));
     shid = $(this).data("id");
     thname = $(this).data("thnm");
     scname = $(this).data("screen");
@@ -339,7 +338,10 @@ $yestday = date("Y-m-d", strtotime("- 1 Day"));
     thid = $(this).data("thid");
     stime = $(this).data("time");
     mvid=$(this).data("mvid");
+    shdt=$(this).data("shdt");
     $("#delWrap,#btnDel").show();
+    $("#shdate").html(shdt);
+
     $("#mdlEditShowLabel").html(thname);
     $("#shid").val(shid);
     $("#selTheatre").val(thid);
@@ -347,6 +349,10 @@ $yestday = date("Y-m-d", strtotime("- 1 Day"));
     $("#txtStime").val(stime);
     $("#movieName").html(mvttl);
     $("#mvid").val(mvid);
+    $("#txtdt").val(shdt);
+
+    
+
 
 
     $("#scrname").html(scname);
@@ -365,7 +371,7 @@ $yestday = date("Y-m-d", strtotime("- 1 Day"));
         try {
           jsn = $.parseJSON(resposne);
           if (jsn.status == 'logout') {
-            $("<div style='clear:both' class='alert alert-danger'>").html(jsn.msg).appendTo("#EditpageNot");
+            $("<div style='clear:both' class='alert alert-danger'>").html(jsn.msg).appendTo("#pageNot");
             return false;
           }
           jsclass = jsn.classes;
@@ -431,9 +437,10 @@ $yestday = date("Y-m-d", strtotime("- 1 Day"));
 
       });
       $("#btnConfirm").show();
+
       $(document).on("click", "#btnConfirm", function(e) {
         e.preventDefault();
-        $("#pageNot").html("");
+        $("#EditpageNot").html("");
         btn = $(this);
         btn.attr("disabled", "disabled").html("Please wait..");
         $.ajax({
@@ -445,19 +452,19 @@ $yestday = date("Y-m-d", strtotime("- 1 Day"));
             btn.removeAttr("disabled").html("Save");
             jsnresp = $.parseJSON(response);
             if (jsnresp.status == 'done') {
-              $("<div style='clear:both' class='alert alert-success'>").html("Show details submitted succesfully").appendTo("#pageNot");
+              $("<div style='clear:both' class='alert alert-success'>").html("Show details submitted succesfully").appendTo("#EditpageNot");
               location.reload();
             }
 
             if (jsnresp.status == 'exist') {
-              $("<div style='clear:both' class='alert alert-danger'>").html(jsnresp.msg).appendTo("#pageNot");
+              $("<div style='clear:both' class='alert alert-danger'>").html(jsnresp.msg).appendTo("#EditpageNot");
               setTimeout(function() {
                 $("#pageNot").html("");
               }, 3000);
             }
 
             if (jsnresp.status == 'logout') {
-              $("<div style='clear:both' class='alert alert-danger'>").html(jsnresp.msg).appendTo("#pageNot");
+              $("<div style='clear:both' class='alert alert-danger'>").html(jsnresp.msg).appendTo("#EditpageNot");
               setTimeout(function() {
                 location.reload()
               }, 3000);
