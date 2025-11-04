@@ -110,7 +110,7 @@ echo "<option value='$th[th_id]'>$th[th_sname]</option>";
 
  
 
-<div class="col-xs-12 text-center mt-10">
+<div class="col-xs-12 text-center mt-10" style="margin-bottom: 10px;">
 <button class="btn btn-lg btn-danger okbtn" id="btnSave" type="button">SUBMIT</button> </div>
 <div class="clearfix"></div>
 <div id="pageNot"></div>
@@ -320,7 +320,7 @@ return false;
 } 
 if(jsnresp.status=='done'){
 if(jsnresp.exist>0){
-  $("<div style='clear:both' class='alert alert-danger'>").html("Show already submited on "+$("#txtdt").val()).appendTo("#pageNot");
+  $("<div style='clear:both' class='alert alert-danger'>").html("Show already submited on "+$("#txtdt").val()+" "+$("#txtStime").val()).appendTo("#pageNot");
   return false;
 }
 }
@@ -390,7 +390,7 @@ grs=rate*sld;
 row+="<div class='col-xs-12 pt10'> <div class='col-xs-12 pt10 padlr5 ' style='border: dashed 1px #a90707;padding-bottom: 10px;margin-top: 10px;' ><div  > <span class='colred'> <i class='fa fa-circle' aria-hidden='true'></i> </span>  <span class=''> "+(clsnm)+" (Ticket Rate - "+rate+" Rs) </span> </div><div class='col-xs-8 padlr5 '><div class='padbt5'><span class='fontw'> Tickets Sold  :  </span> <span class=''> "+sld+" </span></div></div><div class='col-xs-4 padlr5 '><div class='padbt5'><span class='fontw'> Gross  :  </span> <span class='colred'> "+grs.toFixed(3)+" </span></div></div><div  class='col-xs-12 nopad '><div class='col-xs-4 padlr5 '><div><span class='fontw'> Net   :  </span> <span class=''> "+totnet.toFixed(3)+" </span></div></div>  <div class='col-xs-4 padlr5 '><div><span class='fontw'> G.S.T  :  </span> <span class=''> "+totgst.toFixed(3)+" </span></div></div> "+entaxdiv+"  </div></div></div><hr>"
 
 });
-$("#dispWrp").html(row+"<div class='col-xs-12 text-center mt-10'><button class='btn btn-lg btn-danger' id='btnCncel' type='button'>CANCEL</button> <button class='btn btn-lg btn-success' id='btnConfirm' type='button'>CONFIRM</button></div>");
+$("#dispWrp").html(row+"<div class='col-xs-12 text-center mt-10 '><button class='btn btn-lg btn-danger' id='btnCncel' type='button'>CANCEL</button> <button class='btn btn-lg btn-success' id='btnConfirm' type='button'>CONFIRM</button></div>");
 });
   });
   $(document).on("click","#btnCncel",function(e){
