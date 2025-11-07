@@ -51,9 +51,9 @@ $yestday = date("Y-m-d", strtotime("- 1 Day"));
                       <td><?php echo number_format($row["ttl"], 2) ?></td>
                    <td>
                       <?php if ($row["dm_id"]){?>
-                      <a class="btn btn-info btn-sm openShwModal" style="font-size: 10px;" data-movie="<?php echo $mvttl ?>" data-screen="<?php echo $row["sc_name"] ?>" data-time="<?php echo $row["shwtime"] ?>" data-shdt="<?php echo $row["sh_date"] ?>" data-mvid="<?php echo $row["mv_id"]?>" data-id="<?php echo $row["sh_id"] ?>" data-thid="<?php echo $row["th_id"] ?>"  data-thnm="<?php echo $row["th_sname"] ?>" data-scid="<?php echo $row["sc_id"] ?>"><i class="fa fa-pencil-square-o" data-toggle="tooltip" title="Edit" data-placement="top"></i></a>
+                      <a class="openShwModal"  href="#" style="font-size: 10px;" data-movie="<?php echo $mvttl ?>" data-screen="<?php echo $row["sc_name"] ?>" data-time="<?php echo $row["shwtime"] ?>" data-shdt="<?php echo $row["sh_date"] ?>" data-mvid="<?php echo $row["mv_id"]?>" data-id="<?php echo $row["sh_id"] ?>" data-thid="<?php echo $row["th_id"] ?>"  data-thnm="<?php echo $row["th_sname"] ?>" data-scid="<?php echo $row["sc_id"] ?>"><p>Edit Details</p></a>
                       <?php }else{
-                        echo "<p class='text-success'>Dcr Created</p>";
+                        echo "<p class='text-success' style='font-size: 10px;'>DCR Created</p>";
                       } ?>
                       </td>
                     </tr>
