@@ -14,8 +14,8 @@ $yestday=date("Y-m-d",strtotime("- 1 Day"));
 $disbtn=false; 
 $dcobj=new MysqliDb(HOST,USER,PWD,DB);
 $collrptarr="SELECT mv.mv_title,mv.mv_lang,mv.mv_3d, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS net,SUM(td_cnt*td_total) AS ttl,SUM(td_gst*td_cnt) AS gst,MAX(sh.sh_date)AS sh_date,th.th_sname,th.th_district,MAX(td_id) AS td_id,dm.dm_percent,dm.dm_file,dm.dm_bata,dm.dm_kfc,dm.dm_id,th.th_id,mv.mv_id,mm.dist_id FROM mv_mmtheatre mm JOIN 
- mv_movie mv ON mm.mm_id=mv.mm_id  JOIN mv_theatre th ON   mm.th_id=th.th_id  JOIN mv_mvtheatre mt ON mt.mv_id=mv.mv_id AND th.th_id=mt.th_id   JOIN mv_ticket td ON td.th_id=th.th_id AND td.mv_id=mv.mv_id JOIN mv_show sh ON sh.sh_id=td.sh_id AND sh.mv_id=mv.mv_id LEFT JOIN mv_dcrmaster dm on dm.th_id=th.th_id AND mv.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date WHERE JSON_CONTAINS(mm.mt_rep,'$_SESSION[RPUSER]')  GROUP BY sh.th_id,sh.sh_date,th.th_sname,th.th_district,dm.dm_percent,dm.dm_bata,dm.dm_id,th.th_id,mv.mv_id,mm.dist_id ORDER BY td_id DESC LIMIT 20";
-//echo $collrptarr;
+ mv_movie mv ON mm.mm_id=mv.mm_id  JOIN mv_theatre th ON mm.th_id=th.th_id JOIN mv_mvtheatre mt ON mt.mv_id=mv.mv_id AND th.th_id=mt.th_id JOIN mv_ticket td ON td.th_id=th.th_id AND td.mv_id=mv.mv_id JOIN mv_show sh ON sh.sh_id=td.sh_id AND sh.mv_id=mv.mv_id LEFT JOIN mv_dcrmaster dm on dm.th_id=th.th_id AND mv.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date WHERE JSON_CONTAINS(mm.mt_rep,'$_SESSION[RPUSER]')  GROUP BY sh.th_id,sh.sh_date,th.th_sname,th.th_district,dm.dm_percent,dm.dm_bata,dm.dm_id,th.th_id,mv.mv_id,mm.dist_id ORDER BY td_id DESC LIMIT 20";
+// echo $collrptarr;
 $dcollrpt=$dcobj->rawQuery($collrptarr);
 if($dcobj->count>0){
 //echo $collrptarr;

@@ -16,8 +16,10 @@ $yestday = date("Y-m-d", strtotime("- 1 Day"));
             $disbtn = false;
             $dcobj = new MysqliDb(HOST, USER, PWD, DB);
             $distqry = $_SESSION['RPUSER'] ? " WHERE td.r_id =$_SESSION[RPUSER]" : "";
-            $collrptarr = "SELECT th.th_sname,th.th_id,mv.mv_title,mv.mv_lang,mv.mv_id,mv.mv_3d, SUM(td_cnt) AS cnt,SUM(td_cnt*td_total) AS ttl,sc.sc_name,DATE_FORMAT(sh.sh_ftime,'%b %d,%Y %h:%i %p') as shtime,MAX(td_id) AS td_id,sh.sh_id,sc.sc_id,DATE_FORMAT(sh.sh_ftime,'%h:%i %p') as shwtime,sh.sh_date FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id JOIN  mv_theatre th ON th.th_id=sh.th_id JOIN mv_screen sc ON sc.sc_id=sh.sc_id   $distqry GROUP BY sh.sh_id ORDER BY td_id DESC LIMIT 10";
+            $collrptarr = "SELECT dc.dm_id,th.th_sname,th.th_id,mv.mv_title,mv.mv_lang,mv.mv_id,mv.mv_3d, SUM(td_cnt) AS cnt,SUM(td_cnt*td_total) AS ttl,sc.sc_name,DATE_FORMAT(sh.sh_ftime,'%b %d,%Y %h:%i %p') as shtime,MAX(td_id) AS td_id,sh.sh_id,sc.sc_id,DATE_FORMAT(sh.sh_ftime,'%h:%i %p') as shwtime,sh.sh_date FROM mv_ticket td 
+            JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id JOIN  mv_theatre th ON th.th_id=sh.th_id JOIN mv_screen sc ON sc.sc_id=sh.sc_id  LEFT JOIN mv_dcrmaster dc ON dc.th_id=th.th_id AND dc.mv_id=sh.mv_id AND dc.dm_date=sh.sh_date $distqry GROUP BY sh.sh_id ORDER BY td_id DESC LIMIT 10";
             //WHERE  sh.sh_date IN('$todaty','$yestday')
+            // echo $collrptarr;
             $dcollrpt = $dcobj->rawQuery($collrptarr);
             if ($dcobj->count > 0) {
 
@@ -47,7 +49,13 @@ $yestday = date("Y-m-d", strtotime("- 1 Day"));
                       <td><a href="#" style="color: #c30001;font-weight: 600;" class='openModal' data-movie="<?php echo $mvttl ?>" data-screen="<?php echo $row["sc_name"] ?>" data-shtm="<?php echo $row["shtime"] ?>" data-id="<?php echo $row["sh_id"] ?>"> <?php echo $row["shtime"] ?> </a></td>
                       <td><?php echo $row["cnt"] ?></td>
                       <td><?php echo number_format($row["ttl"], 2) ?></td>
-                      <td><a class="btn btn-info btn-sm openShwModal" style="font-size: 10px;" data-movie="<?php echo $mvttl ?>" data-screen="<?php echo $row["sc_name"] ?>" data-time="<?php echo $row["shwtime"] ?>" data-shdt="<?php echo $row["sh_date"] ?>" data-mvid="<?php echo $row["mv_id"]?>" data-id="<?php echo $row["sh_id"] ?>" data-thid="<?php echo $row["th_id"] ?>"  data-thnm="<?php echo $row["th_sname"] ?>" data-scid="<?php echo $row["sc_id"] ?>"><i class="fa fa-pencil-square-o" data-toggle="tooltip" title="Edit" data-placement="top"></i></a></td>
+                   <td>
+                      <?php if ($row["dm_id"]){?>
+                      <a class="btn btn-info btn-sm openShwModal" style="font-size: 10px;" data-movie="<?php echo $mvttl ?>" data-screen="<?php echo $row["sc_name"] ?>" data-time="<?php echo $row["shwtime"] ?>" data-shdt="<?php echo $row["sh_date"] ?>" data-mvid="<?php echo $row["mv_id"]?>" data-id="<?php echo $row["sh_id"] ?>" data-thid="<?php echo $row["th_id"] ?>"  data-thnm="<?php echo $row["th_sname"] ?>" data-scid="<?php echo $row["sc_id"] ?>"><i class="fa fa-pencil-square-o" data-toggle="tooltip" title="Edit" data-placement="top"></i></a>
+                      <?php }else{
+                        echo "<p class='text-success'>Dcr Created</p>";
+                      } ?>
+                      </td>
                     </tr>
                   <?php } ?>
                 </tbody>
