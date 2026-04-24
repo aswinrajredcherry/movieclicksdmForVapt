@@ -4,7 +4,7 @@ head();
 $todaty = date("Y-m-d");
 $yestday = date("Y-m-d", strtotime("- 1 Day"));
 ?>
-<link rel="stylesheet" href="<?php echo ROOT?>css/flatpickr.css"/>
+<link rel="stylesheet" href="<?php echo ROOT ?>css/flatpickr.css" />
 
 <div class="container">
   <div class="row">
@@ -16,11 +16,13 @@ $yestday = date("Y-m-d", strtotime("- 1 Day"));
             $disbtn = false;
             $dcobj = new MysqliDb(HOST, USER, PWD, DB);
             $distqry = $_SESSION['RPUSER'] ? " WHERE td.r_id =$_SESSION[RPUSER]" : "";
-            $collrptarr = "SELECT th.th_sname,th.th_id,mv.mv_title,mv.mv_lang,mv.mv_3d, SUM(td_cnt) AS cnt,SUM(td_cnt*td_total) AS ttl,sc.sc_name,DATE_FORMAT(sh.sh_ftime,'%b %d,%Y %h:%i %p') as shtime,MAX(td_id) AS td_id,sh.sh_id,sc.sc_id,DATE_FORMAT(sh.sh_ftime,'%h:%i %p') as shwtime,sh.sh_date FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id JOIN  mv_theatre th ON th.th_id=sh.th_id JOIN mv_screen sc ON sc.sc_id=sh.sc_id   $distqry GROUP BY sh.sh_id ORDER BY td_id DESC LIMIT 10";
+            $collrptarr = "SELECT dc.dm_id,th.th_sname,th.th_id,mv.mv_title,mv.mv_lang,mv.mv_id,mv.mv_3d, SUM(td_cnt) AS cnt,SUM(td_cnt*td_total) AS ttl,sc.sc_name,DATE_FORMAT(sh.sh_ftime,'%b %d,%Y %h:%i %p') as shtime,MAX(td_id) AS td_id,sh.sh_id,sc.sc_id,DATE_FORMAT(sh.sh_ftime,'%h:%i %p') as shwtime,sh.sh_date FROM mv_ticket td 
+            JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id JOIN  mv_theatre th ON th.th_id=sh.th_id JOIN mv_screen sc ON sc.sc_id=sh.sc_id  LEFT JOIN mv_dcrmaster dc ON dc.th_id=th.th_id AND dc.mv_id=sh.mv_id AND dc.dm_date=sh.sh_date $distqry GROUP BY sh.sh_id ORDER BY td_id DESC LIMIT 10";
             //WHERE  sh.sh_date IN('$todaty','$yestday')
+            // echo $collrptarr;
             $dcollrpt = $dcobj->rawQuery($collrptarr);
             if ($dcobj->count > 0) {
-           
+
             ?>
               <table class="table table-bordered table-hover table-striped">
                 <thead class="thead-dark">
@@ -47,7 +49,13 @@ $yestday = date("Y-m-d", strtotime("- 1 Day"));
                       <td><a href="#" style="color: #c30001;font-weight: 600;" class='openModal' data-movie="<?php echo $mvttl ?>" data-screen="<?php echo $row["sc_name"] ?>" data-shtm="<?php echo $row["shtime"] ?>" data-id="<?php echo $row["sh_id"] ?>"> <?php echo $row["shtime"] ?> </a></td>
                       <td><?php echo $row["cnt"] ?></td>
                       <td><?php echo number_format($row["ttl"], 2) ?></td>
-                      <td><a class="btn btn-info btn-sm openShwModal" style="font-size: 10px;" data-movie="<?php echo $mvttl ?>" data-screen="<?php echo $row["sc_name"] ?>" data-time="<?php echo $row["shwtime"] ?>" data-shdt="<?php echo $row["sh_date"] ?>" data-id="<?php echo $row["sh_id"] ?>" data-thid="<?php echo $row["th_id"] ?>" data-thnm="<?php echo $row["th_sname"] ?>" data-scid="<?php echo $row["sc_id"] ?>"><i class="fa fa-pencil-square-o" data-toggle="tooltip" title="Edit" data-placement="top"></i></a></td>
+                   <td>
+                      <?php if ($row["dm_id"]){?>
+                      <a class="openShwModal"  href="#" style="font-size: 10px;" data-movie="<?php echo $mvttl ?>" data-screen="<?php echo $row["sc_name"] ?>" data-time="<?php echo $row["shwtime"] ?>" data-shdt="<?php echo $row["sh_date"] ?>" data-mvid="<?php echo $row["mv_id"]?>" data-id="<?php echo $row["sh_id"] ?>" data-thid="<?php echo $row["th_id"] ?>"  data-thnm="<?php echo $row["th_sname"] ?>" data-scid="<?php echo $row["sc_id"] ?>"><p>Edit Details</p></a>
+                      <?php }else{
+                        echo "<p class='text-success' style='font-size: 10px;'>DCR Created</p>";
+                      } ?>
+                      </td>
                     </tr>
                   <?php } ?>
                 </tbody>
@@ -163,7 +171,8 @@ $yestday = date("Y-m-d", strtotime("- 1 Day"));
         <input type="hidden" name="shid" id="shid">
         <input type="hidden" name="selTheatre" id="selTheatre">
         <input type="hidden" name="selScreen" id="selScreen">
-        <input type="hidden" name="txtdt" id="txtdt" value="<?php echo $date ?>">
+        <input type="hidden" name="selMovie" id="mvid">
+        <input type="hidden" name="txtdt" id="txtdt">
         <div class="modal-body">
           <div class="col-xs-12 text-left ">
             <div class="row">
@@ -183,9 +192,9 @@ $yestday = date("Y-m-d", strtotime("- 1 Day"));
             <div class="row">
               <div class="col-md-6">
                 <div class="form-group">
-                  <label for="selMovie">Movie</label>
-                  <select class="form-control" name="selMovie" id="selMovie">
-                  </select>
+                  <label>Movie</label>
+                  <span class="form-control" id="movieName"> </span>
+
                 </div>
               </div>
               <div class="col-md-6">
@@ -218,26 +227,26 @@ $yestday = date("Y-m-d", strtotime("- 1 Day"));
 </div>
 
 <?php footer(); ?>
-<script src="<?php echo ROOT?>js/flatpickr.js"></script>
+<script src="<?php echo ROOT ?>js/flatpickr.js"></script>
 
 <script type="text/javascript">
   //openModal data-target='#mdlShowDetail'
   var clicked = false;
-  var jsclass={};
-var jsrate={};
-var jsmovies={};
-shid="";
+  var jsclass = {};
+  var jsrate = {};
+  var jsmovies = {};
+  shid = "";
 
-$(".tpckr").flatpickr({
-  enableTime: true,
+  $(".tpckr").flatpickr({
+    enableTime: true,
     noCalendar: true,
     dateFormat: "h:i K",
-    disableMobile:true
+    disableMobile: true
   });
   $(document).on("click", ".openModal", function(evt) {
     evt.preventDefault();
     if (clicked) {
-      return false; 
+      return false;
     }
     clicked = true;
     $("#dispWrp,#pageNot,#shdat,#shtime,#scname").html("");
@@ -296,57 +305,71 @@ $(".tpckr").flatpickr({
       });
 
   });
-  $(document).on("click","#btnDel",function(evt){
-$(this).hide();
-$("#canDel").fadeIn();
-$("#cnfDel").html("Yes I understand the risk").removeAttr("disabled").fadeIn();    
-});
-$(document).on("click","#canDel",function(evt){
-$("#cnfDel,#canDel").hide();
-$("#btnDel").fadeIn();    
-});
-$(document).on("click","#cnfDel",function(evt){
-$("#cnfDel").html("Processing..").attr("disabled","disabled");    
-$.ajax({
-    url: '<?php echo ROOT?>ajax/delete-ajax.php',
-    type: 'POST',
-     data: {"action": 'delTick',"delid":shid},
-})
-.done(function(response) {
-    jsnresp=$.parseJSON(response);
- if($(jsnresp.status=="done")){
-    location.reload();
- }
-});
+  $(document).on("click", "#btnDel", function(evt) {
+    $(this).hide();
+    $("#canDel").fadeIn();
+    $("#cnfDel").html("Yes I understand the risk").removeAttr("disabled").fadeIn();
+  });
+  $(document).on("click", "#canDel", function(evt) {
+    $("#cnfDel,#canDel").hide();
+    $("#btnDel").fadeIn();
+  });
+  $(document).on("click", "#cnfDel", function(evt) {
+    $("#cnfDel").html("Processing..").attr("disabled", "disabled");
+    $.ajax({
+        url: '<?php echo ROOT ?>ajax/delete-ajax.php',
+        type: 'POST',
+        data: {
+          "action": 'delTick',
+          "delid": shid
+        },
+      })
+      .done(function(response) {
+        jsnresp = $.parseJSON(response);
+        if ($(jsnresp.status == "done")) {
+          location.reload();
+        }
+      });
 
-});
+  });
   $(document).on("click", ".openShwModal", function(evt) {
     evt.preventDefault();
     // $("#mdlEditShow").modal("show");
     curshowmvid = null;
     $("#EditpageNot,#shtime,#scname").html("");
     $("#delWrap,#cnfDel,#canDel").hide();
-    $("#shdate").html($(this).data("shdt"));
     shid = $(this).data("id");
     thname = $(this).data("thnm");
     scname = $(this).data("screen");
+    mvttl = $(this).data("movie");
     scid = $(this).data("scid");
     thid = $(this).data("thid");
     stime = $(this).data("time");
+    mvid=$(this).data("mvid");
+    shdt=$(this).data("shdt");
     $("#delWrap,#btnDel").show();
+    $("#shdate").html(shdt);
+
     $("#mdlEditShowLabel").html(thname);
     $("#shid").val(shid);
     $("#selTheatre").val(thid);
     $("#selScreen").val(scid);
     $("#txtStime").val(stime);
+    $("#movieName").html(mvttl);
+    $("#mvid").val(mvid);
+    $("#txtdt").val(shdt);
+
+    
+
+
 
     $("#scrname").html(scname);
     // $("#mdlEditShow").modal("show")
     $.ajax({
-        url: '<?php echo ROOT ?>ajax/rep-ajax.php',
+        url: '<?php echo ROOT ?>ajax/theatre-ajax.php',
         type: 'POST',
         data: {
-          "action": 'getSoldCls',
+          "action": 'getClass',
           "scid": scid,
           "shid": shid,
           "thid": thid
@@ -356,7 +379,7 @@ $.ajax({
         try {
           jsn = $.parseJSON(resposne);
           if (jsn.status == 'logout') {
-            $("<div style='clear:both' class='alert alert-danger'>").html(jsn.msg).appendTo("#EditpageNot");
+            $("<div style='clear:both' class='alert alert-danger'>").html(jsn.msg).appendTo("#pageNot");
             return false;
           }
           jsclass = jsn.classes;
@@ -376,7 +399,6 @@ $.ajax({
   function drowClass() {
     $("#btnConfirm").hide();
     $("#clsWrpr").html("");
-    $("#selMovie").html("");
     if (Object.keys(jsclass).length) {
       loopclass = jsclass;
       $.each(loopclass, function(index, cl) {
@@ -394,7 +416,7 @@ $.ajax({
               $("<option value=''>").html("Ticket Charge").appendTo(ratesel);
 
             }
-            $(actrate).each(function(ind, itm) { 
+            $(actrate).each(function(ind, itm) {
               jsnrate = JSON.stringify(itm);
               cladmin = itm.adm ? parseFloat(itm.adm) : 0;
               clgst = itm.gst ? parseFloat(itm.gst) : 0;
@@ -423,14 +445,41 @@ $.ajax({
 
       });
       $("#btnConfirm").show();
-    }
-    if (jsmovies) {
-      $.each(jsmovies, function(key, movie) {
-        $("<option value='" + movie.id + "'>").html(movie.name).appendTo("#selMovie");
+
+      $(document).on("click", "#btnConfirm", function(e) {
+        e.preventDefault();
+        $("#EditpageNot").html("");
+        btn = $(this);
+        btn.attr("disabled", "disabled").html("Please wait..");
+        $.ajax({
+            url: '<?php echo ROOT ?>ajax/rep-ajax.php',
+            type: 'post',
+            data: $("#frmshwdet").serialize(),
+          })
+          .done(function(response) {
+            btn.removeAttr("disabled").html("Save");
+            jsnresp = $.parseJSON(response);
+            if (jsnresp.status == 'done') {
+              $("<div style='clear:both' class='alert alert-success'>").html("Show details submitted succesfully").appendTo("#EditpageNot");
+              location.reload();
+            }
+
+            if (jsnresp.status == 'exist') {
+              $("<div style='clear:both' class='alert alert-danger'>").html(jsnresp.msg).appendTo("#EditpageNot");
+              setTimeout(function() {
+                $("#pageNot").html("");
+              }, 3000);
+            }
+
+            if (jsnresp.status == 'logout') {
+              $("<div style='clear:both' class='alert alert-danger'>").html(jsnresp.msg).appendTo("#EditpageNot");
+              setTimeout(function() {
+                location.reload()
+              }, 3000);
+            }
+          });
+
       });
-      if (curshowmvid) {
-        $("#selMovie").val(curshowmvid);
-      }
     }
   }
 </script>

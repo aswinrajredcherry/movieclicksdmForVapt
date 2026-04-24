@@ -35,7 +35,7 @@ break;
 case "delTick":
 $delobj=new MysqliDb(HOST,USER,PWD,DB);
 $delid=$_POST["delid"];
-$delsql="INSERT INTO mv_ticket_delete (td_id, sh_id, td_showtime, td_numint, td_numstr, cl_id, sc_id, td_total, td_taxrate, td_gst, td_admin, td_cess, td_sc, td_extra, td_td, td_kfca, td_entax, td_type, td_cnt, td_time, td_status, mv_id, th_id, dist_id, r_id, u_id, d_uid) SELECT td_id, sh_id, td_showtime, td_numint, td_numstr, cl_id, sc_id, td_total, td_taxrate, td_gst, td_admin, td_cess, td_sc, td_extra, td_td, td_kfca, td_entax, td_type, td_cnt, '".date("Y-m-d H:i:s")."', td_status, mv_id, th_id, dist_id, r_id, u_id, '$_SESSION[LOGID]' FROM mv_ticket WHERE sh_id IN ($delid)";
+$delsql="INSERT INTO mv_ticket_delete (td_id, sh_id, td_showtime, td_numint, td_numstr, cl_id, sc_id, td_total, td_taxrate, td_gst, td_admin, td_cess, td_sc, td_extra, td_td, td_kfca, td_entax, td_type, td_cnt, td_time, td_status, mv_id, th_id, dist_id, r_id, u_id, d_uid) SELECT td_id, sh_id, td_showtime, td_numint, td_numstr, cl_id, sc_id, td_total, td_taxrate, td_gst, td_admin, td_cess, td_sc, td_extra, td_td, td_kfca, td_entax, td_type, td_cnt, '".date("Y-m-d H:i:s")."', td_status, mv_id, th_id, dist_id, r_id, u_id, '$_SESSION[RPUSER]' FROM mv_ticket WHERE sh_id IN ($delid)";
 $showsql="INSERT INTO  mv_show_delete (sh_id,th_id,sc_id,mv_id,sh_date,sh_ftime,sh_status) SELECT sh_id,th_id,sc_id,mv_id,sh_date,sh_ftime,sh_status FROM mv_show WHERE sh_id=$delid";
 $delobj->rawQuery($showsql);
 $delobj->rawQuery($delsql);
