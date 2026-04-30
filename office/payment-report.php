@@ -44,7 +44,7 @@ var exportThis = (function () {
         })();
 
 $(document).ready(function(){
-$('#tblDcm').DataTable({
+dtobj=$('#tblDcm').DataTable({
 "paging": true,
 "lengthChange": false,
 "searching": true,
@@ -55,6 +55,11 @@ $('#tblDcm').DataTable({
 "aaSorting": []
 });    
 
+dtobj.on('order.dt search.dt', function () {
+    dtobj.column(0, {search:'applied', order:'applied'}).nodes().each(function (cell, i) {
+        cell.innerHTML = i + 1;
+    });
+}).draw();
 /*selbox=$("<select class='form-control input-sm' name='version' id='version'>");
 if(Object.keys(mvr).length>1){
 $("<option value=''>").html("All Versions").appendTo(selbox);}
