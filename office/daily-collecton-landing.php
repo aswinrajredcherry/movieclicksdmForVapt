@@ -66,6 +66,9 @@ otable=$('#tblDcm').DataTable({
 "pageLength": 100,
 "aaSorting": [],
 "dom": 'Bfrtip',
+columnDefs: [
+    { type: 'num', targets: 11 } // Targets the first column (index 0)
+  ],
 "buttons": [
             {
                 extend: 'colvis',
@@ -309,7 +312,7 @@ $dcollrpt=$dcobj->rawQuery($collrptarr);
 <th width="10%" >Sch. Shows</th>
 <th width="10%" >Net</th>
 <th width="10%" >Gross</th>
-<th width="10%" >Occupancy</th>
+<th width="10%" >Occupancy %</th>
 <th width="10%" >GST</th>
 <th width="10%" >Bata</th>
 <th width="10%" >KFC</th>
@@ -351,7 +354,7 @@ $grttl+=$colrpt["ttl"];
 
 <td><?php echo number_format($colrpt["net"],2);?></td>
 <td><?php echo number_format($colrpt["ttl"],2);?></td> 
-<td align="center" style="background-color: <?php echo $bg_color; ?>"><?php echo ($occpncy == "Nil") ? "<div class='data' style='color:red;font-weight:bolder;text-align:center;'>Nil</div>" : "<span class='data'>".number_format($occpncy)."%</span>"; ?></td>
+<td align="center" style="background-color: <?php echo $bg_color; ?>"><?php echo ($occpncy == "Nil") ? "" :number_format($occpncy); ?></td>
 <td><?php echo number_format($colrpt["gst"],2);?></td>
 <td><?php echo number_format($colrpt["dm_bata"],2);?></td>
 <td><?php echo number_format($colrpt["dm_kfc"],2);?></td>

@@ -239,7 +239,7 @@ if(Object.keys(jsclass).length)
 wrpr=$("<div class='row classrow'>").appendTo("#clsWrpr");
 $("<div class='fontw col-md-12 clsdisp'>").html(cl.name).appendTo(wrpr);
 
-admwrp=$("<div class='col-md-4 col-xs-4 padr5'>").appendTo(wrpr);
+admwrp=$("<div class='col-md-6 col-xs-6 padr5'>").appendTo(wrpr);
 $("<label class='cllbl'>").html("Ticket Charge").appendTo(admwrp);
 if(cl.rate){
   try{
@@ -266,13 +266,13 @@ $(actrate).each(function(ind,itm){
 $("<input type='number' name='clsadmin[]' class='form-control inputsty numeric inptadmin' >").appendTo(admwrp);
 }
 
-fldwrp=$("<div class='col-md-4 col-xs-4 padl5 '>").appendTo(wrpr);
+fldwrp=$("<div class='col-md-6 col-xs-6 padl5 '>").appendTo(wrpr);
 $("<label class='cllbl'>").html("No. of Tickets").appendTo(fldwrp);
 $("<input type='hidden' name='clsid[]'>").val(index).appendTo(fldwrp);
 $("<input type='number' name='clscnt[]' class='form-control inputsty numeric inptsold' >").appendTo(fldwrp);
-capwrp=$("<div class='col-md-4 col-xs-4 padl5 '>").appendTo(wrpr);
+/*capwrp=$("<div class='col-md-4 col-xs-4 padl5 '>").appendTo(wrpr);
 $("<label class='cllbl'>").html("Actual Capacity").appendTo(capwrp);
-$("<input type='number' name='clscap[]' class='form-control inputsty numeric inptsold'  >").val(cl.cnt).appendTo(capwrp);
+$("<input type='number' name='clscap[]' class='form-control inputsty numeric inptsold'  >").val(cl.cnt).appendTo(capwrp);*/
 
 
 
