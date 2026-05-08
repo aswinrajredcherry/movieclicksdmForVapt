@@ -25,7 +25,7 @@ $single=$thobj->getOne("mv_theatre",null,"th_email,th_mobile,th_gst,th_pan,th_sn
 
 <script>
 $(document).ready(function () {
-$("#rateCalc").draggable(); 
+$("#rateCalc").draggable();  
 //btnCalcRate inpsiNo inpAdmin inpGst inpEnt rateTxt
 $(document).on("input",".inpsiNo,.inpAdmin,.inpGst,.inpEnt ",function(){
     val=this.value.replace("+","").replace(/ /g,'');
@@ -230,7 +230,7 @@ $("#thMsg").html("<div class='text-danger'>Please check all required inputs</div
 
 });
 
-});
+}); 
 </script>
 <!-- Content Wrapper. Contains page content -->
 <div class="content-wrapper">

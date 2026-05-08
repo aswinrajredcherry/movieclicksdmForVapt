@@ -64,7 +64,7 @@ otable=$('#tblDcm').DataTable({
 "stateSave": true,
 "autoWidth": false,
 "pageLength": 100,
-"aaSorting": [],
+"aaSorting": [], 
 "dom": 'Bfrtip',
 columnDefs: [
     { type: 'num', targets: 11 } // Targets the first column (index 0)
@@ -176,7 +176,7 @@ thid=$(this).data("thid");
 mvid=$(this).data("mvid");
 dist=$(this).data("dist");
 thname=$(this).data("ttl");
-console.log(thname);
+// console.log(thname);
 $("#dmid").val(dmid);  
 $("#txtPrcent").val(percent);  
 $("#txtBata").val(bata);  
@@ -310,8 +310,9 @@ $dcollrpt=$dcobj->rawQuery($collrptarr);
 <th width="10%" >Audience</th>
 <th width="10%" >Act. Shows</th>
 <th width="10%" >Sch. Shows</th>
-<th width="10%" >Net</th>
+<th width="10%" >Net</th>   
 <th width="10%" >Gross</th>
+<th width="10%" >ATP</th>
 <th width="10%" >Occupancy %</th>
 <th width="10%" >GST</th>
 <th width="10%" >Bata</th>
@@ -354,6 +355,10 @@ $grttl+=$colrpt["ttl"];
 
 <td><?php echo number_format($colrpt["net"],2);?></td>
 <td><?php echo number_format($colrpt["ttl"],2);?></td> 
+<td><?php
+ $atp = $colrpt["cnt"] ? $colrpt["ttl"] / $colrpt["cnt"] : 0;
+              echo number_format($atp);
+?></td>
 <td align="center" style="background-color: <?php echo $bg_color; ?>"><?php echo ($occpncy == "Nil") ? "" :number_format($occpncy); ?></td>
 <td><?php echo number_format($colrpt["gst"],2);?></td>
 <td><?php echo number_format($colrpt["dm_bata"],2);?></td>
