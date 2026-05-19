@@ -176,7 +176,7 @@ if(oldval!=val){
   loader='<div class="inputcontainer"><div class="icon-container"><i class="loader"></i></div></div>';
   $(inp).closest("td").append(loader);
   $.ajax({
-      url: '<?php echo ROOT?>ajax/rep-ajax.php',
+      url: '<?php echo ROOT?>ajax/rep-ajax.php', 
       type: 'POST',
       data: {"action": 'rpFields',"rdid":id,"typ":typ,"val":val},
     })

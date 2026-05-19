@@ -202,7 +202,7 @@ case "activateRp":
 $rpid=$_POST["rpid"];
 $thobj=new MysqliDb(HOST,USER,PWD,DB);
 $thobj->where("rp_id",$rpid);
-$single=$thobj->getOne("mv_release_plan","mm_id,dist_id");	
+$single=$thobj->getOne("mv_release_plan","mm_id,dist_id");
 $thobj->where("mm_id",$single["mm_id"]);	
 $thobj->where("dist_id",$single["dist_id"]);	
 $thobj->delete("mv_mvtheatre");	

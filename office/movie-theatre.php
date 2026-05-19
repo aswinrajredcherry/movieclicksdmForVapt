@@ -22,7 +22,7 @@ $curdist=$_SESSION["DIST"]?$_SESSION["DIST"]:$dist;
 <script>
   $(function () {
     
-$('#selTheatre').bootstrapDualListbox({
+$('#selTheatre').bootstrapDualListbox({ 
           nonSelectedListLabel: 'Non-selected',
           selectedListLabel: 'Selected',
           preserveSelectionOnMove: 'moved',

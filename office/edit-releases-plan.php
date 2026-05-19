@@ -82,14 +82,15 @@ if(!$("#txtRpName").val()){
   {
 rpname=$("#txtRpName").val();
     $.ajax({"url":"<?php echo ROOT?>ajax/common-ajax.php",type:'post',data:{"mmId":$("#mmId").val(),"distId":$("#distId").val(),"rpid":$("#rpid").val(),"action":"releasePlan","rpname":rpname,"curth":curth.join(","),"delIds":delIds},success:function(returnData){
-             try{
+             try{ 
                 //alert(returnData);
              resparray=$.parseJSON(returnData)    
              if(resparray.status=="done")
              {
               dv=$("<div>").addClass("callout callout-success").html("Release plan updated successfully");
     $("#mvMsg").html(dv);
-    window.location.href="<?php echo ADMINROOT."list-rp?mvid=$mmid&dist=$dist"?>";
+    // window.location.href="<?php echo ADMINROOT."list-rp?mvid=$mmid&dist=$dist"?>";
+    location.reload();
              }
              
          }catch(err){}
