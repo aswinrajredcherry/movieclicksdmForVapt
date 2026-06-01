@@ -230,7 +230,7 @@ $("#thMsg").html("<div class='text-danger'>Please check all required inputs</div
 
 });
 
-});
+}); 
 </script>
 <!-- Content Wrapper. Contains page content -->
 <div class="content-wrapper">

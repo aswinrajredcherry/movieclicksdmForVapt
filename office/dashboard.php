@@ -51,7 +51,7 @@ $(document).ready(function() {
       element.style.height = originalHeight;
       element.style.width = originalWidth;
       element.scrollTop = currentPosition;
-      $("#btnDownload").html("Share");
+      $("#btnDownload").html("<i class='fa fa-download'></i> ");
       $("#btnDownload").removeClass("btn-danger");
       
     });
@@ -100,6 +100,9 @@ font-size: 9px;
           <div class="small-box bg-maroon">
             <div class="inner">
              <a class="pieOpener" href="#" data-title="Shows by District" data-action="shows"> 
+               <span style="position:absolute; top:10px; right:10px; background:rgba(0,0,0,0.2); border-radius:6px; padding:4px 8px; font-size:12px;">
+        <i class="fa fa-bar-chart"></i>
+      </span>
               <p>Shows</p>
               <h4>Today : <?php 
 if($_COOKIE["movieid"]){
@@ -134,7 +137,10 @@ echo $shcnt?$shcnt:"--";}
           <div class="small-box bg-green">
             
             <div class="inner">
-             <a class="pieOpener" href="#" data-title="Audience" data-action="auience"> 
+             <a class="pieOpener" href="#" data-title="Audience" data-action="auience">
+               <span style="position:absolute; top:10px; right:10px; background:rgba(0,0,0,0.2); border-radius:6px; padding:4px 8px; font-size:12px;">
+        <i class="fa fa-bar-chart"></i>
+      </span> 
               <p>Audience</p>
               <h4 id="wid2">Today : <?php 
 if($_COOKIE["movieid"]){$dashbj->where("sh.sh_date",date("Y-m-d"),"LIKE");
@@ -167,6 +173,9 @@ echo $audience?IND_money_format($audience):"--";}?></h4>
           <div class="small-box bg-aqua">
             <div class="inner">
              <a class="pieOpener" href="#" data-title="Gross by District" data-action="gross"> 
+               <span style="position:absolute; top:10px; right:10px; background:rgba(0,0,0,0.2); border-radius:6px; padding:4px 8px; font-size:12px;">
+        <i class="fa fa-bar-chart"></i>
+      </span>
               <p>Gross</p>
               <h4>Today : <?php 
              if($_COOKIE["movieid"]){$dashbj->where("sh.sh_date",date("Y-m-d"),"LIKE");
@@ -200,6 +209,9 @@ echo $tgrs?IND_money_format($tgrs)."L":"--";}
           <div class="small-box bg-orange">
             <div class="inner">
              <a class="pieOpener" href="#" data-title="Net. by District" data-action="net"> 
+               <span style="position:absolute; top:10px; right:10px; background:rgba(0,0,0,0.2); border-radius:6px; padding:4px 8px; font-size:12px;">
+        <i class="fa fa-bar-chart"></i>
+      </span>
              <p>Net</p>
               <h4>Today : <?php 
             $net=$res["net"]?$res["net"]/100000:0;
@@ -219,7 +231,11 @@ echo $tgrs?IND_money_format($tgrs)."L":"--";}
             <div class="inner">
               
              <p>Stations</p>
-              <a class="pieOpener" href="#" data-title="Theatres by District" data-action="theatre"><h4>Theatres: <?php 
+              <a class="pieOpener" href="#" data-title="Theatres by District" data-action="theatre">
+                 <span style="position:absolute; top:10px; right:10px; background:rgba(0,0,0,0.2); border-radius:6px; padding:4px 8px; font-size:12px;">
+        <i class="fa fa-bar-chart"></i>
+      </span>
+                <h4>Theatres: <?php 
               if($_COOKIE["movieid"]){if($_SESSION['UTYPE']!=8){
 $dashbj->join("mv_usertheatre ut","ut.th_id=td.th_id AND ut.u_id='$_SESSION[LOGGED]'");
 }
@@ -231,6 +247,9 @@ $thtr=$dashbj->getOne("mv_ticket td","COUNT(DISTINCT td.th_id) AS thcnt,COUNT(DI
 echo $thtr["thcnt"]?$thtr["thcnt"]:"--";
             }?></h4> </a>
             <a class="pieOpener" href="#" data-title="Screens by District" data-action="screen"> 
+               <span style="position:absolute; top:10px; right:10px; background:rgba(0,0,0,0.2); border-radius:6px; padding:4px 8px; font-size:12px;">
+        <i class="fa fa-bar-chart"></i>
+      </span>
               <h4>Screens: <?php 
 echo $thtr["sccnt"]?$thtr["sccnt"]:"--";
             ?></h4></a>
@@ -246,6 +265,9 @@ echo $thtr["sccnt"]?$thtr["sccnt"]:"--";
               
              <p>Share</p>
               <a class="pieOpener" href="#" data-title="Total share by District" data-action="totalshare">
+                 <span style="position:absolute; top:10px; right:10px; background:rgba(0,0,0,0.2); border-radius:6px; padding:4px 8px; font-size:12px;">
+        <i class="fa fa-bar-chart"></i>
+      </span>
                 <h4 id="toshare"></h4></a>
             <a class="pieOpener" href="#" data-title="Today share by District" data-action="todayshare">
                 <h4 id="curdayshre"></h4></a>
@@ -266,10 +288,12 @@ echo $thtr["sccnt"]?$thtr["sccnt"]:"--";
 
               <h3 class="box-title">Sales Graph</h3>
 
+     
+
               <div class="box-tools pull-right">
                 <div class="btn-group">
                   <div class="dropdown show">
-  <a class="btn btn-danger dropdown-toggle" href="#" role="button" id="salesChartMenu" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Total Gross</a>
+  <a class="btn btn-danger btn-sm dropdown-toggle" href="#" role="button" id="salesChartMenu" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Total Gross <i class="fa fa-chevron-down"></i></a>
 
   <ul class="dropdown-menu" aria-labelledby="salesChartMenu">
     <li><a class="dropdown-item sgopen" data-opt="Gross" href="#">Total Gross</a></li>
@@ -306,7 +330,9 @@ echo $thtr["sccnt"]?$thtr["sccnt"]:"--";
                 </button>
                 <button type="button" class="btn bg-navy btn-sm" data-widget="remove"><i class="fa fa-times"></i>
                 </button>
-              <button type='button' id='btnDownload'  class='btn-success' style="border-radius: 5px;">Share</button>
+              <button type='button' id='btnDownload' class='btn-success' style="border-radius: 5px;">
+  <i class="fa fa-download"></i> 
+</button>
 
               </div>
               <!-- /. tools -->
@@ -684,7 +710,7 @@ $disbtn=true;
             <div class="box-header">
               <i class="fa fa-calendar"></i>
 
-              <h3 class="box-title">Top 25 Theatres (Aud)</h3>
+              <h3 class="box-title">Top 25 Theatres (Audience)</h3>
               <!-- tools box -->
               <div class="box-tools pull-right">
                 <button type="button" class="btn bg-navy btn-sm" data-widget="collapse"><i class="fa fa-minus"></i>

@@ -24,7 +24,7 @@ $screen=$_GET["screen"];
     });
 //btnMovUpdate 
 
-$(document).on("submit","#frmMov",function(evt){
+$(document).on("submit","#frmMov",function(evt){ 
   evt.preventDefault();
   valid=true;
 var formValue = new FormData($('#frmMov')[0]);
@@ -88,7 +88,7 @@ cache:false,success:function(returnData){
 });
 /*SHOW EVENT OF Movie MODAL*/
 
-$('#movModal').on('show.bs.modal', function(e) {
+$('#movModal').on('show.bs.modal', function(e) { 
   if(e.namespace=="bs.modal"){
         $("#modalHead").html($(e.relatedTarget).data('id')?"Update "+$(e.relatedTarget).data('title')+" Details":"Create Movie");
         mmid=$(e.relatedTarget).data('id');
