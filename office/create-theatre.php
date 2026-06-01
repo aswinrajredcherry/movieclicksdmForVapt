@@ -25,7 +25,7 @@ $single=$thobj->getOne("mv_theatre",null,"th_email,th_mobile,th_gst,th_pan,th_sn
 
 <script>
 $(document).ready(function () {
-$("#rateCalc").draggable(); 
+//$("#rateCalc").draggable(); 
 //btnCalcRate inpsiNo inpAdmin inpGst inpEnt rateTxt
 $(document).on("input",".inpsiNo,.inpAdmin,.inpGst,.inpEnt ",function(){
     val=this.value.replace("+","").replace(/ /g,'');
@@ -245,8 +245,7 @@ $("#thMsg").html("<div class='text-danger'>Please check all required inputs</div
 
 <!-- Main content -->
 <section class="content">
-<div id="rateCalc">
-
+<!-- <div id="rateCalc">
 <div class="box box-danger box-solid">
 <div class="box-header with-border" style="cursor:move;">
 <h3 class="box-title">Rate Calculator</h3>
@@ -257,7 +256,6 @@ $("#thMsg").html("<div class='text-danger'>Please check all required inputs</div
 </button>
 </div>
 </div>
-<!-- /.box-header -->
 <div class="box-body">
 <div id="shWrapper">
   <h3 id="curTot">Total : </h3>
@@ -275,10 +273,8 @@ $("#thMsg").html("<div class='text-danger'>Please check all required inputs</div
 
 </div>
 
-<!-- /.box-body -->
 </div>
-<!-- /.box -->
-</div>
+</div> -->
 <div class="row">
 <div class="col-xs-12">
 <div class="box">
@@ -410,6 +406,7 @@ $dgtls=$thobj->get("mv_digital",null,"dg_name");
 if($thid){
   $thobj->where("sc.th_id",$thid);
   $thobj->where("sc.sc_status",9,"!=");
+  $thobj->orderBy("sc.sc_name","ASC");
   $thobj->join("mv_class cl","cl.sc_id=sc.sc_id AND cl.cl_status!=9","LEFT");
   $scres=$thobj->get("mv_screen sc",null,"sc.sc_id,cl.cl_id,sc.sc_name,sc.sc_digital,sc.sc_ac,sc.sc_exp,sc.sc_resolution,cl.cl_count,cl.cl_name,cl.cl_rate");
 if($thobj->count){
