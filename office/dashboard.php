@@ -835,37 +835,6 @@ $mvidar = array();
           </div>
         </section>
         <!-- right col -->
-        <section class="col-lg-12 ">
-
-          <!-- Calendar -->
-          <div class="box box-solid bg-navy">
-            <div class="box-header">
-              <i class="fa fa-calendar"></i>
-
-              <h3 class="box-title">Theatres (GROSS)</h3>
-              <!-- tools box -->
-              <div class="box-tools pull-right">
-                <button type="button" class="btn bg-navy btn-sm" data-widget="collapse"><i class="fa fa-minus"></i>
-                </button>
-                <button type="button" class="btn bg-navy btn-sm" data-widget="remove"><i class="fa fa-times"></i>
-                </button>
-              </div>
-              <!-- /. tools -->
-            </div>
-            <!-- /.box-header -->
-            <div class="box-body no-padding">
-              <!--The calendar -->
-              <div id="topTen" style="width: 100%;height:900px"></div>
-            </div>
-            <!-- /.box-body -->
-            <div class="box-footer text-black">
-
-              <!-- /.row -->
-            </div>
-          </div>
-          
-        </section>
-
       </div>
 
 
