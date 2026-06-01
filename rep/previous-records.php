@@ -23,7 +23,7 @@ $yestday = date("Y-m-d", strtotime("- 1 Day"));
             $dcollrpt = $dcobj->rawQuery($collrptarr);
             if ($dcobj->count > 0) {
 
-            ?>
+              ?>
               <table class="table table-bordered table-hover table-striped">
                 <thead class="thead-dark">
                   <tr style="background-color: #c30001;color: white;">
@@ -40,27 +40,37 @@ $yestday = date("Y-m-d", strtotime("- 1 Day"));
                 <tbody>
                   <?php foreach ($dcollrpt as $index => $row) {
                     $mvttl = "[" . $LANGAR[$row["mv_lang"]] . " " . $VERSIONAR[$row["mv_3d"]] . "] " . $row["mv_title"];
-                  ?>
+                    ?>
                     <tr>
                       <td><?php echo $index + 1; ?></td>
                       <td><?php echo $row["th_sname"] ?></td>
                       <td><?php echo $row["sc_name"] ?></td>
                       <td><?php echo $mvttl ?></td>
-                      <td><a href="#" style="color: #c30001;font-weight: 600;" class='openModal' data-movie="<?php echo $mvttl ?>" data-screen="<?php echo $row["sc_name"] ?>" data-shtm="<?php echo $row["shtime"] ?>" data-id="<?php echo $row["sh_id"] ?>"> <?php echo $row["shtime"] ?> </a></td>
+                      <td><a href="#" style="color: #c30001;font-weight: 600;" class='openModal'
+                          data-movie="<?php echo $mvttl ?>" data-screen="<?php echo $row["sc_name"] ?>"
+                          data-shtm="<?php echo $row["shtime"] ?>" data-id="<?php echo $row["sh_id"] ?>">
+                          <?php echo $row["shtime"] ?> </a></td>
                       <td><?php echo $row["cnt"] ?></td>
                       <td><?php echo number_format($row["ttl"], 2) ?></td>
-                   <td>
-                      <?php if ($row["dm_id"]){?>
-                      <a class="openShwModal"  href="#" style="font-size: 10px;" data-movie="<?php echo $mvttl ?>" data-screen="<?php echo $row["sc_name"] ?>" data-time="<?php echo $row["shwtime"] ?>" data-shdt="<?php echo $row["sh_date"] ?>" data-mvid="<?php echo $row["mv_id"]?>" data-id="<?php echo $row["sh_id"] ?>" data-thid="<?php echo $row["th_id"] ?>"  data-thnm="<?php echo $row["th_sname"] ?>" data-scid="<?php echo $row["sc_id"] ?>"><p>Edit Details</p></a>
-                      <?php }else{
-                        echo "<p class='text-success' style='font-size: 10px;'>DCR Created</p>";
-                      } ?>
+                      <td>
+                        <?php if ($row["dm_id"] == null) { ?>
+                          <a class="openShwModal" href="#" style="font-size: 10px;" data-movie="<?php echo $mvttl ?>"
+                            data-screen="<?php echo $row["sc_name"] ?>" data-time="<?php echo $row["shwtime"] ?>"
+                            data-shdt="<?php echo $row["sh_date"] ?>" data-mvid="<?php echo $row["mv_id"] ?>"
+                            data-id="<?php echo $row["sh_id"] ?>" data-thid="<?php echo $row["th_id"] ?>"
+                            data-thnm="<?php echo $row["th_sname"] ?>" data-scid="<?php echo $row["sc_id"] ?>">
+                            <p>Edit Details</p>
+                          </a>
+                        <?php } else {
+                          echo "<p class='text-success' style='font-size: 10px;'>DCR Created</p>";
+                        } ?>
                       </td>
                     </tr>
                   <?php } ?>
                 </tbody>
               </table>
-            <?php } else echo '<div style="margin-top:40%;" class="alert alert-danger">No previous records to show</div>'; ?>
+            <?php } else
+              echo '<div style="margin-top:40%;" class="alert alert-danger">No previous records to show</div>'; ?>
             <a class="float-btn" href="<?php echo ROOT ?>rep/dashboard"><i class="fa fa-chevron-left"></i></a>
 
 
@@ -84,7 +94,8 @@ $yestday = date("Y-m-d", strtotime("- 1 Day"));
 </div>
 
 </div>
-<div class="modal fade " id="mdlShowDetail" data-backdrop="static" data-keyboard="false" tabindex="-1" aria-labelledby="mdlShowDetailLabel" aria-hidden="true">
+<div class="modal fade " id="mdlShowDetail" data-backdrop="static" data-keyboard="false" tabindex="-1"
+  aria-labelledby="mdlShowDetailLabel" aria-hidden="true">
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div class="modal-header">
@@ -156,7 +167,8 @@ $yestday = date("Y-m-d", strtotime("- 1 Day"));
 </div>
 
 
-<div class="modal fade " id="mdlEditShow" data-backdrop="static" data-keyboard="false" tabindex="-1" aria-labelledby="mdlEditShowLabel" aria-hidden="true">
+<div class="modal fade " id="mdlEditShow" data-backdrop="static" data-keyboard="false" tabindex="-1"
+  aria-labelledby="mdlEditShowLabel" aria-hidden="true">
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div class="modal-header">
@@ -212,7 +224,8 @@ $yestday = date("Y-m-d", strtotime("- 1 Day"));
           <div class="col-md-12" id="delWrap">
             <button type="button" class="btn btn-danger" id='btnDel'><i class="fa fa-trash"></i></button>
             <button type="button" id="canDel" class="btn btn-sm btn-secondary">Cancel</button>
-            <button type="button" class="btn btn-sm btn-danger" id='cnfDel'><i class="fa fa-trash"></i> Yes confirm delete</button>
+            <button type="button" class="btn btn-sm btn-danger" id='cnfDel'><i class="fa fa-trash"></i> Yes confirm
+              delete</button>
           </div>
           <hr>
         </div>
@@ -243,7 +256,7 @@ $yestday = date("Y-m-d", strtotime("- 1 Day"));
     dateFormat: "h:i K",
     disableMobile: true
   });
-  $(document).on("click", ".openModal", function(evt) {
+  $(document).on("click", ".openModal", function (evt) {
     evt.preventDefault();
     if (clicked) {
       return false;
@@ -262,20 +275,20 @@ $yestday = date("Y-m-d", strtotime("- 1 Day"));
     $("#shtime").html(tmar[2] + " " + tmar[3]);
     $("#mvname").html(mvnm);
     $.ajax({
-        url: '<?php echo ROOT ?>ajax/theatre-ajax.php',
-        type: 'POST',
-        data: {
-          "action": 'getShowdetail',
-          "shid": shid
-        },
-      })
-      .done(function(response) {
+      url: '<?php echo ROOT ?>ajax/theatre-ajax.php',
+      type: 'POST',
+      data: {
+        "action": 'getShowdetail',
+        "shid": shid
+      },
+    })
+      .done(function (response) {
         clicked = false;
         try {
           jsnresp = $.parseJSON(response);
           if (jsnresp.status == "done") {
             $("#mdlShowDetail").modal("show");
-            $.each(jsnresp.data, function(index, elm) {
+            $.each(jsnresp.data, function (index, elm) {
               clsnm = elm.cl_name;
               adm = elm.td_admin;
               adm = adm ? parseFloat(adm) : 0;
@@ -305,26 +318,26 @@ $yestday = date("Y-m-d", strtotime("- 1 Day"));
       });
 
   });
-  $(document).on("click", "#btnDel", function(evt) {
+  $(document).on("click", "#btnDel", function (evt) {
     $(this).hide();
     $("#canDel").fadeIn();
     $("#cnfDel").html("Yes I understand the risk").removeAttr("disabled").fadeIn();
   });
-  $(document).on("click", "#canDel", function(evt) {
+  $(document).on("click", "#canDel", function (evt) {
     $("#cnfDel,#canDel").hide();
     $("#btnDel").fadeIn();
   });
-  $(document).on("click", "#cnfDel", function(evt) {
+  $(document).on("click", "#cnfDel", function (evt) {
     $("#cnfDel").html("Processing..").attr("disabled", "disabled");
     $.ajax({
-        url: '<?php echo ROOT ?>ajax/delete-ajax.php',
-        type: 'POST',
-        data: {
-          "action": 'delTick',
-          "delid": shid
-        },
-      })
-      .done(function(response) {
+      url: '<?php echo ROOT ?>ajax/delete-ajax.php',
+      type: 'POST',
+      data: {
+        "action": 'delTick',
+        "delid": shid
+      },
+    })
+      .done(function (response) {
         jsnresp = $.parseJSON(response);
         if ($(jsnresp.status == "done")) {
           location.reload();
@@ -332,7 +345,7 @@ $yestday = date("Y-m-d", strtotime("- 1 Day"));
       });
 
   });
-  $(document).on("click", ".openShwModal", function(evt) {
+  $(document).on("click", ".openShwModal", function (evt) {
     evt.preventDefault();
     // $("#mdlEditShow").modal("show");
     curshowmvid = null;
@@ -345,8 +358,8 @@ $yestday = date("Y-m-d", strtotime("- 1 Day"));
     scid = $(this).data("scid");
     thid = $(this).data("thid");
     stime = $(this).data("time");
-    mvid=$(this).data("mvid");
-    shdt=$(this).data("shdt");
+    mvid = $(this).data("mvid");
+    shdt = $(this).data("shdt");
     $("#delWrap,#btnDel").show();
     $("#shdate").html(shdt);
 
@@ -359,23 +372,23 @@ $yestday = date("Y-m-d", strtotime("- 1 Day"));
     $("#mvid").val(mvid);
     $("#txtdt").val(shdt);
 
-    
+
 
 
 
     $("#scrname").html(scname);
     // $("#mdlEditShow").modal("show")
     $.ajax({
-        url: '<?php echo ROOT ?>ajax/theatre-ajax.php',
-        type: 'POST',
-        data: {
-          "action": 'getClass',
-          "scid": scid,
-          "shid": shid,
-          "thid": thid
-        },
-      })
-      .done(function(resposne) {
+      url: '<?php echo ROOT ?>ajax/theatre-ajax.php',
+      type: 'POST',
+      data: {
+        "action": 'getClass',
+        "scid": scid,
+        "shid": shid,
+        "thid": thid
+      },
+    })
+      .done(function (resposne) {
         try {
           jsn = $.parseJSON(resposne);
           if (jsn.status == 'logout') {
@@ -401,7 +414,7 @@ $yestday = date("Y-m-d", strtotime("- 1 Day"));
     $("#clsWrpr").html("");
     if (Object.keys(jsclass).length) {
       loopclass = jsclass;
-      $.each(loopclass, function(index, cl) {
+      $.each(loopclass, function (index, cl) {
         wrpr = $("<div class='row classrow'>").appendTo("#clsWrpr");
         admwrp = $("<div class='col-md-6 col-xs-6'>").appendTo(wrpr);
         $('<label></label>').html("Rate : " + cl.name).appendTo(admwrp);
@@ -416,7 +429,7 @@ $yestday = date("Y-m-d", strtotime("- 1 Day"));
               $("<option value=''>").html("Ticket Charge").appendTo(ratesel);
 
             }
-            $(actrate).each(function(ind, itm) {
+            $(actrate).each(function (ind, itm) {
               jsnrate = JSON.stringify(itm);
               cladmin = itm.adm ? parseFloat(itm.adm) : 0;
               clgst = itm.gst ? parseFloat(itm.gst) : 0;
@@ -428,7 +441,7 @@ $yestday = date("Y-m-d", strtotime("- 1 Day"));
           } catch (exp) {
             console.log(exp)
           }
-          ratesel.find("option").each(function(key, itm) {
+          ratesel.find("option").each(function (key, itm) {
             if (curate == $(this).html()) {
               $(this).attr("selected", "selected");
             }
@@ -446,17 +459,17 @@ $yestday = date("Y-m-d", strtotime("- 1 Day"));
       });
       $("#btnConfirm").show();
 
-      $(document).on("click", "#btnConfirm", function(e) {
+      $(document).on("click", "#btnConfirm", function (e) {
         e.preventDefault();
         $("#EditpageNot").html("");
         btn = $(this);
         btn.attr("disabled", "disabled").html("Please wait..");
         $.ajax({
-            url: '<?php echo ROOT ?>ajax/rep-ajax.php',
-            type: 'post',
-            data: $("#frmshwdet").serialize(),
-          })
-          .done(function(response) {
+          url: '<?php echo ROOT ?>ajax/rep-ajax.php',
+          type: 'post',
+          data: $("#frmshwdet").serialize(),
+        })
+          .done(function (response) {
             btn.removeAttr("disabled").html("Save");
             jsnresp = $.parseJSON(response);
             if (jsnresp.status == 'done') {
@@ -466,14 +479,14 @@ $yestday = date("Y-m-d", strtotime("- 1 Day"));
 
             if (jsnresp.status == 'exist') {
               $("<div style='clear:both' class='alert alert-danger'>").html(jsnresp.msg).appendTo("#EditpageNot");
-              setTimeout(function() {
+              setTimeout(function () {
                 $("#pageNot").html("");
               }, 3000);
             }
 
             if (jsnresp.status == 'logout') {
               $("<div style='clear:both' class='alert alert-danger'>").html(jsnresp.msg).appendTo("#EditpageNot");
-              setTimeout(function() {
+              setTimeout(function () {
                 location.reload()
               }, 3000);
             }
