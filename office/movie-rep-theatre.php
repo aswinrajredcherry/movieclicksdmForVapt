@@ -129,9 +129,10 @@ $(btn).removeAttr("disabled").html("Update");
               $movobj->orderBy("th.th_sname","ASC");
               $movobj->groupBy("mt.mt_id,th.th_id");
               $movobj->join("mv_mmtheatre mt","th.th_id=mt.th_id AND mt.dist_id=$curdist AND mt.mm_id=$mvid");
+              $movobj->join("mv_zone zn","zn.zn_id=th.th_zone","LEFT");
               $movobj->join("mv_dist_payment dp","dp.mv_id=$mvid AND dp.th_id=th.th_id","LEFT");
               $movobj->join("mv_rep rp","JSON_CONTAINS(mt.mt_rep,rp.r_id)","LEFT");
-              $tharray=$movobj->get("mv_theatre th",null,"th.th_id,CONCAT(th.th_sname,' ',th.th_town) AS th_sname,mt.mt_id,mt.mt_rep,dp.dp_id,GROUP_CONCAT(CONCAT(rp.r_name,'-',rp.r_mobile)) AS rep");
+              $tharray=$movobj->get("mv_theatre th",null,"th.th_id,CONCAT(th.th_sname,' ',th.th_town) AS th_sname,mt.mt_id,mt.mt_rep,dp.dp_id,GROUP_CONCAT(CONCAT(rp.r_name,'-',rp.r_mobile)) AS rep,zn.zn_name");
               if($movobj->count){?>
                 
               <table id="tblRep" class="table table-bordered table-hover">
@@ -139,9 +140,9 @@ $(btn).removeAttr("disabled").html("Update");
                 <tr>
                   <th>Si NO</th>
                   <th>Theatre</th>
+                  <th>Zone</th>
                   <th>Rep</th>
                   <th>Payment</th>
-
                 </tr>
                 </thead>
                 <tbody>
@@ -152,6 +153,7 @@ $(btn).removeAttr("disabled").html("Update");
                 <tr>
                   <td><?php echo $key+1;?></td>
                   <td><?php echo $threp["th_sname"];?></td>
+                  <td><?php echo $threp["zn_name"];?></td>
                   <td>
                     <div class="reptd">
                     <button class="btn btn-sm bg-aqua btnRep" data-mt="<?php echo $threp["mt_id"];?>" data-id="<?php echo $threp["mt_rep"];?>"><i class="fa fa-pencil-square-o"></i></button>

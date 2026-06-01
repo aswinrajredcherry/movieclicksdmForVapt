@@ -35,7 +35,6 @@ switch ($action):
 		$clrates = $_POST["txtClsRt"];
 		// print_r($_POST);
 
-
 		$thobj->startTransaction();
 		$sqlarray = array("th_sname" => $thname, "th_mobile" => $mobile, "th_email" => $email, "th_zone" => $zone, "th_district" => $district, "th_town" => $town, "th_address" => $addrs, "th_pan" => $panno, "th_gst" => $gstno);
 		if ($thid) {
@@ -69,7 +68,9 @@ switch ($action):
 		$thobj->where("sc_status", 0);
 		$curscr = $thobj->getValue("mv_screen", "sc_id", null);
 
-		foreach ($curscr as $k => $scid) {
+		foreach ($curscr as $k => $scky) {
+
+			$scid=$screenids[$k]?:$scky;
 			foreach ($clsids[$k] as $j => $cid) {
 				$clid = $cid ? $cid : "null";
 				$clname = $clsnames[$k][$j];
