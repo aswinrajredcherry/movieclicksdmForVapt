@@ -317,7 +317,7 @@ main_nav();
                 pointSeries.bullets.push(function (root, series, dataItem) {
                     var container = am5.Container.new(root, { cursorOverStyle: "pointer" });
                     container.children.push(am5.Circle.new(root, {
-                        radius: 2.5, fill: am5.color(0xff0000), fillOpacity: 0.2
+                        radius: 5, fill: am5.color(0xff0000), fillOpacity: 0.5
                     }));
                     container.children.push(am5.Circle.new(root, {
                         radius: 5, fill: am5.color(0xff3b30), stroke: am5.color(0xffffff),
