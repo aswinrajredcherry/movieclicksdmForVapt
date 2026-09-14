@@ -2,158 +2,155 @@
 include("template.php");
 head("Movieclick Distribution System - CINEMAP");
 main_nav();
-    ?>
-    <div class="content-wrapper">
-<?php
-if (!$_COOKIE["movieid"]) {
-    ?>
-    <div style="width: 400px; margin:auto; padding-top:50px">
-        <strong>Please Select Movie first</strong>
-        <div class="mt20">
-            <?php $movobj = new MysqliDb(HOST, USER, PWD, DB);
-            $movobj->where("mv.mm_status", 0);
-            $movobj->orderBy("mv.mm_id");
-            if ($_SESSION["DIST"]) {
-                $movobj->where("dst.dist_id", $_SESSION["DIST"]);
-            }
-            $movobj->join("mv_mmdistributor dst", "dst.mm_id=mv.mm_id");
-            $mvarray = $movobj->get("mv_moviemaster mv", null, "mv.mm_id,mv.mm_title"); ?>
-            <select class="form-control selCookMov">
-                <option value="">Select Movie</option>
-                <?php foreach ($mvarray as $mov) {
-                    $selected = $_COOKIE['movieid'] == $mov["mm_id"] ? 'selected="selected"' : "";
-                    echo "<option value='$mov[mm_id]' $selected>$mov[mm_title]</option>";
-                } ?>
-            </select>
+?>
+<div class="content-wrapper">
+    <?php
+    if (!$_COOKIE["movieid"]) {
+        ?>
+        <div style="width: 400px; margin:auto; padding-top:50px">
+            <strong>Please Select Movie first</strong>
+            <div class="mt20">
+                <?php $movobj = new MysqliDb(HOST, USER, PWD, DB);
+                $movobj->where("mv.mm_status", 0);
+                $movobj->orderBy("mv.mm_id");
+                if ($_SESSION["DIST"]) {
+                    $movobj->where("dst.dist_id", $_SESSION["DIST"]);
+                }
+                $movobj->join("mv_mmdistributor dst", "dst.mm_id=mv.mm_id");
+                $mvarray = $movobj->get("mv_moviemaster mv", null, "mv.mm_id,mv.mm_title"); ?>
+                <select class="form-control selCookMov">
+                    <option value="">Select Movie</option>
+                    <?php foreach ($mvarray as $mov) {
+                        $selected = $_COOKIE['movieid'] == $mov["mm_id"] ? 'selected="selected"' : "";
+                        echo "<option value='$mov[mm_id]' $selected>$mov[mm_title]</option>";
+                    } ?>
+                </select>
+            </div>
         </div>
-    </div>
-<?php } else {
-    $chartobj = new MysqliDb(HOST, USER, PWD, DB);
-    $chartobj->where("mm_id", $_COOKIE["movieid"]);
-    $mvidar = $chartobj->getValue("mv_movie", "mv_id", null);
-    $chartobj->where("tm.mv_id", $mvidar, "IN");
-    if ($_SESSION['UTYPE'] != 8) {
-        $chartobj->join("mv_usertheatre ut", "ut.th_id=tm.th_id AND ut.u_id='$_SESSION[LOGGED]'");
-    }
-    $chartobj->orderBy("grs", "DESC");
-    $chartobj->groupBy("th.th_id");
-    $chartobj->join("mv_theatre th", "th.th_id=tm.th_id");
-    $chartobj->join("mv_district d", "d.dst_id=th.th_district");
-    $theatreRows = $chartobj->get("mv_ticket tm", null, "th.th_id AS id,th.th_sname AS mv, th.th_district  AS district_id,d.dst_name AS district,th.latitude AS lat,th.longitude AS lon,ROUND(SUM(td_cnt*td_total)) AS grs");
-    // echo $chartobj->getLastQuery();
-    $theatres = [];
-    $theatreIds = [];
-    foreach ((array) $theatreRows as $row) {
-        $theatres[] = ["title" => $row["mv"], "district" => $row["district"], "gross" => (float) $row["grs"], "geometry" => ["type" => "Point", "coordinates" => [(float) $row["lon"], (float) $row["lat"]],],];
-        $theatreIds[] = (int) $row["id"];
-    }
-    // District-level aggregation, built from the same filtered theatre rows
-    $districtAgg = [];
-    foreach ($theatreRows as $row) {
-        $d = $row["district"] ?: "null";
-        if (!isset($districtAgg[$d]))
-            $districtAgg[$d] = ["theatreCount" => 0, "gross" => 0.0];
-        $districtAgg[$d]["theatreCount"]++;
-        // print_r($districtAgg);
-        // exit;
-        $districtAgg[$d]["gross"] += (float) $row["grs"];
-    }
-    $districts = [];
-    foreach ($districtAgg as $name => $agg) {
-        $districts[] = ["district" => $name, "theatreCount" => $agg["theatreCount"], "gross" => round($agg["gross"]),];
-    }
-    usort($districts, function ($a, $b) {
-        return $b["gross"] <=> $a["gross"];
-    });
-    $summary = [
-        "totalGross" => round(array_sum(array_column($theatres, "gross"))),
-        "totalTheatres" => count($theatres),
-        "totalDistricts" => count($districts),
-    ];
-    $theatresJson = json_encode($theatres, JSON_UNESCAPED_UNICODE);
-    $districtsJson = json_encode($districts, JSON_UNESCAPED_UNICODE);
-    // print_r($districtsJson);
-    $summaryJson = json_encode($summary, JSON_UNESCAPED_UNICODE);
-    $geojsonPath = __DIR__ . "/../geojson/kerala.geojson";
-    // $geojsonVersion = file_exists($geojsonPath) ? filemtime($geojsonPath) : time();
-    ?>
-    <link rel="stylesheet" href="<?php echo ROOT ?>css/cinemap.css" />
-<?php if ($chartobj->count) { ?>
-        <div class="cinemap-app">
-            <div class="cm-body">
-                <aside class="cm-sidebar">
-                    <div class="cm-card">
-                        <div class="cm-card-title">GROSS BY DISTRICT</div>
-                        <div id="cmDistrictList">
-                            <div class="cm-empty-state">No districts to show.</div>
-                        </div>
-                    </div>
-                    <div class="cm-card">
-                        <div class="cm-card-title">TOTAL OVERVIEW</div>
-                        <div class="cm-overview-item">
-                            <div class="cm-overview"></div>
-                            <div>
-                                <div class="cm-overview-label">Total Gross</div>
-                                <div class="cm-overview-value" id="cmTotalGross">₹0</div>
+    <?php } else {
+        $chartobj = new MysqliDb(HOST, USER, PWD, DB);
+        $chartobj->where("mm_id", $_COOKIE["movieid"]);
+        $mvidar = $chartobj->getValue("mv_movie", "mv_id", null);
+        $chartobj->where("tm.mv_id", $mvidar, "IN");
+        if ($_SESSION['UTYPE'] != 8) {
+            $chartobj->join("mv_usertheatre ut", "ut.th_id=tm.th_id AND ut.u_id='$_SESSION[LOGGED]'");
+        }
+        $chartobj->orderBy("grs", "DESC");
+        $chartobj->groupBy("th.th_id");
+        $chartobj->join("mv_theatre th", "th.th_id=tm.th_id");
+        $chartobj->join("mv_district d", "d.dst_id=th.th_district");
+        $theatreRows = $chartobj->get("mv_ticket tm", null, "th.th_id AS id,th.th_sname AS mv, th.th_district  AS district_id,d.dst_name AS district,th.latitude AS lat,th.longitude AS lon,ROUND(SUM(td_cnt*td_total)) AS grs");
+        // echo $chartobj->getLastQuery();
+        $theatres = [];
+        // $theatreIds = [];
+        $districtAgg = [];
+        foreach ((array) $theatreRows as $row) {
+            $theatres[] = ["title" => $row["mv"], "district" => $row["district"], "gross" => (float) $row["grs"], "geometry" => ["type" => "Point", "coordinates" => [(float) $row["lon"], (float) $row["lat"]],],];
+            // $theatreIds[] = (int) $row["id"];
+            $d = $row["district"] ?: "null";
+            if (!isset($districtAgg[$d]))
+                $districtAgg[$d] = ["theatreCount" => 0, "gross" => 0.0];
+            $districtAgg[$d]["theatreCount"]++;
+            // print_r($districtAgg);
+            // exit;
+            $districtAgg[$d]["gross"] += (float) $row["grs"];
+        }
+        $districts = [];
+        foreach ($districtAgg as $name => $agg) {
+            $districts[] = ["district" => $name, "theatreCount" => $agg["theatreCount"], "gross" => round($agg["gross"]),];
+        }
+        usort($districts, function ($a, $b) {
+            return $b["gross"] <=> $a["gross"];
+        });
+        $summary = [
+            "totalGross" => round(array_sum(array_column($theatres, "gross"))),
+            "totalTheatres" => count($theatres),
+            "totalDistricts" => count($districts),
+        ];
+        $theatresJson = json_encode($theatres, JSON_UNESCAPED_UNICODE);
+        $districtsJson = json_encode($districts, JSON_UNESCAPED_UNICODE);
+        // print_r($districtsJson);
+        $summaryJson = json_encode($summary, JSON_UNESCAPED_UNICODE);
+        $geojsonPath = __DIR__ . "/../geojson/kerala.geojson";
+        // $geojsonVersion = file_exists($geojsonPath) ? filemtime($geojsonPath) : time();
+        ?>
+        <link rel="stylesheet" href="<?php echo ROOT ?>css/cinemap.css" />
+        <?php if ($chartobj->count) { ?>
+            <div class="cinemap-app">
+                <div class="cm-body">
+                    <aside class="cm-sidebar">
+                        <div class="cm-card">
+                            <div class="cm-card-title">GROSS BY DISTRICT</div>
+                            <div id="cmDistrictList">
+                                <div class="cm-empty-state">No districts to show.</div>
                             </div>
                         </div>
-                        <div class="cm-overview-item">
-                            <div class="cm-overview"></div>
-                            <div>
-                                <div class="cm-overview-label">Total Theatres</div>
-                                <div class="cm-overview-value" id="cmTotalTheatres">0</div>
+                        <div class="cm-card">
+                            <div class="cm-card-title">TOTAL OVERVIEW</div>
+                            <div class="cm-overview-item">
+                                <div class="cm-overview"></div>
+                                <div>
+                                    <div class="cm-overview-label">Total Gross</div>
+                                    <div class="cm-overview-value" id="cmTotalGross">₹0</div>
+                                </div>
+                            </div>
+                            <div class="cm-overview-item">
+                                <div class="cm-overview"></div>
+                                <div>
+                                    <div class="cm-overview-label">Total Theatres</div>
+                                    <div class="cm-overview-value" id="cmTotalTheatres">0</div>
+                                </div>
+                            </div>
+                            <div class="cm-overview-item">
+                                <div class="cm-overview"></div>
+                                <div>
+                                    <div class="cm-overview-label">Total Districts</div>
+                                    <div class="cm-overview-value" id="cmTotalDistricts">0</div>
+                                </div>
                             </div>
                         </div>
-                        <div class="cm-overview-item">
-                            <div class="cm-overview"></div>
-                            <div>
-                                <div class="cm-overview-label">Total Districts</div>
-                                <div class="cm-overview-value" id="cmTotalDistricts">0</div>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- <div class="cm-card">
+                        <!-- <div class="cm-card">
                     <div class="cm-card-title">GROSS COLLECTION (₹)</div>
                     <div class="cm-legend-bar"></div>
                     <div class="cm-legend-labels"><span>Low</span><span>High</span></div>
                 </div> -->
-                </aside>
-                <div class="cm-map-wrap">
-                    <div id="chartdiv"></div>
-                    <div class="cm-map-error" id="cmMapError"></div>
+                    </aside>
+                    <div class="cm-map-wrap">
+                        <div id="chartdiv"></div>
+                        <div class="cm-map-error" id="cmMapError"></div>
 
-                    <div class="cm-district-panel" id="cmDistrictPanel">
-                        <div class="cm-district-panel-head">
-                            <div class="cm-district-panel-name" id="cmPanelName">—</div>
-                            <button class="cm-district-panel-close" id="cmPanelClose">✕</button>
+                        <div class="cm-district-panel" id="cmDistrictPanel">
+                            <div class="cm-district-panel-head">
+                                <div class="cm-district-panel-name" id="cmPanelName">—</div>
+                                <button class="cm-district-panel-close" id="cmPanelClose">✕</button>
+                            </div>
+                            <div class="cm-district-panel-stat">
+                                <div class="lbl">Gross Collection</div>
+                                <div class="val gross" id="cmPanelGross">₹0</div>
+                            </div>
+                            <div class="cm-district-panel-stat">
+                                <div class="lbl">Total Theatres</div>
+                                <div class="val" id="cmPanelTheatres">0</div>
+                            </div>
+                            <button class="cm-view-theatres-btn" id="cmPanelViewTheatres">View Theatres <span>→</span></button>
                         </div>
-                        <div class="cm-district-panel-stat">
-                            <div class="lbl">Gross Collection</div>
-                            <div class="val gross" id="cmPanelGross">₹0</div>
-                        </div>
-                        <div class="cm-district-panel-stat">
-                            <div class="lbl">Total Theatres</div>
-                            <div class="val" id="cmPanelTheatres">0</div>
-                        </div>
-                        <button class="cm-view-theatres-btn" id="cmPanelViewTheatres">View Theatres <span>→</span></button>
-                    </div>
-                    <div class="cm-map-controls">
-                        <button class="cm-map-btn" id="cmHome" title="Reset view">⌂</button>
-                        <!-- <button class="cm-map-btn" id="cmZoomIn" title="Zoom in">+</button>
+                        <div class="cm-map-controls">
+                            <button class="cm-map-btn" id="cmHome" title="Reset view">⌂</button>
+                            <!-- <button class="cm-map-btn" id="cmZoomIn" title="Zoom in">+</button>
                     <button class="cm-map-btn" id="cmZoomOut" title="Zoom out">−</button> -->
-                        <button class="cm-map-btn" id="cmLocate" title="Locate selected district">◎</button>
+                            <button class="cm-map-btn" id="cmLocate" title="Locate selected district">◎</button>
+                        </div>
+                        <div class="cm-map-footer">ⓘ Click on a district to view theatres in that district</div>
                     </div>
-                    <div class="cm-map-footer">ⓘ Click on a district to view theatres in that district</div>
                 </div>
             </div>
-        </div>
-<?php } else { ?>
-<div class="clearfix"></div>
-<div class="callout callout-danger row" style=" margin: 10px;">
-<h4><i class="icon fa fa-warning"></i> Alert!</h4>
-Oops No Data Available.
-</div><br>
-<?php } ?>
+        <?php } else { ?>
+            <div class="clearfix"></div>
+            <div class="callout callout-danger row" style=" margin: 10px;">
+                <h4><i class="icon fa fa-warning"></i> Alert!</h4>
+                Oops No Data Available.
+            </div><br>
+        <?php } ?>
         <div class="cm-modal-overlay" id="cmModalOverlay">
             <div class="cm-theatre-modal">
                 <div class="cm-theatre-modal-header">
@@ -171,7 +168,7 @@ Oops No Data Available.
             </div>
         </div>
     <?php } ?>
-    </div><!-- /.content-wrapper -->
+</div><!-- /.content-wrapper -->
 
 
 <?php footer(); ?>
@@ -188,36 +185,24 @@ Oops No Data Available.
         var DISTRICTS = <?php echo $districtsJson; ?>;
         // const maxGross = Math.max(...DISTRICTS.map(d => d.gross));
         if (DISTRICTS.length > 0) {
-            console.log(DISTRICTS);
-
+            // console.log(DISTRICTS);
             const topDistrict = DISTRICTS.reduce((max, d) =>
                 d.gross > max.gross ? d : max
             ).district;
-            console.log(topDistrict);
+            // console.log(topDistrict);
             var SUMMARY = <?php echo $summaryJson; ?>;
             var defaultDistrict = <?php echo json_encode($defaultDistrict); ?>;
             var root, chart, polygonSeries, clusteredSeries;
+            var pointSeries;
+            var markers = [];
             var zooming = false;
             var districtsById = {};
             var theatresByDistrict = {};
             var selectedDistrict = topDistrict;
-
-            // function inrCompact(n) {
-            //     n = n || 0;
-            //     if (n >= 10000000) return "₹" + (n / 10000000).toFixed(2) + " Cr";
-            //     if (n >= 100000) return "₹" + (n / 100000).toFixed(2) + " L";
-            //     // return inr(n);
-            // }
             function normalizeName(n) {
                 if (n === null || n === undefined) return "";
                 return String(n).trim().toLowerCase();
             }
-            function escapeHtml(s) {
-                return String(s || "").replace(/[&<>"']/g, function (c) {
-                    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
-                });
-            }
-
             DISTRICTS.forEach(function (d) {
                 districtsById[normalizeName(d.district)] = d;
             });
@@ -251,8 +236,8 @@ Oops No Data Available.
                 DISTRICTS.forEach(function (d, i) {
                     var gross = d.gross ? Number(d.gross) : 0;
                     var color = DOT_COLORS[i % DOT_COLORS.length];
-                    var $row = $('<div class="cm-district-row" data-district="' + escapeHtml(d.district) + '">' +
-                        '<span class="cm-name"><span class="cm-dot" style="background:' + color + '"></span>' + escapeHtml(d.district) + '</span>' +
+                    var $row = $('<div class="cm-district-row" data-district="' + (d.district) + '">' +
+                        '<span class="cm-name"><span class="cm-dot" style="background:' + color + '"></span>' + (d.district) + '</span>' +
                         '<span class="cm-gross">' + formatGross(gross) + '</span>' +
                         '<span class="cm-chev">›</span></div>');
                     // console.log(d.district);
@@ -265,8 +250,9 @@ Oops No Data Available.
             }
             var zooming = false;
             am5.ready(function () {
+
                 // thdata is now already in the correct shape — no need to remap fields
-                var markers = THEATRES.map(function (item) {
+                markers = THEATRES.map(function (item) {
                     var lon = item.geometry.coordinates[0];
                     var lat = item.geometry.coordinates[1];
                     return {
@@ -276,8 +262,8 @@ Oops No Data Available.
                         lat: lat,
                         lon: lon,
                         tooltipHTML:
-                            escapeHtml(item.title) +
-                            escapeHtml(item.district) + "<br>" +
+                            (item.title) +
+                            (item.district) + "<br>" +
                             "Gross: ₹" + item.gross,
                         geometry: item.geometry   // already correct: {type:"Point", coordinates:[lon,lat]}
                     };
@@ -299,7 +285,7 @@ Oops No Data Available.
 
                 polygonSeries = chart.series.push(am5map.MapPolygonSeries.new(root, {}));
                 polygonSeries.mapPolygons.template.setAll({
-                    // tooltipHTML: "{tooltipHTML}",
+                    // tooltipHTML: "{tooltipHTML}",  
                     interactive: true,
                     fill: am5.color(0xD6EAF8),
                     stroke: am5.color(0xFFFFFF),
@@ -312,10 +298,6 @@ Oops No Data Available.
                 fetch("<?php echo ROOT; ?>geojson/kerala.geojson")
                     .then(function (r) { return r.json(); })
                     .then(function (geojson) {
-                        // geojson.features.forEach(function (f) {
-                        //     var name = f.properties.DISTRICT || f.properties.district || "";
-                        //     f.properties.tooltipHTML = name;
-                        // });
                         polygonSeries.set("geoJSON", geojson);
                     })
                     .catch(function (err) { console.error(err); });
@@ -331,7 +313,7 @@ Oops No Data Available.
                     // setTimeout(function () { zooming = false; }, 600);
                 });
 
-                var pointSeries = chart.series.push(am5map.MapPointSeries.new(root, {}));
+                pointSeries = chart.series.push(am5map.MapPointSeries.new(root, {}));
                 pointSeries.bullets.push(function (root, series, dataItem) {
                     var container = am5.Container.new(root, { cursorOverStyle: "pointer" });
                     container.children.push(am5.Circle.new(root, {
@@ -351,17 +333,20 @@ Oops No Data Available.
                     return am5.Bullet.new(root, { sprite: container });
                 });
 
-                pointSeries.data.setAll(markers);
+                // pointSeries.data.setAll(markers);
                 root._logo && root._logo.dispose();
             });
             function selectDistrictByName(name, zoomIn) {
                 if (!name) return;
                 var key = normalizeName(name);
                 selectedDistrict = name;
-
                 $(".cm-district-row").removeClass("active");
-                $(".cm-district-row[data-district='" + escapeHtml(name) + "']").addClass("active");
-
+                $(".cm-district-row[data-district='" + (name) + "']").addClass("active");
+                if (zoomIn) {
+                    updateMarkersForDistrict(name);   // ← only show points when zooming into the district
+                } else {
+                    updateMarkersForDistrict(null);   // ← keep hidden otherwise
+                }
                 if (polygonSeries) {
                     var matched = false;
                     var availableNames = [];
@@ -390,6 +375,19 @@ Oops No Data Available.
                 }
                 showDistrictPanel(name);
             }
+            function updateMarkersForDistrict(districtName) {
+                if (!pointSeries) return;
+                if (!districtName) {
+                    pointSeries.data.setAll([]);
+                    return;
+                }
+                var key = normalizeName(districtName);
+                var filtered = markers.filter(function (m) {
+                    return normalizeName(m.district) === key;
+                });
+                pointSeries.data.setAll(filtered);
+            }
+
 
             function showDistrictPanel(name) {
                 var d = districtsById[normalizeName(name)] || { theatreCount: 0, clientCount: 0, gross: 0 };
@@ -412,7 +410,7 @@ Oops No Data Available.
                     $body.append('<div class="cm-empty-state">No theatres found for this district.</div>');
                 } else {
                     list.slice().sort(function (a, b) { return b.gross - a.gross; }).forEach(function (t) {
-                        $body.append('<div class="cm-theatre-row"><span class="name">' + escapeHtml(t.title) +
+                        $body.append('<div class="cm-theatre-row"><span class="name">' + (t.title) +
                             '</span><span class="gross">' + NumberFormat(t.gross) + '</span></div>');
                     });
                 }
@@ -453,15 +451,20 @@ Oops No Data Available.
                 if (h < 480) h = 480; // sane floor so it never collapses to near-zero
                 $app.css("height", h + "px");
             }
-
-            // ---- boot -----------------------------------------------------------
-
             renderSidebar();
             sizeApp();
+            if (selectedDistrict) {
+                selectDistrictByName(selectedDistrict, false); // no points shown yet, just panel + sidebar
+            }
+            if (selectedDistrict) {
+                $(".cm-district-row[data-district='" + selectedDistrict + "']").addClass("active");
+            }
             $(window).on("resize", sizeApp);
 
             $("#cmPanelClose").on("click", function () { $("#cmDistrictPanel").removeClass("visible"); });
-            $("#cmPanelViewTheatres").on("click", function () { if (selectedDistrict) openTheatreModal(selectedDistrict); });
+            $("#cmPanelViewTheatres").on("click", function () {
+                if (selectedDistrict) openTheatreModal(selectedDistrict);
+            });
             $("#cmModalClose").on("click", closeModal);
             $("#cmModalOverlay").on("click", function (e) { if (e.target.id === "cmModalOverlay") closeModal(); });
 
@@ -470,6 +473,12 @@ Oops No Data Available.
             $("#cmHome").on("click", function () {
                 if (chart) {
                     chart.goHome();
+                }
+                updateMarkersForDistrict(null);
+                if (polygonSeries) {
+                    polygonSeries.mapPolygons.each(function (polygon) {
+                        polygon.states.apply("default");
+                    });
                 }
             });
             $("#cmLocate").on("click", function () { if (selectedDistrict) selectDistrictByName(selectedDistrict, true); });
