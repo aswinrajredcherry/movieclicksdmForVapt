@@ -158,7 +158,8 @@ rpname=$("#txtRpName").val();
               <div class="headInput">
   <input type="text" name="txtRpName" id="txtRpName" value="<?php echo $rpname?>" placeholder="Rlease Plan Title">
 </div>
-              <table id="tblMov" class="table table-bordered table-hover">
+              <div class="table-responsive">
+                <table id="tblMov" class="table table-bordered table-hover">
                 <thead>
                 <tr>
                   <th width="2%">Si NO</th>
@@ -195,6 +196,7 @@ rpname=$("#txtRpName").val();
                 </tbody>
                 
               </table>
+              </div>
               <div class="text-right">
                 <button class="btn btn-success"  onclick="history.back()">Go Back</button>
               <button class="btn btn-primary"  >Update Release Plan</button>

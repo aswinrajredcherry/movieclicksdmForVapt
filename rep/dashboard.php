@@ -13,7 +13,14 @@ head();
 .suhed{padding-top: 15px;color: #2d2d2d;font-weight: 600;
   font-family: Verdana, sans-serif;
   font-size: 12px;}
-.box1{border-radius: 5px;background-color: #e2ecff; border: 1px solid  #6092fe !important;}.box2{background-color: #fcefdc;border-radius: 5px;border: 1px solid  #e89a25 !important;}.box3{background-color: #dbf0ea; border-radius: 5px;border: 1px solid  #4ab491 !important;}.box4{background-color: #fae1e1; border-radius: 5px;border: 1px solid  #e04545 !important;}
+.box1{border-radius: 5px;background-color: #e2ecff; border: 1px solid  #6092fe !important;}.box2{background-color: #fcefdc;border-radius: 5px;border: 1px solid  #e89a25 !important;animation: blink-abrupt 1s step-end infinite;}.box3{background-color: #dbf0ea; border-radius: 5px;border: 1px solid  #4ab491 !important;}.box4{background-color: #fae1e1; border-radius: 5px;border: 1px solid  #e04545 !important;}
+
+@keyframes blink-abrupt {
+  50% {
+    /* The color it snaps to halfway through the cycle */
+    background-color: #e74c3c; 
+  }
+}
 
 .box5{background-color: #daa3e045;
   border-radius: 5px;
@@ -28,7 +35,7 @@ head();
  <div class="form-group" style="padding-top: 10%;">
     <div class="col-sm-12 menu-wrap">
     <div class="col-sm-6 col-xs-6"><a class="box1" href="<?php echo ROOT?>rep/add-show"><img width="60%" src="<?php echo ROOT?>images/typing.png"><div class="suhed">ENTER THE SHOW DETAILS</div></a></div>
-    <div class="col-sm-6 col-xs-6"><a class="box2"  href="<?php echo ROOT?>rep/previous-records"><img  width="60%"  src="<?php echo ROOT?>images/history2.png"><div class="suhed">VIEW PREVIOUS ENTRIES</div></a></div>
+    <div class="col-sm-6 col-xs-6"><a class="box2"  href="<?php echo ROOT?>rep/previous-records"><img  width="60%"  src="<?php echo ROOT?>images/history2.png"><div class="suhed">VIEW / EDIT DETAILS</div></a></div>
 
 <div class="row "> <div class="col-sm-3 col-xs-3"></div> <div class="col-sm-6 col-xs-6"><a class="box5"  href="<?php echo ROOT?>rep/dcr-terms"><img  width="50%"  src="<?php echo ROOT?>images/terms.png"><div class="suhed">DCR TERMS</div></a></div> <div class="col-sm-3 col-xs-3"></div></div>
 
