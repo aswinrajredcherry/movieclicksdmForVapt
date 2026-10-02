@@ -23,10 +23,13 @@ $screen=$_GET["screen"];
       "pageLength":50
     });
 //btnMovUpdate 
-
+var saving=false;
 $(document).on("submit","#frmMov",function(evt){ 
   evt.preventDefault();
   valid=true;
+  if(saving){
+    return false;
+  }
 var formValue = new FormData($('#frmMov')[0]);
 $("#mvMsg").html("");
 $("#frmMov .has-error").removeClass("has-error");
@@ -60,6 +63,8 @@ name=$(this).find('.hidden-image-data').attr("name");
 formValue.append(name, blob);
 }
 });
+saving=true;
+$("#btnMovUpdate").html("Please wait.");
     $.ajax({"url":"<?php echo ROOT?>ajax/common-ajax.php",type:'post',data: formValue,
 contentType:false,
 processData:false,
@@ -67,6 +72,8 @@ cache:false,success:function(returnData){
              try{
                 //alert(returnData);
              resparray=$.parseJSON(returnData)    
+             saving=false;
+            $("#btnMovUpdate").html("Save Changes");
              if(resparray.status=="done")
              {
               dv=$("<div>").addClass("callout callout-success").html("Movie details updated successfully");
@@ -93,7 +100,8 @@ $('#movModal').on('show.bs.modal', function(e) {
         $("#modalHead").html($(e.relatedTarget).data('id')?"Update "+$(e.relatedTarget).data('title')+" Details":"Create Movie");
         mmid=$(e.relatedTarget).data('id');
         $("#mmId").val(mmid);
-        $("#txtMovName").val($(e.relatedTarget).data('title'));
+        mvnm=($(e.relatedTarget).data('title')||"").replace(/\\/g, '');
+        $("#txtMovName").val(mvnm);
         $("#txtMovDate").val($(e.relatedTarget).data('date'));
         $("#selDist").val($(e.relatedTarget).data('dist'));
         $(".hidmv").val(null);
@@ -158,6 +166,7 @@ echo check_access("add_movie",'<button class="btn btn-primary" data-toggle="moda
               $movobj=new MysqliDb(HOST,USER,PWD,DB); 
               $movobj->orderBy("mm.mm_id");
               $movobj->join("mv_movie mv","mm.mm_id=mv.mm_id AND mv.mv_status=0","LEFT");
+              $movobj->where("mm.mm_status",9,"!=");
               $mvarray=$movobj->get("mv_moviemaster mm",null,"mm.mm_id,mm.mm_title,mm.mm_date,mv.mv_id,mv.mv_lang,mv.mv_3d");
               foreach($mvarray as $mst){
                $master[$mst["mm_id"]]=Array("name"=>$mst["mm_title"],"date"=>$mst["mm_date"]); 
@@ -190,8 +199,8 @@ echo check_access("add_movie",'<button class="btn btn-primary" data-toggle="moda
                   <td><?php echo $dt?></td>
                   <td>
                   <?php if($editperm){?>
-                  <a class="btn btn-info btn-sm" data-toggle="modal" data-target="#movModal" data-id="<?php echo $key?>" data-title="<?php echo $movie["name"]?>" data-versions='<?php echo json_encode($versionids[$key])?>' data-mvids='<?php echo json_encode(array_keys($versionids[$key]))?>' data-date="<?php echo $dt?>" data-desc="<?php echo $movie["mv_desc"]?>"  ><i class="fa fa-pencil-square-o" data-toggle="tooltip" title="Edit" data-placement = "top"></i></a><?php }if($delperm){?>
-                    <a class="btn bg-maroon btn-sm" data-type="movie" data-title="movie" data-toggle="modal" data-target="#delConDlg" data-delid="<?php echo $movie["mm_id"]?>" ><i class="fa fa-trash-o" data-toggle="tooltip" title="Remove" data-placement = "top"></i></a><?php }?></td>
+                  <a class="btn btn-info btn-sm" data-toggle="modal" data-target="#movModal" data-id="<?php echo $key?>" data-title="<?php echo addslashes($movie["name"])?>" data-versions='<?php echo json_encode($versionids[$key])?>' data-mvids='<?php echo json_encode(array_keys($versionids[$key]))?>' data-date="<?php echo $dt?>" data-desc="<?php echo $movie["mv_desc"]?>"  ><i class="fa fa-pencil-square-o" data-toggle="tooltip" title="Edit" data-placement = "top"></i></a><?php }if($delperm){?>
+                    <a class="btn bg-maroon btn-sm" data-type="movie" data-title="movie" data-toggle="modal" data-target="#delConDlg" data-delid="<?php echo $key?>" ><i class="fa fa-trash-o" data-toggle="tooltip" title="Remove" data-placement = "top"></i></a><?php }?></td>
                 </tr>
                 <?php }?>
                 

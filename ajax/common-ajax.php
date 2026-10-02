@@ -13,7 +13,7 @@ switch ($action):
 		$mmId = $_POST["mmId"];
 		$mvids = $_POST['mvid'];
 		$versions = $_POST["chkVer"];
-		$txtMovName = $_POST["txtMovName"];
+		$txtMovName = addslashes($_POST["txtMovName"]);
 		$txtMovDate = date("Y-m-d", strtotime($_POST["txtMovDate"]));
 		$posar = $_FILES["poster"];
 		$sqlarray = array("mm_title" => $txtMovName, "mm_date" => $txtMovDate);

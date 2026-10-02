@@ -35,8 +35,9 @@ break;
 case "delTick":
 $delobj=new MysqliDb(HOST,USER,PWD,DB);
 $delid=$_POST["delid"];
-$delsql="INSERT INTO mv_ticket_delete (td_id, sh_id, td_showtime, td_numint, td_numstr, cl_id, sc_id, td_total, td_taxrate, td_gst, td_admin, td_cess, td_sc, td_extra, td_td, td_kfca, td_entax, td_type, td_cnt, td_time, td_status, mv_id, th_id, dist_id, r_id, u_id, d_uid) SELECT td_id, sh_id, td_showtime, td_numint, td_numstr, cl_id, sc_id, td_total, td_taxrate, td_gst, td_admin, td_cess, td_sc, td_extra, td_td, td_kfca, td_entax, td_type, td_cnt, '".date("Y-m-d H:i:s")."', td_status, mv_id, th_id, dist_id, r_id, u_id, '$_SESSION[RPUSER]' FROM mv_ticket WHERE sh_id IN ($delid)";
-$showsql="INSERT INTO  mv_show_delete (sh_id,th_id,sc_id,mv_id,sh_date,sh_ftime,sh_status) SELECT sh_id,th_id,sc_id,mv_id,sh_date,sh_ftime,sh_status FROM mv_show WHERE sh_id=$delid";
+$deluer=$_SESSION["RPUSER"]??-1;
+$delsql="INSERT INTO mv_ticket_delete (td_id, sh_id, td_showtime, td_numint, td_numstr, cl_id, sc_id, td_total, td_taxrate, td_gst, td_admin, td_cess, td_sc, td_extra, td_td, td_kfca, td_entax, td_type, td_cnt, td_time, td_status, mv_id, th_id, dist_id, r_id, u_id, d_uid) SELECT td_id, sh_id, td_showtime, td_numint, td_numstr, cl_id, sc_id, td_total, td_taxrate, td_gst, td_admin, td_cess, td_sc, td_extra, td_td, td_kfca, td_entax, td_type, td_cnt, '".date("Y-m-d H:i:s")."', td_status, mv_id, th_id, dist_id, r_id, u_id, '$deluer' FROM mv_ticket WHERE sh_id IN ($delid)";
+$showsql="INSERT INTO  mv_show_delete (sh_id,th_id,sc_id,mv_id,sh_date,sh_ftime,sh_status) SELECT sh_id,th_id,sc_id,mv_id,sh_date,sh_ftime,sh_status FROM mv_show WHERE sh_id=$delid ON DUPLICATE KEY UPDATE sh_date=VALUES(sh_date),sh_ftime=VALUES(sh_ftime),th_id=values(th_id),sc_id=VALUES(sc_id),mv_id=VALUES(mv_id)";
 $delobj->rawQuery($showsql);
 $delobj->rawQuery($delsql);
 $delobj->where("sh_id",$delid);
@@ -74,12 +75,14 @@ case "delmovie":
 $delobj=new MysqliDb(HOST,USER,PWD,DB);
 $delid=$_POST["delid"];
 
-$sqlarray=Array("mv_status"=>9);
+$sqlarray=Array("mm_status"=>9);
 if($delid)
 {
-$delobj->where("mv_id",$delid); 
-$delobj->update("mv_movie",$sqlarray);  
+$delobj->where("mm_id",$delid); 
+$delobj->update("mv_moviemaster",$sqlarray);  
 }
+echo json_encode(Array("status"=>"done"));
+break;
 case "deltheatre":
 $delobj=new MysqliDb(HOST,USER,PWD,DB);
 $delid=$_POST["delid"];
