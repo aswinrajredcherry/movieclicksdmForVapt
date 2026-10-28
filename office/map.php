@@ -178,7 +178,7 @@ main_nav();
 <script src="https://cdn.amcharts.com/lib/5/geodata/indiaLow.js"></script>
 
 <script>
-    (function () {
+    (function () { 
         "use strict";
         // ---- data injected from PHP (same query/permission logic as before) ---
         var THEATRES = <?php echo $theatresJson; ?>;

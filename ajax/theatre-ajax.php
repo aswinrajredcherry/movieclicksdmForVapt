@@ -466,7 +466,7 @@ $joinqry  WHERE th.th_district=$dstid GROUP BY  td.mv_id,td.th_id,sh.sh_date,dm.
 			$thcnt[$mv] = $maxthcnt[$mv] ? max(array_values($maxthcnt[$mv])) : "";
 		}
 		$out = array("countar" => $countar, "netar" => $netar, "grsar" => $grsar, "shcnt" => $shcnt, "maxthcnt" => $thcnt, "master" => $master, "totgross" => $totgross);
-		echo json_encode($out);
+		echo json_encode($out);	
 		break;
 	case "getWeekdates":
 		$mvid = $_POST["mvid"];

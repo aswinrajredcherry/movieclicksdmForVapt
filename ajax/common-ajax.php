@@ -772,5 +772,16 @@ switch ($action):
 		}
 		//echo json_encode(Array("status"=>"done"));
 		break;
+
+		case "getRepTheatres":
+		$robj = new MysqliDb(HOST, USER, PWD, DB);
+		$fdt = $_POST["fdt"];
+		$tdt = $_POST["tdt"];
+		$mvids = $_POST["mvids"];
+		$rpid = $_POST["rpid"];
+		$reptheatreqry="SELECT th.th_sname,th.th_town,COUNT(sh.sh_id) as shows FROM mv_theatre th JOIN mv_show sh ON sh.th_id=th.th_id WHERE  sh.sh_date >= '$fdt' AND sh.sh_date <= '$tdt' AND  sh.mv_id IN($mvids) AND sh.r_id=$rpid GROUP BY sh.th_id";
+		$reptheatredata = $robj->rawQuery($reptheatreqry);
+		echo json_encode(Array("result"=>$reptheatredata));
+		break;
 endswitch;
 ?>

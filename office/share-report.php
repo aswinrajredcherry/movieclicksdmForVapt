@@ -89,8 +89,14 @@ otable=$('#tblCollection').DataTable({
                 .reduce( function (a, b) {
                     return  rupee.format(intVal(a?a.replace("L",""):0) + intVal(b?b.replace("L",""):0));//+" L";
                 }, 0 ); 
-            shar = api
+            gross = api
                 .column( 6 ,{search:'applied', order:'applied'})
+                .data()
+                .reduce( function (a, b) {
+                    return  rupee.format(intVal(a?a.replace("L",""):0) + intVal(b?b.replace("L",""):0));//+" L";
+                }, 0 ); 
+            shar = api
+                .column( 7 ,{search:'applied', order:'applied'})
                 .data()
                 .reduce( function (a, b) {
                     return rupee.format(intVal(a?a.replace("L",""):0) + intVal(b?b.replace("L",""):0));//+" L";
@@ -112,7 +118,8 @@ otable=$('#tblCollection').DataTable({
 
             // $( api.column( 4 ).footer()).html(shows);
             $( api.column( 5 ).footer()).html(net);
-            $( api.column( 6 ).footer()).html(shar);
+            $( api.column( 6 ).footer()).html(gross);
+            $( api.column( 7 ).footer()).html(shar);
 
         }
 });    
@@ -213,7 +220,7 @@ $chartobj->join("mv_show sh","sh.sh_id = td.sh_id");
 $chartobj->join("mv_class cl","cl.cl_id = td.cl_id AND cl.sc_id=sh.sc_id");
 //$chartobj->where("td.th_id",Array(381,382,383,384,385),"IN");
 $chartobj->join("mv_dcrmaster dm","dm.dist_id = td.dist_id AND td.mv_id=dm.mv_id AND sh.mv_id=dm.mv_id AND dm.dm_date=sh.sh_date AND sh.th_id=dm.th_id","LEFT");
-$shreslt=$chartobj->get("mv_ticket td",null,"td.th_id,COUNT(sh.sh_id) as scnt,COUNT(DISTINCT sh.sc_id) as sccnt,SUM(cl.cl_count) as cnt,COUNT(DISTINCT sh.th_id) as thcnt,SUM(td.td_cnt) AS aud,ROUND(SUM(td.td_total*td.td_cnt),2) AS gross,ROUND(SUM((td.td_admin*td.td_cnt)),2) AS net,SUM(IF(dm.dm_id IS NULL,0,dm.dm_bata+dm.dm_kfc)) AS totot,IF(dm.dm_percent IS NULL,0,dm.dm_percent) AS dm_percent,IF(dm.dm_date IS NULL,sh.sh_date,dm.dm_date) AS dm_date");
+$shreslt=$chartobj->get("mv_ticket td",null,"td.th_id,COUNT(sh.sh_id) as scnt,COUNT(DISTINCT sh.sc_id) as sccnt,SUM(cl.cl_count) as cnt,COUNT(DISTINCT sh.th_id) as thcnt,SUM(td.td_cnt) AS aud,ROUND(SUM(td.td_total*td.td_cnt),2) AS gross,ROUND(SUM((td.td_admin*td.td_cnt)),2) AS net,SUM(IF(dm.dm_id IS NULL,0,dm.dm_bata+dm.dm_kfc)) AS da,IF(dm.dm_percent IS NULL,0,dm.dm_percent) AS dm_percent,IF(dm.dm_date IS NULL,sh.sh_date,dm.dm_date) AS dm_date");
 //echo $chartobj->getLastQuery();
 foreach($shreslt as $shr){
 
@@ -227,6 +234,7 @@ $dtshow[$shr["dm_date"]]+=($shr["scnt"]);
 $dtcnt[$shr["dm_date"]]+=($shr["cnt"]);
 $dtaud[$shr["dm_date"]]+=($shr["aud"]);
 $dtnet[$shr["dm_date"]]+=($net-$otamt);
+$dtgrs[$shr["dm_date"]]+=($shr["gross"]);
 $share[$shr["dm_date"]]+=(($net-$otamt)*($prc/100));
 if($shr["cnt"]<=0){
  $showocc[$shr["dm_date"]]++;   
@@ -258,6 +266,7 @@ if($shr["cnt"]<=0){
 <th width="8%" >Screens</th>
 <th width="10%">Audience</th>
 <th width="10%" >Net</th>
+<th width="10%" >Gross</th>
 <th width="10%">Share</th>
 <th width="10%">Occupancy</th>
 </tr>
@@ -277,6 +286,7 @@ $shr=$sh;///100000;
 <td><?php echo $dtsc[$index]?></td>
 <td><?php echo $dtaud[$index]?></td>
 <td><?php echo IND_money_format(round($net,2));//." L";?></td>
+<td><?php echo IND_money_format(round($dtgrs[$index],2));//." L";?></td>
 <td><?php echo IND_money_format(round($shr,2));//." L";?></td>
 <td><?php echo  !$showocc[$index] ?  number_format(($dtaud[$index]/$dtcnt[$index])*100) . " %":"<div style='color:red;font-weight:bolder;text-align:center;'>Nil</div>"; ?></td>
 </tr>
@@ -284,6 +294,7 @@ $shr=$sh;///100000;
 </tbody>
 <tfoot>
     <th colspan="2">Total</th>
+<th></th>
 <th></th>
 <th></th>
 <th></th>
