@@ -777,11 +777,22 @@ switch ($action):
 		$robj = new MysqliDb(HOST, USER, PWD, DB);
 		$fdt = $_POST["fdt"];
 		$tdt = $_POST["tdt"];
-		$mvids = $_POST["mvids"];
+		// $mvids = $_POST["mvids"];
 		$rpid = $_POST["rpid"];
-		$reptheatreqry="SELECT th.th_sname,th.th_town,COUNT(sh.sh_id) as shows FROM mv_theatre th JOIN mv_show sh ON sh.th_id=th.th_id WHERE  sh.sh_date >= '$fdt' AND sh.sh_date <= '$tdt' AND  sh.mv_id IN($mvids) AND sh.r_id=$rpid GROUP BY sh.th_id";
+		$reptheatreqry="SELECT th.th_sname,th.th_town,COUNT(sh.sh_id) as shows FROM mv_theatre th JOIN mv_show sh ON sh.th_id=th.th_id WHERE  sh.sh_date >= '$fdt' AND sh.sh_date <= '$tdt' AND sh.r_id=$rpid GROUP BY sh.th_id";
 		$reptheatredata = $robj->rawQuery($reptheatreqry);
 		echo json_encode(Array("result"=>$reptheatredata));
 		break;
+		case "getRepMovies":
+		$robj = new MysqliDb(HOST, USER, PWD, DB);
+		$fdt = $_POST["fdt"];
+		$tdt = $_POST["tdt"];
+		// $mvids = $_POST["mvids"];
+		$rpid = $_POST["rpid"];
+		$repmovieqry="SELECT mv.mv_title,mv.mv_3d,mv.mv_lang,COUNT(sh.sh_id) as shows FROM mv_movie mv JOIN mv_show sh ON sh.mv_id=mv.mv_id WHERE  sh.sh_date >= '$fdt' AND sh.sh_date <= '$tdt' AND sh.r_id=$rpid GROUP BY sh.mv_id";
+		$repmoviedata = $robj->rawQuery($repmovieqry);
+		echo json_encode(Array("result"=>$repmoviedata));
+		break;
+		
 endswitch;
 ?>

@@ -100,12 +100,12 @@ $('#movModal').on('show.bs.modal', function(e) {
         $("#modalHead").html($(e.relatedTarget).data('id')?"Update "+$(e.relatedTarget).data('title')+" Details":"Create Movie");
         mmid=$(e.relatedTarget).data('id');
         $("#mmId").val(mmid);
-        mvnm=($(e.relatedTarget).data('title')||"").replace(/\\/g, '');
+        mvnm=String($(e.relatedTarget).data('title')||"").replace(/\\/g, '');
         $("#txtMovName").val(mvnm);
         $("#txtMovDate").val($(e.relatedTarget).data('date'));
         $("#selDist").val($(e.relatedTarget).data('dist'));
         $(".hidmv").val(null);
-        $(".chkVer").prop( "checked", false );
+        $(".chkVer").prop( "checked", false ); 
         try{
           versions=$(e.relatedTarget).data('versions');
           $.each(versions,function(key,item){

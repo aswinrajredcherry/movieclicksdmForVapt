@@ -27,7 +27,7 @@ $tdt_cnvt = date('Y-m-d', strtotime($tdt));
 <script src="<?php echo ROOT?>js/flatpickr.min.js"></script>
 <script>
 $(document).ready(function(){
-
+ 
 // EXCEL FOR DISTRICT REPORT
 
 $(document).on("click", "#btnExcel", function () {
@@ -105,24 +105,24 @@ day  = ("0" + date.getDate()).slice(-2);
 return [ day, mnth, date.getFullYear()  ].join("-");
 }
 
-$(document).on("click",".openModal",function(evt){
+$(document).on("click",".openThModal",function(evt){
     evt.preventDefault();
     mvids=$(this).data("mvids");
     rpid=$(this).data("rpid");
     rpname=$(this).data("rpname");
-    $("#tblbdy").html("");  
+    $("#Thtblbdy").html("");  
         $("#mdlShowTheatresLabel").html("Theatres Entered by <b>"+rpname+"</b>");
         $.ajax({
            url: '<?php echo ROOT?>ajax/common-ajax.php',
            type: 'POST',
-           data: {"action": 'getRepTheatres',"rpid":rpid,"mvids":mvids,"fdt":"<?php echo $fdt_cnvt ?>","tdt":"<?php echo $tdt_cnvt ?>"}
+           data: {"action": 'getRepTheatres',"rpid":rpid,"fdt":"<?php echo $fdt_cnvt ?>","tdt":"<?php echo $tdt_cnvt ?>"}
          })
          .done(function(response) {
         jsnresp=$.parseJSON(response);
         if(jsnresp){
                 count=1;
                 $.each(jsnresp.result,function(index,itm){
-                tr=$("<tr>").appendTo("#tblbdy");
+                tr=$("<tr>").appendTo("#Thtblbdy");
                  $("<td>").html(count).appendTo(tr);
                  $("<td>").html(itm.th_sname).appendTo(tr);
                  $("<td>").html(itm.th_town).appendTo(tr);
@@ -136,8 +136,41 @@ $(document).on("click",".openModal",function(evt){
     });
    }); 
 
+   var VERSIONS = <?php echo json_encode($VERSIONAR); ?>;
+   var LANGUAGES = <?php echo json_encode($LANGAR); ?>;
+   $(document).on("click",".openMvModal",function(evt){
+    evt.preventDefault();
+    mvids=$(this).data("mvids");
+    rpid=$(this).data("rpid");
+    rpname=$(this).data("rpname");
+    $("#Mvtblbdy").html("");  
+        $("#mdlShowMoviesLabel").html("Movies Entered by <b>"+rpname+"</b>");
+        $.ajax({
+           url: '<?php echo ROOT?>ajax/common-ajax.php',
+           type: 'POST',
+           data: {"action": 'getRepMovies',"rpid":rpid,"fdt":"<?php echo $fdt_cnvt ?>","tdt":"<?php echo $tdt_cnvt ?>"}
+         })
+         .done(function(response) {
+        jsnresp=$.parseJSON(response);
+        if(jsnresp){
+                count=1;
+                $.each(jsnresp.result,function(index,itm){
+                tr=$("<tr>").appendTo("#Mvtblbdy");
+                 $("<td>").html(count).appendTo(tr);
+                 $("<td>").html(itm.mv_title).appendTo(tr);
+                 $("<td>").html(LANGUAGES[itm.mv_lang] + " " + VERSIONS[itm.mv_3d]).appendTo(tr);
+                 $("<td>").html(itm.shows).appendTo(tr);
+                 count++;            
+                });    
+                $("#mdlShowMovies").modal("show");
+        }else{
+            console.log("nothing to fetch")
+        }
+    });
+   }); 
 
-});  
+
+});   
 </script>
 <!-- Content Wrapper. Contains page content -->
 <div class="content-wrapper">
@@ -154,8 +187,8 @@ $(document).on("click",".openModal",function(evt){
 </ol>
 </section>
 <!-- Main content -->
-<?php if(!$_COOKIE['movieid']){?>
-    <div  style="width: 400px; margin:auto;">
+<?php // if(!$_COOKIE['movieid']){?>
+    <!-- <div  style="width: 400px; margin:auto;">
         <strong>Please Select Movie first</strong>
 <div class="mt20">
         <?php $movobj=new MysqliDb(HOST,USER,PWD,DB); 
@@ -175,8 +208,8 @@ $(document).on("click",".openModal",function(evt){
              }?>
         </select>
       </div>
-  </div>
-<?php }else{?> 
+  </div> -->
+<?php //}else{?> 
 <section class="content">
 <?php
 $disbtn=false; 
@@ -185,11 +218,11 @@ if($_SESSION['UTYPE']!=8){
     $joinqry=" JOIN mv_usertheatre ut ON ut.th_id=th.th_id AND ut.u_id='$_SESSION[LOGGED]'";
 }
 
-$rpobj->where("mm_id",$_COOKIE["movieid"]);
-$mvidar=$rpobj->getValue("mv_movie","mv_id",null);
-$mvids=implode(",", $mvidar);
+// $rpobj->where("mm_id",$_COOKIE["movieid"]);
+// $mvidar=$rpobj->getValue("mv_movie","mv_id",null);
+// $mvids=implode(",", $mvidar);
 
-$reptrackqry="SELECT rp.r_name,rp.r_mobile,rp.r_id,COUNT(sh.sh_id) AS cnt,COUNT(DISTINCT sh.th_id) as thcnt FROM mv_rep rp JOIN mv_show sh ON sh.r_id=rp.r_id WHERE sh.sh_date >= '$fdt_cnvt' AND sh.sh_date <= '$tdt_cnvt' AND sh.mv_id IN($mvids) $joinqry GROUP BY rp.r_id";
+$reptrackqry="SELECT rp.r_name,rp.r_mobile,rp.r_id,COUNT(sh.sh_id) AS cnt,COUNT(DISTINCT sh.th_id) as thcnt FROM mv_rep rp JOIN mv_show sh ON sh.r_id=rp.r_id WHERE sh.sh_date >= '$fdt_cnvt' AND sh.sh_date <= '$tdt_cnvt' $joinqry GROUP BY rp.r_id ORDER BY cnt DESC";
 // echo $reptrackqry;exit;
 $reptrackdata=$rpobj->rawQuery($reptrackqry);
 
@@ -228,8 +261,8 @@ $counter++;?>
 <td><?php echo $counter?></td>
 <td ><?php echo $rp["r_name"];?></td>
 <td ><?php echo $rp["r_mobile"];?></td>
-<td ><?php echo $rp["cnt"];?></td>
-<td><a href="#" style="text-align: center;color: black;font-weight: 600;text-decoration: underline;text-decoration-color: #c30001;" class='openModal' data-mvids="<?php echo $mvids?>" data-rpid='<?php echo $rp["r_id"]?>' data-rpname='<?php echo $rp["r_name"]?>'><?php echo $rp["thcnt"]?> </a></td>
+<td><a href="#" style="text-align: center;color: black;font-weight: 600;text-decoration: underline;text-decoration-color: #c30001;" class='openMvModal' data-rpid='<?php echo $rp["r_id"]?>' data-rpname='<?php echo $rp["r_name"]?>'><?php echo $rp["cnt"]?> </a></td>
+<td><a href="#" style="text-align: center;color: black;font-weight: 600;text-decoration: underline;text-decoration-color: #c30001;" class='openThModal'  data-rpid='<?php echo $rp["r_id"]?>' data-rpname='<?php echo $rp["r_name"]?>'><?php echo $rp["thcnt"]?> </a></td>
 
 <!-- <td ><a class="btn btn-sm btn-info">View Theatres</a></td> -->
 </tr>
@@ -263,12 +296,12 @@ echo $disbtn?"":"<button type='button' id='btnExcel' class='btn btn-success pull
 <!-- /.row -->
 </section>
 <!-- /.content -->
-<?php }?>
+<?php //}?>
 </div>
 <!-- /.content-wrapper -->
 
 
-<!-- MODAL THEATRES IN DISTRICT  -->
+<!-- MODAL THEATRES  -->
 
 
 <div class="modal fade " id="mdlShowTheatres" data-backdrop="static" data-keyboard="false" tabindex="-1" aria-labelledby="mdlShowTheatresLabel" aria-hidden="true">
@@ -290,7 +323,46 @@ echo $disbtn?"":"<button type='button' id='btnExcel' class='btn btn-success pull
       <th scope="col">Shows</th>
     </tr>
   </thead>
-  <tbody id="tblbdy">
+  <tbody id="Thtblbdy">
+  </tbody>
+ 
+</table>
+<div class="clearfix"></div>
+  </div>
+  <div class="modal-footer">
+  <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+      </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- END MODAL THEATRES  -->
+
+
+<!-- MODAL MOVIES  -->
+
+
+<div class="modal fade " id="mdlShowMovies" data-backdrop="static" data-keyboard="false" tabindex="-1" aria-labelledby="mdlShowMoviesLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title pull-left" id="mdlShowMoviesLabel"></h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body" style="overflow-y: auto;">
+      <table class="table table-bordered table-hover table-striped">
+  <thead class="thead-dark">
+    <tr style="background-color: #c30001;color: white;">
+      <th scope="col">#</th>
+      <th scope="col">Movie</th>
+      <th scope="col">Versions</th>
+      <th scope="col">Shows</th>
+    </tr>
+  </thead>
+  <tbody id="Mvtblbdy">
   </tbody>
  
 </table>
@@ -305,6 +377,7 @@ echo $disbtn?"":"<button type='button' id='btnExcel' class='btn btn-success pull
 </div>
 
 <!-- END MODAL THEATRES IN DISTRICT  -->
+
 
 
 <?php footer();?>
