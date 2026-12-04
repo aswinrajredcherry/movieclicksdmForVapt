@@ -29,46 +29,60 @@ $fdt = $dtarr[0]?$dtarr[0]:date("d-m-Y",strtotime("-7 day". $tdt));
 
 <link rel="stylesheet" href="<?php echo ROOT?>css/flatpickr.min.css">
 <script src="<?php echo ROOT?>js/flatpickr.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 
-// EXCEL FOR DISTRICT REPORT
-$(document).on("click","#btnExcel",function () { });
-var exportThis = (function () {  
-            var uri = 'data:application/vnd.ms-excel;base64,',  
-                template = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"  xmlns="http://www.w3.org/TR/REC-html40"><head> <!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets> <x:ExcelWorksheet><x:Name>{worksheet}</x:Name> <x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions> </x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook> </xml><![endif]--></head><body> <table>{table}</table><div style="text-align:center"><h4>Solution by <span style="color:red;"> MovieClicks</span></h4></div><div style="text-align:center"><small>Powered by Integrated Redcherry Solutions</small></div></body></html>',  
-                base64 = function (s) {  
-                    return window.btoa(unescape(encodeURIComponent(s)))  
-                },  
-                format = function (s, c) {  
-                    return s.replace(/{(\w+)}/g, function (m, p) { return c[p]; })  
-                }  
-            return function () {  
-                var ctx = { worksheet:'district-report'|| 'Worksheet', table: document.getElementById("tblDcm").innerHTML }  
-                window.location.href = uri + base64(format(template, ctx))  
-            }  
-        })();
+// EXCEL EXPORT - XLSX FORMAT
+var districtTable;
 
-// EXCEL FOR DISTRICT THEATRES
+function exportExcel(tableId, fileName, sheetName, isDataTable) {
+    var table = document.getElementById(tableId);
 
-$(document).on("click","#btnDist",function () { });
-var exportThis = (function () {  
-            var uri = 'data:application/vnd.ms-excel;base64,',  
-                template = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"  xmlns="http://www.w3.org/TR/REC-html40"><head> <!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets> <x:ExcelWorksheet><x:Name>{worksheet}</x:Name> <x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions> </x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook> </xml><![endif]--></head><body> <table>{table}</table><div style="text-align:center"><h4>Solution by <span style="color:red;"> MovieClicks</span></h4></div><div style="text-align:center"><small>Powered by Integrated Redcherry Solutions</small></div></body></html>',  
-                base64 = function (s) {  
-                    return window.btoa(unescape(encodeURIComponent(s)))  
-                },  
-                format = function (s, c) {  
-                    return s.replace(/{(\w+)}/g, function (m, p) { return c[p]; })  
-                }  
-            return function () {  
-                var ctx = { worksheet:'district-theatres-report'|| 'Worksheet', table: document.getElementById("DstTheatres").innerHTML }  
-                window.location.href = uri + base64(format(template, ctx))  
-            }  
-        })();
+    if (!table) {
+        alert("Table not found");
+        return;
+    }
+
+    // Clone the table so the displayed report is not changed
+    var exportTable = table.cloneNode(true);
+
+    // Include all DataTable rows in the export
+    if (isDataTable && districtTable) {
+        var tbody = exportTable.querySelector("tbody");
+        tbody.innerHTML = "";
+
+        districtTable.rows().nodes().each(function(row) {
+            tbody.appendChild(row.cloneNode(true));
+        });
+    }
+
+    var workbook = XLSX.utils.table_to_book(exportTable, {
+        sheet: sheetName
+    });
+
+    var worksheet = workbook.Sheets[sheetName];
+
+    // Add MovieClicks footer below the report
+    XLSX.utils.sheet_add_aoa(worksheet, [
+        [],
+        ["Solution by MovieClicks Powered by Integrated Redcherry Solutions"]
+    ], { origin: -1 });
+
+    XLSX.writeFile(workbook, fileName + ".xlsx");
+}
+
+function exportDistrictReport() {
+    exportExcel("tblDcm", "District-Report", "District Report", true);
+}
+
+function exportDistrictTheatres() {
+    exportExcel("DstTheatres", "District-Theatres-Report", "Theatres", false);
+}
+
 $(document).ready(function(){
   let rupee = new Intl.NumberFormat('en-IN');
 
-$('#tblDcm').DataTable({
+districtTable = $('#tblDcm').DataTable({
 "paging": true,
 "lengthChange": false,
 "searching": false,
@@ -318,7 +332,7 @@ $disbtn=true;
 Oops No Report on <?php echo date("d-m-Y",strtotime($date))?>.
 </div><br>
 <?php } 
-echo $disbtn?"":"<button type='button' id='btnExcel' onclick='exportThis()' class='btn btn-success pull-right'>Export to Excel</button>";
+echo $disbtn?"":"<button type='button' id='btnExcel' onclick='exportDistrictReport()' class='btn btn-success pull-right'>Export to Excel</button>";
 
 ?>
 
@@ -377,7 +391,7 @@ echo $disbtn?"":"<button type='button' id='btnExcel' onclick='exportThis()' clas
   <div id="pageNot"></div>
   <div class="modal-footer">
 
-  <button type='button' id='btnDist' onclick='exportThis()' class='btn btn-success'>Export to Excel</button>
+  <button type="button" id="btnDist" onclick="exportDistrictTheatres()" class="btn btn-success">Export to Excel</button>
   <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
 
       </div>

@@ -230,7 +230,7 @@ echo check_access("add_movie",'<button class="btn btn-primary" data-toggle="moda
   <!-- Movie modal -->
   <div class="modal" id="movModal">
           <div class="modal-dialog">
-            <div class="modal-content">
+            <div class="modal-content modal-lg">
               <form class="" id="frmMov">
                 <input type="hidden" name="action" value="moveMaster">
                 <input type="hidden" name="mmId" id="mmId">

@@ -54,7 +54,7 @@ dtbl=$('#tblDcm').DataTable({
                   return (intVal(a) + intVal(b)).toFixed(0);
                 }, 0 );
             net = api
-            .column( 7,{search:'applied', order:'applied'})
+            .column( 7,{search:'applied', order:'applied'}) 
                 .data()
                 .reduce( function (a, b) {
                   return rupee.format(intVal(a) + intVal(b));
@@ -197,7 +197,7 @@ $versql="AND mv.mv_id IN($version)";
 $versql="AND mv.mv_id IN(".implode(",", $mvidar).")";
 }
 
-$collrptarr="SELECT mv.mv_title,mv.mv_lang,mv.mv_3d, COUNT(DISTINCT sh.sh_id) as shcnt, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS admn, COUNT(DISTINCT sh.sh_id) as scnt,SUM(td_cnt*td_total) AS ttl,th.th_zone,mz.zn_name,th.th_sname,ds.dst_name as th_district,dm.exp,dm.dm_percent FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id JOIN mv_class cl ON cl.cl_id=td.cl_id JOIN mv_theatre th ON th.th_id=td.th_id JOIN mv_zone mz ON mz.zn_id = th.th_zone JOIN mv_district ds ON ds.dst_id = th.th_district LEFT JOIN (SELECT SUM(dm_bata+dm_kfc) as exp,th_id,mv_id,dm_percent FROM mv_dcrmaster WHERE dm_date LIKE '$date%' GROUP BY dm_id) dm ON dm.th_id=th.th_id AND mv.mv_id=dm.mv_id WHERE sh.sh_ftime LIKE '$date%'  $versql GROUP BY sh.th_id,th.th_zone,th.th_sname,th.th_district,th.th_id,mv.mv_id ORDER BY mz.zn_id,th.th_district ASC";
+$collrptarr="SELECT mv.mv_title,mv.mv_lang,mv.mv_3d, COUNT(DISTINCT sh.sh_id) as shcnt, SUM(td_cnt) AS cnt,SUM(td_cnt*td_admin) AS admn, COUNT(DISTINCT sh.sh_id) as scnt,SUM(td_cnt*td_total) AS ttl,th.th_zone,mz.zn_name,th.th_sname,ds.dst_name as th_district,dm.exp,dm.dm_percent,th.th_town FROM mv_ticket td JOIN mv_show sh ON sh.sh_id=td.sh_id JOIN mv_movie mv ON mv.mv_id=sh.mv_id JOIN mv_class cl ON cl.cl_id=td.cl_id JOIN mv_theatre th ON th.th_id=td.th_id JOIN mv_zone mz ON mz.zn_id = th.th_zone JOIN mv_district ds ON ds.dst_id = th.th_district LEFT JOIN (SELECT SUM(dm_bata+dm_kfc) as exp,th_id,mv_id,dm_percent FROM mv_dcrmaster WHERE dm_date LIKE '$date%' GROUP BY dm_id) dm ON dm.th_id=th.th_id AND mv.mv_id=dm.mv_id WHERE sh.sh_ftime LIKE '$date%'  $versql GROUP BY sh.th_id,th.th_zone,th.th_sname,th.th_district,th.th_id,mv.mv_id ORDER BY mz.zn_id,th.th_district ASC";
 //echo $collrptarr;
 $dcollrpt=$dcobj->rawQuery($collrptarr);
 
@@ -219,6 +219,7 @@ $dcollrpt=$dcobj->rawQuery($collrptarr);
 <th width="5%" >Si NO</th>
 <th width="10%" >Zone</th>
 <th width="10%" >District</th>
+<th width="10%" >Town</th>
 <th width="15%" >Theatre</th>
 <th width="15%" >Movie</th>
 <th width="10%" >No. of Shows</th>
@@ -247,7 +248,7 @@ $share=$net*$colrpt["dm_percent"]/100;
 <td><?php echo $counter?></td>
 <td><?php echo $colrpt["zn_name"];?></td>
 <td><?php echo $colrpt["th_district"];?></td>
-<!-- <td><?php echo $colrpt["th_user"];?></td> -->
+<td><?php echo $colrpt["th_town"];?></td>
 <td><?php echo $colrpt["th_sname"];?></td>
 <td><?php echo $colrpt["mv_title"]." [".$LANGAR[$colrpt["mv_lang"]]." ".$VERSIONAR[$colrpt["mv_3d"]]."]";?></td>
 <td><?php echo $colrpt["shcnt"];?></td>
