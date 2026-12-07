@@ -41,41 +41,41 @@ dtbl=$('#tblDcm').DataTable({
                         i : 0;
             };
             shows = api
-            .column( 5,{search:'applied', order:'applied'})
+            .column( 6,{search:'applied', order:'applied'})
                 .data()
                 .reduce( function (a, b) {
                   return (intVal(a) + intVal(b)).toFixed(0);
                
                 }, 0 );
             aud = api
-            .column( 6,{search:'applied', order:'applied'})
+            .column( 7,{search:'applied', order:'applied'})
                 .data()
                 .reduce( function (a, b) {
                   return (intVal(a) + intVal(b)).toFixed(0);
                 }, 0 );
             net = api
-            .column( 7,{search:'applied', order:'applied'}) 
+            .column( 8,{search:'applied', order:'applied'}) 
                 .data()
                 .reduce( function (a, b) {
                   return rupee.format(intVal(a) + intVal(b));
                 }, 0 ); 
             grs = api
-            .column( 8,{search:'applied', order:'applied'})
+            .column( 9,{search:'applied', order:'applied'})
                 .data()
                 .reduce( function (a, b) {
                   return rupee.format(intVal(a) + intVal(b));
                 }, 0 );
             share = api
-            .column( 10,{search:'applied', order:'applied'})
+            .column( 11,{search:'applied', order:'applied'})
                 .data()
                 .reduce( function (a, b) {
                     return rupee.format(intVal(a) + intVal(b));
                 }, 0 );
-            $( api.column( 5 ).footer()).html(shows);
-            $( api.column( 6 ).footer()).html(aud);
-            $( api.column( 7 ).footer()).html(net);
-            $( api.column( 8 ).footer()).html(grs);
-            $( api.column( 10 ).footer()).html(share);
+            $( api.column( 6 ).footer()).html(shows);
+            $( api.column( 7 ).footer()).html(aud);
+            $( api.column( 8 ).footer()).html(net);
+            $( api.column( 9 ).footer()).html(grs);
+            $( api.column( 11 ).footer()).html(share);
         },
         "dom": 'Blfrtip',
       "buttons": [
@@ -263,7 +263,7 @@ $share=$net*$colrpt["dm_percent"]/100;
 
 </tbody>
 <tfoot>
-    <th colspan="5" style="text-align: right;">Total</th>
+<th colspan="6" style="text-align: right;">Total</th>
 <th></th>
 <th></th>
 <th></th>
