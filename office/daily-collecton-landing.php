@@ -370,10 +370,10 @@ $grttl+=$colrpt["ttl"];
   <ul role="menu" class="dropdown-menu dropleft">
       <?php echo $editperm?"<li><a class='text-success modlOpener' data-id='$colrpt[dm_id]' data-thid='$colrpt[th_id]' data-mvid='$colrpt[mv_id]' data-percent='$colrpt[dm_percent]' data-ttl='$colrpt[th_sname]' data-dist='$colrpt[dist_id]' data-kfc='$colrpt[dm_kfc]' data-bata='$colrpt[dm_bata]' >".($colrpt["dm_id"]?"Update":"Create")." DCR</a></li> ":"";
 
-echo $colrpt["dm_id"]?"<li><a class='text-aqua goToDcr' data-thid='$colrpt[th_id]' data-mvid='$colrpt[mv_id]' data-id='".$colrpt["dm_id"]."' >View Details</a></li> ":"";
-echo strstr($colrpt["dm_file"],"g")&& $colrpt["dm_file"]?"<li><a href='#' class='text-teal modalImage' data-image='".ROOT."uploads/".$colrpt["dm_file"]."' >View DCR Image</a></li> ":"";
-echo $colrpt["dm_file"]?"<li><a href='".ROOT."downloader?file=$colrpt[dm_file]&name=".urlencode($colrpt["th_sname"]." ".$date."-DCR")."' class='text-orange' target='_blank' >Download DCR Attachment</a></li> ":"";
-echo $delperm && $colrpt["dm_id"]?"<li><a class='text-maroon' data-type='dcr' data-title='DCR' data-toggle='modal' data-target='#delConDlg' data-delid='".$colrpt["dm_id"]."' >Delete</a></li>":"";
+echo $colrpt["dm_id"]?"<li><a class='text-aqua goToDcr' data-thid='".htmlspecialchars($colrpt["th_id"], ENT_QUOTES, 'UTF-8')."' data-mvid='".htmlspecialchars($colrpt["mv_id"], ENT_QUOTES, 'UTF-8')."' data-id='".htmlspecialchars($colrpt["dm_id"], ENT_QUOTES, 'UTF-8')."' >View Details</a></li> ":"";
+echo strstr($colrpt["dm_file"],"g")&& $colrpt["dm_file"]?"<li><a href='#' class='text-teal modalImage' data-image='".htmlspecialchars(ROOT."uploads/".$colrpt["dm_file"], ENT_QUOTES, 'UTF-8')."' >View DCR Image</a></li> ":"";
+echo $colrpt["dm_file"]?"<li><a href='".htmlspecialchars(ROOT."downloader?file=".urlencode($colrpt["dm_file"])."&name=".urlencode($colrpt["th_sname"]." ".$date."-DCR"), ENT_QUOTES, 'UTF-8')."' class='text-orange' target='_blank' >Download DCR Attachment</a></li> ":"";
+echo $delperm && $colrpt["dm_id"]?"<li><a class='text-maroon' data-type='dcr' data-title='DCR' data-toggle='modal' data-target='#delConDlg' data-delid='".htmlspecialchars($colrpt["dm_id"], ENT_QUOTES, 'UTF-8')."' >Delete</a></li>":"";
  ?>
 </ul>
 
